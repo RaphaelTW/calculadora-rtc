@@ -1,0 +1,26 @@
+name: Sintaxe e interface
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Verificar sintaxe PHP
+        run: |
+          php --version
+          find src api config tests -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l index.php
+      - name: Verificar JavaScript e interface
+        run: |
+          node --check assets/js/app.js
+          node --check assets/js/revisao.js
+          node tests/frontend.cjs
+          node tests/sidebar.cjs

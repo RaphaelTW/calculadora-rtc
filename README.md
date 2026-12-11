@@ -1,0 +1,93 @@
+# Calculadora RTC
+
+[![Sintaxe e interface](https://github.com/RaphaelTW/calculadora-rtc/actions/workflows/checks.yml/badge.svg)](https://github.com/RaphaelTW/calculadora-rtc/actions/workflows/checks.yml)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
+
+**IBS, CBS e IS por item, com importação de NF-e e integração aos motores oficiais offline.**
+
+Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.1.0 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
+
+## Abrir
+
+Clone dentro do htdocs do XAMPP:
+
+```powershell
+cd C:\xampp\htdocs
+git clone https://github.com/RaphaelTW/calculadora-rtc.git
+cd calculadora-rtc
+```
+
+Endereço da instalação padrão: **http://localhost/calculadora-rtc/**. Se a pasta tiver outro nome, a URL acompanha esse nome. A instalação original de desenvolvimento usa `calculadora-tributaria`; os recursos da interface são relativos e `iniciar.bat` identifica o nome da pasta.
+
+1. Instale ou utilize XAMPP com PHP 8.2+ e extensões curl, dom, libxml, simplexml, xmlreader, mbstring, openssl e bcmath. Inicie o Apache. Não é necessário configurar MySQL.
+2. Instale separadamente os motores oficiais e obtenha os XSD conforme as instruções abaixo e o [guia do motor offline](docs/integracao/MOTOR_OFFLINE.md). O helper `scripts/iniciar-motores.ps1` é opcional e específico da distribuição WSL descrita nesse guia; ele não instala WSL ou Java.
+3. Abra `iniciar.bat` ou o endereço acima.
+4. Em Configurações, teste as duas APIs. Defaults: Regular `http://127.0.0.1:8080/api`, Simples `http://127.0.0.1:8082/api`.
+
+Não há Composer, npm ou banco de dados obrigatório para a aplicação. Node é usado somente em testes de funções JavaScript, se disponível. O SQLite presente nos pacotes oficiais é utilizado internamente pelo motor Java, não pela aplicação PHP.
+
+## Obter os schemas oficiais
+
+O repositório inclui o envelope próprio e o manifesto de origem/hash. O pacote XSD de terceiros é obtido separadamente, sem alterar seus arquivos:
+
+```powershell
+$schemaManifest = Get-Content schemas/xsd/manifest.json -Raw | ConvertFrom-Json
+Invoke-WebRequest $schemaManifest.source -OutFile schemas/xsd/PL010g.zip
+if ((Get-FileHash schemas/xsd/PL010g.zip -Algorithm SHA256).Hash -ne $schemaManifest.sha256) {
+    throw 'O pacote oficial mudou. Revise a origem, versão e manifesto antes de continuar.'
+}
+Expand-Archive schemas/xsd/PL010g.zip -DestinationPath schemas/xsd/PL010g
+```
+
+O caminho esperado é `schemas/xsd/PL010g/PL_010g_v1.03/NFe/nfe_v4.00.xsd`. Sem esse pacote, a interface e as importações continuam disponíveis, mas validações e exportações que dependem de XSD não podem ser concluídas. Não apague uma instalação existente para contornar divergência de hash; revise a atualização.
+
+## Utilizar
+
+- Importe XML modelo 55 (`NFe` ou `nfeProc`), importe/cole JSON, ou adicione produtos manualmente.
+- Ao clicar em Calcular todos com pendências, a tela de revisão permite copiar um endereço do XML para conferência e confirmar as classificações preenchidas em lote, mantendo os códigos de cada item. Também há o botão Revisar antes de calcular.
+- Confira fato gerador, regime, local de incidência e classificação. Informações ausentes continuam ausentes. CRT não escolhe o regime automaticamente.
+- Cada item permite edição, duplicação, exclusão e cálculo individual. Para consolidar a operação inteira, use Calcular todos.
+- Informe base manual ou componentes da base. Na modalidade detalhada, todos os componentes devem ser conferidos explicitamente, inclusive os zeros aplicáveis; o motor determina a base.
+- Parâmetros condicionais do contrato ficam nos campos JSON. A consulta contextual do cClassTrib mostra os indicadores oficiais e habilita grupos exigidos. O NCM não atribui classificação automaticamente.
+- No Simples, informe CRT, atividade, IS já apurado e a linha `aliquotasEfetivas` da operação nos termos do contrato. Consulte os schemas em Documentação; o exemplo oficial está no OpenAPI. As alíquotas efetivas do contribuinte não são calculadas com fórmula própria.
+- O detalhe do item mostra retorno integral, memória de cálculo, grupos especiais, classificação original e divergências monetárias/percentuais. Não se presume tolerância fiscal.
+- Exporte XML de simulação, JSON completo reimportável, CSV, payload, resposta ou rastreio. Grupos XML do Regular passam pela validação local de tipos oficiais e pela API oficial.
+
+## Precisão e validade
+
+Dinheiro e alíquotas são strings decimais no modelo, na sessão e nos arquivos. BCMath soma e compara sem float. O serializer envia números JSON exigidos pelo contrato mantendo seus dígitos. Valores e arredondamentos dos tributos vêm exclusivamente do motor.
+
+Ausência de valor não equivale a zero. Itens com erro e cálculos individuais produzem avisos de consolidado parcial. Não se adicionam automaticamente tributos ao total original da nota. Os valores calculados e as pendências do Simples permanecem separados no retorno.
+
+**A minuta completa de NF-e possui um bloqueio estrutural:** o tipo oficial `TNFe` exige `ds:Signature`. A assinatura do XML original é removida ao alterar o conteúdo; a aplicação não solicita certificado nem fabrica assinatura. Sem satisfazer o XSD oficial, a minuta não é disponibilizada. Exportações de simulação e grupos permanecem disponíveis. Ver [auditoria](docs/AUDITORIA.md).
+
+## Segurança e dados
+
+Acesso PHP restrito a loopback e Host local; CSRF nas mutações; sessões HttpOnly/SameSite Strict; CSP e escaping; XML sem DTD, entidades externas ou rede; URLs de motores restritas a loopback, sem redirects e com TLS validado. Diretrizes internas, configurações, logs, contratos e artefatos são bloqueados por `.htaccess`.
+
+Originais ficam integralmente na sessão PHP (fora de htdocs, no diretório de sessões do XAMPP), sem sobrescrita. O histórico conserva até 20 cálculos nesta sessão; ele não é persistência definitiva. Use exportações para conservar o trabalho. O PHP pode expirar sessões segundo sua configuração. Logs técnicos guardam somente método, endpoint, status, tamanho e horário. Payload e resposta completos ficam no rastreio da sessão e são exportados por ação explícita.
+
+## Testes e documentação
+
+Com Apache, motores e schemas oficiais instalados, execute `testar.bat`. Para os testes de interface: `node tests/frontend.cjs` e `node tests/sidebar.cjs`. A URL base dos testes HTTP acompanha a pasta do projeto e pode ser sobrescrita por `RTC_TEST_BASE_URL`.
+
+A GitHub Actions executa lint PHP e testes JavaScript. Ela não instala motores oficiais nem declara testes tributários reais como aprovados. Relatórios locais com os cenários efetivamente executados estão em `docs/`.
+
+- [Plano e estado de validação](docs/PLANO_IMPLEMENTACAO.md)
+- [Auditoria e limites](docs/AUDITORIA.md)
+- [Integração e endpoints](docs/INTEGRACAO.md)
+- [Instalação e atualização do motor](docs/integracao/MOTOR_OFFLINE.md)
+- [Contratos completos, parâmetros e respostas](docs/ENDPOINTS_CONTRATOS.md)
+- JSON próprio: `schemas/json/document-v1.schema.json`; exemplos fictícios: `samples/`.
+
+## Estrutura
+
+`index.php` contém as telas; `api/index.php` roteia ações JSON; `src/Api` contém contratos e clientes independentes; `src/Services` separa documentos, importação, cálculo, catálogos, exportação e validação; `src/Helpers` contém decimais e codec JSON; `assets/` não exige build; `docs/`, `schemas/`, `tests/` e `samples/` registram contratos e evidências. `tools/official/` guarda os pacotes oficiais baixados, com acesso HTTP bloqueado e ignorados pelo Git.
+
+As versões e os resultados exatos validados estão registrados no relatório de auditoria. Não se trata de certificação fiscal nem de homologação para todas as classificações possíveis.
+
+## Licença e contribuição
+
+Código próprio sob [licença MIT](LICENSE). Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) para componentes e documentos oficiais, que mantêm seus próprios termos. Binários, bancos, configurações locais, logs e documentos reais não são versionados.
+
+Veja [CONTRIBUTING.md](CONTRIBUTING.md) para contribuir e [SECURITY.md](SECURITY.md) para relatar problemas de segurança. Não publique XML de clientes, certificados ou credenciais em issues ou pull requests.

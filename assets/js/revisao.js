@@ -1,0 +1,74 @@
+'use strict';
+// A revisão confirma dados já existentes. Nenhum código ou local é atribuído por regra fiscal implícita.
+function reviewItems(document,item=null){
+ return document.items.filter(i=>item===null||String(i.number)===String(item)).map(i=>({
+  ...i,confirmable:/^\d{6}$/.test(i.cClassTrib||'')&&(document.operation.regime==='simples'||/^\d{3}$/.test(i.cst||''))
+ }));
+}
+function reviewAddresses(document){
+ return [['issuer','Emitente',document.issuer?.enderEmit],['recipient','Destinatário',document.recipient?.enderDest]]
+  .filter(([, ,a])=>a&&/^[A-Z]{2}$/.test(a.UF||'')&&/^\d{7}$/.test(String(a.cMun||'')))
+  .map(([key,label,a])=>({key,label,uf:a.UF,municipality:String(a.cMun),name:a.xMun||''}));
+}
+let reviewScope=null;
+function renderReviewIssues(issues){
+ const box=$('#review-issues');box.hidden=!issues.length;
+ box.innerHTML=issues.length?'<strong>Ainda falta conferir:</strong><ul>'+issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+}
+async function requestReview(item=null,force=false){
+ sync();
+ const validation=await api('validate',{document:state.doc,includeXsd:false,...(item!==null?{item}:{})});
+ if(!force&&!validation.issues.length)return false;
+ reviewScope=item;
+ const op=state.doc.operation;
+ $('#review-incidence').hidden=op.regime!=='regular';
+ $('#review-uf').value=op.incidenceUf||'';
+ $('#review-municipality').value=op.incidenceMunicipality||'';
+ $('#review-incidence-confirmed').checked=op.incidenceConfirmed===true;
+ $('#review-address-source').innerHTML='<option value="">Preencher ou conferir manualmente</option>'+reviewAddresses(state.doc).map(a=>`<option value="${esc(a.key)}">Copiar do ${esc(a.label.toLocaleLowerCase('pt-BR'))}: ${esc(a.name)} / ${esc(a.uf)} · ${esc(a.municipality)}</option>`).join('');
+ const items=reviewItems(state.doc,item);
+ $('#review-context').textContent=`A importação preservou os dados. Confira ${items.length===1?'o item selecionado':`os ${items.length} itens`} e o contexto da operação antes do envio ao motor local.`;
+ $('#review-items').innerHTML=items.map(i=>`<tr><td><input class="review-classification" type="checkbox" data-id="${esc(i.number)}" aria-label="Confirmar classificação do item ${esc(i.number)}" ${i.confirmable?'':'disabled'} ${i.confirmable&&i.classificationState==='confirmada'?'checked':''}></td><td>${esc(i.number)}</td><td class="description">${esc(i.description||i.code||'Sem descrição')}</td><td>${esc(i.cst||'Pendente')}</td><td>${esc(i.cClassTrib||'Pendente')}</td><td>${esc(money(i.base))}</td><td>${esc(i.classificationState||'pendente')}${i.confirmable?'':' · preencher códigos'}</td><td><button type="button" class="button secondary" data-review-edit="${esc(i.number)}">Editar item</button></td></tr>`).join('');
+ updateReviewSelection();renderReviewIssues(validation.issues);
+ $('#review-dialog').showModal();return true;
+}
+function updateReviewSelection(){
+ const boxes=$$('.review-classification:not(:disabled)'),selected=boxes.filter(b=>b.checked).length;
+ $('#review-select-all').checked=boxes.length>0&&selected===boxes.length;
+ $('#review-select-all').indeterminate=selected>0&&selected<boxes.length;
+ $('#review-select-all').disabled=!boxes.length;
+ $('#review-selection-count').textContent=`${selected} de ${boxes.length} classificações conferidas. Os códigos de cada produto serão mantidos.`;
+}
+function applyReview(){
+ if(state.doc.operation.regime==='regular'){
+  state.doc.operation.incidenceUf=$('#review-uf').value.trim().toUpperCase();
+  state.doc.operation.incidenceMunicipality=$('#review-municipality').value.trim();
+  state.doc.operation.incidenceConfirmed=$('#review-incidence-confirmed').checked;
+ }
+ for(const box of $$('.review-classification:not(:disabled)')){
+  const it=state.doc.items.find(i=>String(i.number)===box.dataset.id);
+  if(box.checked)it.classificationState='confirmada';
+  else if(it.classificationState==='confirmada')it.classificationState=it.originalTaxes?.IBSCBS?'importada':'pendente';
+ }
+ state.calculation=null;
+}
+function bindReview(){
+ $('#review-before-calculation').onclick=()=>work(()=>requestReview(null,true));
+ $('#review-address-source').onchange=e=>{
+  const a=reviewAddresses(state.doc).find(a=>a.key===e.target.value);
+  if(a){$('#review-uf').value=a.uf;$('#review-municipality').value=a.municipality;$('#review-incidence-confirmed').checked=false;}
+ };
+ for(const id of ['review-uf','review-municipality'])$('#'+id).oninput=()=>$('#review-incidence-confirmed').checked=false;
+ $('#review-select-all').onchange=e=>{$$('.review-classification:not(:disabled)').forEach(b=>b.checked=e.target.checked);updateReviewSelection();};
+ $('#review-items').onchange=updateReviewSelection;
+ $('#review-items').onclick=e=>{const button=e.target.closest('[data-review-edit]');if(button)work(async()=>{applyReview();await api('save',{document:state.doc});$('#review-dialog').close();render();await editItem(button.dataset.reviewEdit);});};
+ $('#review-form').onsubmit=e=>{
+  e.preventDefault();work(async()=>{
+   applyReview();render();
+   const validation=await api('validate',{document:state.doc,includeXsd:false,...(reviewScope!==null?{item:reviewScope}:{})});
+   renderReviewIssues(validation.issues);
+   if(validation.issues.length){$('#review-issues').scrollIntoView({block:'nearest'});return;}
+   await api('save',{document:state.doc});$('#review-dialog').close();await calculate(reviewScope,true);
+  });
+ };
+}

@@ -1,0 +1,14 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"urn:calculadora-rtc:document:1.0",
+ "title":"Simulação RTC sem validade fiscal",
+ "type":"object",
+ "required":["schemaVersion","operation","items"],
+ "properties":{
+  "schemaVersion":{"const":"1.0"},
+  "operation":{"type":"object","required":["regime","model"],"properties":{"regime":{"enum":["regular","simples"]},"model":{"const":"55"},"factDate":{"type":"string"},"incidenceUf":{"type":"string"},"incidenceMunicipality":{"type":"string"},"incidenceConfirmed":{"type":"boolean"},"apiExtra":{"type":"object"}}},
+  "issuer":{"type":"object"},"recipient":{"type":"object"},"sourceTotals":{"type":"object"},
+  "items":{"type":"array","items":{"type":"object","required":["number"],"properties":{"number":{"type":"string","pattern":"^[1-9][0-9]*$"},"base":{"type":["string","null"],"pattern":"^[0-9]+(\\.[0-9]+)?$"},"classificationState":{"enum":["importada","sugerida","confirmada","pendente"]},"components":{"type":"object"},"apiExtra":{"type":"object"}}}},
+  "calculation":{"type":["object","null"],"description":"Somente arquivo de auditoria. Resultados importados não são aceitos como cálculos executados nesta sessão."}
+ }
+}

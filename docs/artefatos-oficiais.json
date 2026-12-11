@@ -1,0 +1,21 @@
+{
+  "sourceDiscovery": "Página oficial de download + serviço calculadora/download/url referenciado no JavaScript oficial",
+  "databasePreviousSha256": "5a612bf34024f4f0331623d099088e7c6da102e34062db9f7eb9139e516e718e",
+  "obtainedAt": "2026-12-11T10:37:14-03:00",
+  "artifacts": [
+    {
+      "jarSha256": "5EE51E7B831B14F78B6820D9F985FE1E199F463B8E8175A86D88275D7444C8DD",
+      "jar": "api-regime-geral.jar",
+      "databaseSha256": "507AD38E543894AAE1CB69F3D4732DF3889FAEE1760F1C0150C7DE5E7D767A25",
+      "source": "https://obs-13277-calc-pro.obsv3.br-df-1.hcs.serpro.gov.br/calculadora-jar.zip",
+      "regime": "regular"
+    },
+    {
+      "jarSha256": "0972F69C6DE834CCB760E3A99DE497F8E855C179DA33479E69A7F93395BF61F4",
+      "jar": "api-simples-nacional.jar",
+      "databaseSha256": "507AD38E543894AAE1CB69F3D4732DF3889FAEE1760F1C0150C7DE5E7D767A25",
+      "source": "https://obs-13277-calc-pro.obsv3.br-df-1.hcs.serpro.gov.br/calculadora-simples-jar.zip",
+      "regime": "simples"
+    }
+  ]
+}

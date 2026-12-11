@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Envelope de fragmentos da aplicação. Tipos tributários importados SEM ALTERAÇÃO do pacote oficial PL010g v1.03. Não é schema de NF-e completa. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.portalfiscal.inf.br/nfe" targetNamespace="http://www.portalfiscal.inf.br/nfe" elementFormDefault="qualified">
+ <xs:include schemaLocation="PL010g/PL_010g_v1.03/NFe/leiauteNFe_v4.00.xsd"/>
+ <xs:element name="infNFe"><xs:complexType><xs:sequence>
+  <xs:element name="det" minOccurs="1" maxOccurs="unbounded"><xs:complexType><xs:sequence>
+   <xs:element name="imposto"><xs:complexType><xs:sequence>
+    <xs:element name="IS" type="TIS" minOccurs="0"/>
+    <xs:element name="IBSCBS" type="TTribNFe" minOccurs="0"/>
+   </xs:sequence></xs:complexType></xs:element>
+  </xs:sequence><xs:attribute name="nItem" type="xs:positiveInteger" use="required"/></xs:complexType></xs:element>
+  <xs:element name="total" minOccurs="0"><xs:complexType><xs:sequence>
+    <xs:element name="ISTot" type="TISTot" minOccurs="0"/>
+    <xs:element name="IBSCBSTot" type="TIBSCBSMonoTot" minOccurs="0"/>
+  </xs:sequence></xs:complexType></xs:element>
+ </xs:sequence></xs:complexType></xs:element>
+</xs:schema>

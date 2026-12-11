@@ -1,0 +1,14 @@
+@echo off
+cd /d "%~dp0"
+set "RTC_PHP=C:\xampp\php\php.exe"
+"%RTC_PHP%" tests\imports.php
+if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\clients.php
+if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\calculations.php
+if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\http.php
+if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\treatments.php
+if errorlevel 1 exit /b 1
+echo Testes PHP concluidos. Os testes reais exigem Apache e motores locais ativos.

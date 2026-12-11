@@ -1,0 +1,16 @@
+OK decimal("1.234,567890123456")
+OK money("12345678901234567890.01")
+OK parseExact('{"base":0.1000000000000001}').base
+OK money(null)
+OK esc("<img src=x onerror=alert(1)>")
+OK decimal malformado bloqueado
+OK revisão inclui todos os itens
+OK revisão individual preserva classificação diferente
+OK revisão não confirma código ausente
+OK abrir revisão não confirma classificações automaticamente
+OK endereços do XML ficam disponíveis para escolha explícita
+OK listar endereços não determina incidência
+OK endereço com IBGE incompleto não vira opção
+OK confirmação em lote mantém códigos distintos por item
+OK somente classificações conferidas são confirmadas
+OK revisão aplica o local explicitamente escolhido e confirmado

@@ -1,0 +1,44 @@
+[
+  {
+    "openapi": null,
+    "infoVersion": null,
+    "file": "api-simples-nacional-swagger-config.json",
+    "obtainedAt": "2026-12-11T10:30:36-03:00",
+    "sha256": "BEFF2254A183715382D12F5B365F202C8ABAA0E5826252298D5FBF46A6F01410"
+  },
+  {
+    "openapi": "3.1.0",
+    "infoVersion": "v0",
+    "file": "api-simples-nacional.json",
+    "obtainedAt": "2026-12-11T10:30:36-03:00",
+    "sha256": "12FB05403968B9BA0F81ED91EFC864C119C3BA6C54C104AD2FAE1484B8D1E85F"
+  },
+  {
+    "openapi": null,
+    "infoVersion": null,
+    "file": "api-swagger-config.json",
+    "obtainedAt": "2026-12-11T10:30:36-03:00",
+    "sha256": "6D6360D86F9C4F065AAFB64510D05630A244A50D7B5310D65731E0C47514217C"
+  },
+  {
+    "openapi": "3.1.0",
+    "infoVersion": "v0",
+    "file": "api.json",
+    "obtainedAt": "2026-12-11T10:30:36-03:00",
+    "sha256": "024CFD2753BDBFED200E7B58B32255BD94D944FF4B7CD7B9089B229054C29B9B"
+  },
+  {
+    "openapi": "3.1.0",
+    "infoVersion": "v0",
+    "file": "local-regular.json",
+    "obtainedAt": "2026-12-11T10:30:36-03:00",
+    "sha256": "F5EA2CA926C40AFC7F7C18926BACE3B120166C219F811C6FB440466EEE6D7D42"
+  },
+  {
+    "openapi": "3.1.0",
+    "infoVersion": "v0",
+    "file": "local-simples.json",
+    "obtainedAt": "2026-12-11T10:30:37-03:00",
+    "sha256": "C5C44FCE609449A664AC04365F96FCF451E24951782527E97BA6E8FE99B12B68"
+  }
+]

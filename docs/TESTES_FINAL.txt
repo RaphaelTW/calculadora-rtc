@@ -1,0 +1,104 @@
+OK NF-e com múltiplos produtos e namespace
+OK Adaptador JSON NF-e conhecido com atributos e múltiplos itens
+OK Subgrupos ICMS diferentes; ausente preservado
+OK Frete e desconto
+OK Com e sem IBS/CBS
+OK Não inferir incidência
+OK NF-e de um produto
+OK nfeProc com protocolo fictício de teste
+OK XML inválido
+OK XXE e DTD bloqueados
+OK Namespace incorreto bloqueado
+OK Numeração duplicada bloqueada
+OK JSON próprio
+OK Reimportação JSON exata
+OK JSON inválido
+OK JSON desconhecido
+OK Não aceitar resultados importados como execução oficial
+OK Grupos reais com tipos XSD oficiais
+OK NF-e sem assinatura falha no schema oficial
+OK Fórmula CSV com espaço neutralizada
+OK Fórmula CSV com tabulação neutralizada
+OK CSV preserva decimal legítimo
+22 testes de importação/segurança passaram.
+OK JSON exato e expoentes
+OK BCMath exato
+OK versão real regular 1.7.3-a286b4b3
+OK versão real simples 1.0.2-89b6e559
+OK Integração REAL Regular: dois itens calculados
+OK CBS retornada pelo motor local
+OK Consolidação CBS idêntica à oficial
+OK Consolidação IBS idêntica à oficial
+OK Exportação grupos e validação XSD local e oficial REAL
+OK Erro real em apenas um produto mantém consolidado parcial
+OK Integração REAL Simples com exemplo oficial
+OK API indisponível não produz tributos
+OK Interpretação simulada: integral preserva valor oficial, sem fórmula local
+OK Interpretação simulada: reducao preserva valor oficial, sem fórmula local
+OK Interpretação simulada: zero preserva valor oficial, sem fórmula local
+OK Interpretação simulada: diferimento preserva valor oficial, sem fórmula local
+OK Precisão além de float e sem arredondamento local
+OK Comparação com original zero sem divisão por zero
+14 testes de cálculo passaram. Casos simulados estão identificados.
+OK Inicialização HTTP no Apache
+OK CSRF ausente bloqueado
+OK Diretório/arquivo interno protegido: config/config.example.php
+OK Diretório/arquivo interno protegido: storage/
+OK Diretório/arquivo interno protegido: logs/http.jsonl
+OK Diretório/arquivo interno protegido: src/bootstrap.php
+OK Diretório/arquivo interno protegido: docs/openapi/api.json
+OK Diretório/arquivo interno protegido: tests/resultado-integracao.json
+OK Diretório/arquivo interno protegido: .gitignore
+OK Diretório/arquivo interno protegido: .git/config
+OK Diretório/arquivo interno protegido: tools/official/regular/api-regime-geral.jar
+OK Destino remoto bloqueado contra SSRF e vazamento
+OK Userinfo/host adulterado bloqueado
+OK Salvar configuração válida
+OK Substituir configuração de forma atômica no Windows
+OK Importação JSON via Fetch/HTTP
+OK Cálculo REAL via Apache e sessão
+OK Exportação HTTP xml
+OK Exportação HTTP json
+OK Exportação HTTP csv
+OK Exportação HTTP groups
+OK Exportação HTTP payload
+OK Exportação HTTP response
+OK Exportação HTTP trace
+OK Reimportação de exportação HTTP
+OK Editar base invalida resultado antigo no servidor
+OK Data impossível bloqueada
+OK Datas relativas não aceitas
+OK Importação XML via HTTP
+OK Valores ausentes mantidos pendentes no fluxo HTTP
+OK Pré-cálculo retorna pendências sem disparar XSD ou motor
+OK Regressão cinco itens: incidência e cinco confirmações exigidas
+OK Cinco itens liberados após conferência explícita, sem mudar códigos
+OK Revisão de cálculo individual considera somente o item solicitado
+OK Upload multipart XML real pelo Apache
+OK Extensão de upload indevida rejeitada
+OK Histórico mantém recálculos separados
+OK Editar histórico como nova simulação sem origem XML obsoleta
+OK Consulta REAL de cClassTrib contextualizada por NF-e/data
+39 testes HTTP passaram.
+OK Catálogo REAL confirma NCM/classificação: Alíquota zero (Anexo I)
+OK REAL Alíquota zero (Anexo I) processado pelo motor
+OK Grupos XML reais e XSD: Alíquota zero (Anexo I)
+OK Alíquota zero retornada pelo motor
+OK Catálogo REAL confirma NCM/classificação: Redução (higiene)
+OK REAL Redução (higiene) processado pelo motor
+OK Grupos XML reais e XSD: Redução (higiene)
+OK Grupo de redução retornado pelo motor
+OK Catálogo REAL confirma NCM/classificação: Diferimento (energia)
+OK REAL Diferimento (energia) processado pelo motor
+OK Grupos XML reais e XSD: Diferimento (energia)
+OK Grupo de diferimento retornado pelo motor
+OK REAL base por componentes com frete e desconto
+OK REAL mudança de vigência exige parâmetros adicionais e não presume alíquotas
+OK Classificação ausente bloqueia cálculo
+OK Comparação REAL com simulador web observado em 11/12/2026: CBS 1.80, IBS 0.20, total 2.00
+OK IS executado no motor REAL com alíquotas EXEMPLO: estado e avisos de simulação preservados
+OK Grupos IS/CBS/IBS simulados pelo motor passam no XSD e validador oficial
+OK Adaptação XML preserva resposta original de auditoria
+OK Campos legados de IS divergentes bloqueiam exportação
+20 testes adicionais passaram.
+Testes PHP concluidos. Os testes reais exigem Apache e motores locais ativos.

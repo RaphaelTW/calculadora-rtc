@@ -1,0 +1,9 @@
+Options -Indexes
+DirectoryIndex index.php
+RedirectMatch 403 /\.
+<FilesMatch "^(\.|AGENTS\.md|README\.md|database\.sql|.*\.(bat|ps1|log|tmp))">
+ Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+ Header always set X-Content-Type-Options "nosniff"
+</IfModule>

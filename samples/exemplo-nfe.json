@@ -1,0 +1,11 @@
+{
+ "schemaVersion":"1.0",
+ "operation":{"regime":"regular","model":"55","number":"123","series":"1","factDate":"2026-01-01T09:50:05-03:00","incidenceUf":"RS","incidenceMunicipality":"4314902","incidenceConfirmed":false,"apiExtra":{}},
+ "issuer":{"CNPJ":"00000000000000","xNome":"EMITENTE FICTICIO PARA TESTES"},
+ "recipient":{"CPF":"00000000000","xNome":"DESTINATARIO FICTICIO PARA TESTES"},
+ "items":[
+  {"number":"1","code":"TESTE-001","description":"PRODUTO FICTICIO A","ncm":"39269090","cfop":"5102","unit":"UN","quantity":"2","unitPrice":"100.00","productValue":"200.00","freight":"0.00","insurance":"0.00","discount":"0.00","other":"0.00","cst":"000","cClassTrib":"000001","classificationState":"pendente","baseMode":"manual","base":"200.00","apiExtra":{},"components":{}},
+  {"number":"2","code":"TESTE-002","description":"PRODUTO FICTICIO B","ncm":"39269090","cfop":"5102","unit":"UN","quantity":"1","unitPrice":"49.90","productValue":"49.90","freight":"10.00","insurance":"0.00","discount":"5.00","other":"0.00","cst":"000","cClassTrib":"000001","classificationState":"pendente","baseMode":"manual","base":"54.90","apiExtra":{},"components":{}}
+ ],
+ "sourceTotals":{}
+}

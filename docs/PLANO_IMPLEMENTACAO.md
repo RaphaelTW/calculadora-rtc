@@ -1,0 +1,23 @@
+# Plano e andamento real — 11/12/2026
+
+Especificação vigente: PHP/XAMPP, HTML/CSS/JS puro, sem frameworks. Pasta: C:/xampp/htdocs/calculadora-tributaria.
+
+| Etapa | Estado | Evidência |
+| --- | --- | --- |
+| Ambiente | Validado | PHP 8.2.12, Apache 2.4.58; extensões presentes, sem alteração global |
+| Documentos, OpenAPI e integração | Contratos utilizados verificados | Swagger online/local, manifests, guia ERP, NTs atuais, XSD PL010g v1.03; integração offline |
+| Clientes PHP | Implementados/testados | Conexão real das duas APIs, validação contratual, timeout, erros e logs protegidos |
+| Modelo, XML, JSON e cadastro manual | Implementados/testados | Sessões, namespaces, formatos conhecidos, upload multipart, conferência e edição |
+| Catálogos | Implementados/testados | Consulta por vigência/documento; cache com versão e hash de referência; sem classificação automática por NCM |
+| Cálculo e consolidação | Cenários enumerados validados | Motor real Regular/Simples; base detalhada; IS com parâmetros exemplo identificado como simulado; pendências e erros isolados |
+| Interface e comparação | Implementadas/testadas | Edge/XAMPP; tabela, cadastro, cálculo, detalhes e divergências decimais |
+| Exportações e XSD | Simulação/JSON/CSV/grupos validados; minuta bloqueada | XSD oficial e validador da API confirmam grupos; NF-e completa sem assinatura falha e não é exportada |
+| Auditoria, correções e documentação | Executadas no alcance descrito | Relatórios de testes, comparação efetiva com simulador, artefatos oficiais atualizados |
+
+A auditoria encontrou banco preexistente com vigências antecipadas e a mesma versão nominal V0074 do download atual. O novo download oficial, com outro hash, resolveu a divergência com o simulador. O pacote antigo foi preservado e nenhuma alíquota foi alterada.
+
+A entrega não é marcada como homologação fiscal completa: minuta, todas as regras de negócio das NTs e todos os tratamentos especiais mantêm os limites registrados em AUDITORIA.md. Funcionalidades não validadas não são classificadas como concluídas.
+
+Correção posterior: implementada revisão guiada antes do cálculo para importações com confirmações pendentes. Regressão de cinco itens, seleção explícita de endereço e confirmação em lote sem alterar códigos testadas. O local de incidência continua sem inferência automática.
+Ajuste visual: tabela de produtos com padding horizontal reduzido de 14 para 7 px, linhas mais compactas, selo de status com fonte de 9 px e remoção do sufixo de classificação apenas na tabela. Sintaxe JS/PHP e testes frontend aprovados.
+Correção mobile: abertura separada do recolhimento desktop; fechamento pelo botão interno, fundo, navegação e Escape, com atualização aria e limpeza ao mudar a largura. Testes sidebar.cjs, frontend e sintaxe aprovados.

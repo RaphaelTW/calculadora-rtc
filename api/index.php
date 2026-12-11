@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../src/bootstrap.php';
+use Rtc\Helpers\Json;
+use Rtc\Services\{Document,Settings,XmlImportService,JsonImportService,CalculationService,XmlExportService,XmlValidationService,TaxClassificationService};
+use Rtc\Api\{RtcClient,Contract};
+function respond(mixed $v,int $status=200): never {http_response_code($status);header('Content-Type: application/json; charset=utf-8');echo Json::encode($v);exit;}
+function download(string $body,string $type,string $name): never {header('Content-Type: '.$type);header('Content-Disposition: attachment; filename="'.$name.'"');echo $body;exit;}
+function documentInput(array $input): array {
+    $d=Document::normalize($input['document']??throw new InvalidArgumentException('Documento obrigatório.'));
+    // Tributação original vem exclusivamente da importação mantida no servidor.
+    $orig=[];foreach($_SESSION['sourceDocument']['items']??[] as $it)$orig[$it['number']]=$it;
+    foreach($d['items'] as &$it){unset($it['originalTaxes']);if(isset($orig[$it['number']]['originalTaxes']))$it['originalTaxes']=$orig[$it['number']]['originalTaxes'];}unset($it);
+    if(isset($_SESSION['calculation'])&&Document::fingerprint($d)!==$_SESSION['calculation']['fingerprint'])unset($_SESSION['calculation']);
+    $_SESSION['document']=$d;return $d;
+}
+try {
+    $action=$_GET['action']??'init';
+    $safe=['init','status','contract','settings','history'];
+    $input=[];
+    if(!in_array($action,$safe,true)){
+        if($_SERVER['REQUEST_METHOD']!=='POST')respond(['error'=>'Use POST.'],405);
+        if(!hash_equals($_SESSION['csrf'],$_SERVER['HTTP_X_CSRF_TOKEN']??''))respond(['error'=>'Token CSRF inválido. Atualize a página.'],403);
+        if((int)($_SERVER['CONTENT_LENGTH']??0)>Settings::get()['max_upload_mb']*1024*1024+65536)respond(['error'=>'Requisição excede limite de upload.'],413);
+        if(str_contains($_SERVER['CONTENT_TYPE']??'','application/json')){$input=Json::decode(file_get_contents('php://input'));if(!is_array($input))throw new InvalidArgumentException('Corpo JSON deve ser objeto.');}
+    }
+    if($action==='init')respond(['csrf'=>$_SESSION['csrf'],'document'=>$_SESSION['document']??Document::blank(),'calculation'=>$_SESSION['calculation']??null]);
+    if($action==='settings')respond(Settings::get());
+    if($action==='save-settings')respond(Settings::save($input));
+    if($action==='status'){
+        $out=[];foreach(['regular','simples'] as $reg){try{$c=new RtcClient($reg);$out[$reg]=['connected'=>true,'version'=>$c->version()];}catch(Throwable $e){$out[$reg]=['connected'=>false,'error'=>$e->getMessage()];}}respond($out);
+    }
+    if($action==='contract'){ $reg=($_GET['regime']??'regular')==='simples'?'simples':'regular';respond((new Contract($reg))->spec); }
+    if(in_array($action,['import-xml','import-json'],true)){
+        $content=$input['content']??null;
+        if(isset($_FILES['file'])){$f=$_FILES['file'];if($f['error']!==UPLOAD_ERR_OK||!is_uploaded_file($f['tmp_name']))throw new InvalidArgumentException('Falha no upload. Verifique o limite do PHP e o arquivo.');$ext=strtolower(pathinfo($f['name'],PATHINFO_EXTENSION));if($ext!==($action==='import-xml'?'xml':'json'))throw new InvalidArgumentException('Extensão de arquivo incompatível.');$content=file_get_contents($f['tmp_name']);}
+        if(!is_string($content)||trim($content)==='')throw new InvalidArgumentException('Arquivo ou conteúdo vazio.');
+        if(strlen($content)>Settings::get()['max_upload_mb']*1024*1024)throw new InvalidArgumentException('Arquivo excede limite configurado.');
+        $doc=$action==='import-xml'?(new XmlImportService())->import($content):(new JsonImportService())->import($content);
+        $_SESSION['original']=$content;$_SESSION['sourceType']=$action==='import-xml'?'xml':'json';$_SESSION['sourceHash']=hash('sha256',$content);$_SESSION['sourceDocument']=$doc;$_SESSION['document']=$doc;unset($_SESSION['calculation']);respond(['document'=>$doc]);
+    }
+    if($action==='save'){ $d=documentInput($input);if(isset($_SESSION['calculation'])&&Document::fingerprint($d)!==$_SESSION['calculation']['fingerprint'])unset($_SESSION['calculation']);respond(['document'=>$d]);}
+    if($action==='validate'){
+        $d=documentInput($input);
+        if(isset($input['item']))$d['items']=array_values(array_filter($d['items'],fn($i)=>(string)$i['number']===(string)$input['item']));
+        $v=['issues'=>CalculationService::issues($d),'xsd'=>null];
+        if(($input['includeXsd']??true)!==false&&($_SESSION['sourceType']??'')==='xml')$v['xsd']=(new XmlValidationService())->validate($_SESSION['original']);
+        respond($v);
+    }
+    if($action==='calculate'){
+        $d=documentInput($input);unset($_SESSION['calculation']);
+        $r=(new CalculationService())->calculate($d,isset($input['item'])?(string)$input['item']:null);$_SESSION['calculation']=$r;
+        $_SESSION['history']??=[];$id=bin2hex(random_bytes(8));$_SESSION['history'][$id]=['id'=>$id,'calculation'=>$r];
+        if(count($_SESSION['history'])>20)array_shift($_SESSION['history']);respond($r);
+    }
+    if($action==='history'){respond(array_values(array_map(fn($h)=>['id'=>$h['id'],'date'=>$h['calculation']['processedAt'],'number'=>$h['calculation']['document']['operation']['number'],'totals'=>$h['calculation']['totals'],'engine'=>$h['calculation']['engine']],$_SESSION['history']??[])));}
+    if($action==='history-load'){$h=$_SESSION['history'][$input['id']??'']??throw new InvalidArgumentException('Histórico inexistente.');$_SESSION['document']=Document::normalize($h['calculation']['document']);unset($_SESSION['calculation'],$_SESSION['original'],$_SESSION['sourceDocument'],$_SESSION['sourceType'],$_SESSION['sourceHash']);respond(['document'=>$_SESSION['document']]);}
+    if($action==='history-delete'){unset($_SESSION['history'][$input['id']??'']);respond(['ok'=>true]);}
+    if($action==='clear'){unset($_SESSION['document'],$_SESSION['original'],$_SESSION['sourceDocument'],$_SESSION['calculation'],$_SESSION['sourceType']);respond(['document'=>Document::blank()]);}
+    if($action==='catalog')respond((new TaxClassificationService())->query(($input['regime']??'regular')==='simples'?'simples':'regular',$input['path']??'',$input['parameters']??[],($input['refresh']??false)===true));
+    if($action==='clear-cache'){foreach(glob(ROOT.'/storage/catalog-*.json') as $file)unlink($file);respond(['ok'=>true]);}
+    if($action==='export'){
+        $d=documentInput($input);$r=$_SESSION['calculation']??null;
+        if($r&&Document::fingerprint($d)!==$r['fingerprint']){$r=null;unset($_SESSION['calculation']);}
+        $format=$input['format']??'json';$name='NFE_'.preg_replace('/[^0-9A-Za-z_-]/','',substr((string)$d['operation']['number'],0,40)).'_'.date('Ymd_His');$svc=new XmlExportService();
+        if($format==='json')download(Json::encode(Document::export($d)+['calculation'=>$r]),'application/json; charset=utf-8',$name.'_SIMULACAO.json');
+        if($format==='xml')download($svc->simulation($d,$r),'application/xml; charset=utf-8',$name.'_SIMULACAO_SEM_VALIDADE.xml');
+        if($format==='csv'){
+            $stream=fopen('php://temp','r+');fwrite($stream,"\xEF\xBB\xBF");fputcsv($stream,['Item','Código','Descrição','NCM','CFOP','CST','cClassTrib','Produto','Base','CBS','IBS UF','IBS Município','IBS','IS','Total tributos','Status'],';');
+            $idx=[];foreach($r['document']['items']??[] as $it)$idx[$it['number']]=$it;
+            foreach($d['items'] as $it){$res=$idx[$it['number']]??[];$row=[$it['number'],$it['code']??'',$it['description']??'',$it['ncm']??'',$it['cfop']??'',$it['cst']??'',$it['cClassTrib']??'',$it['productValue']??''];foreach(['base','cbs','ibsState','ibsCity','ibs','is','total'] as $k)$row[]=$res['values'][$k]??'';$row[]=$res['status']??'PENDENTE';$row=array_map([Rtc\Helpers\Csv::class,'safeCell'],$row);fputcsv($stream,$row,';');}rewind($stream);download(stream_get_contents($stream),'text/csv; charset=utf-8',$name.'_TRIBUTOS.csv');
+        }
+        if(!$r)throw new RuntimeException('Calcule os dados atuais antes de exportar resultados oficiais.');
+        if($format==='groups')download($svc->groups($r),'application/xml; charset=utf-8',$name.'_GRUPOS_SEM_AUTORIZACAO.xml');
+        if($format==='draft'){
+            if(($_SESSION['sourceType']??'')!=='xml')throw new RuntimeException('Minuta exige NF-e XML original com dados completos.');
+            download($svc->draft($_SESSION['original'],$r),'application/xml; charset=utf-8',$name.'_MINUTA_SEM_AUTORIZACAO.xml');
+        }
+        if(in_array($format,['payload','response','trace','results'],true))download(Json::encode($r[$format==='results'?'document':$format]),'application/json; charset=utf-8',$name.'_'.strtoupper($format).'.json');
+        throw new InvalidArgumentException('Formato desconhecido.');
+    }
+    respond(['error'=>'Ação inexistente.'],404);
+}catch(InvalidArgumentException|JsonException $e){respond(['error'=>$e->getMessage()],422);}catch(Throwable $e){respond(['error'=>$e instanceof RuntimeException?$e->getMessage():'Falha interna. Consulte os testes e a configuração local.'],503);}
