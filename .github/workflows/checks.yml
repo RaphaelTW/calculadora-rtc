@@ -24,3 +24,6 @@ jobs:
           node --check assets/js/revisao.js
           node tests/frontend.cjs
           node tests/sidebar.cjs
+          node --check assets/js/ui.js
+          node --check assets/js/appearance.js
+          node tests/ui.cjs

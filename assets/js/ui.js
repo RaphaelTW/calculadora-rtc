@@ -1,0 +1,49 @@
+'use strict';
+globalThis.RtcUI=(()=>{
+ let pending=0,interactions=0;
+ function updateBusy(){
+  const busy=document.getElementById('busy');if(!busy)return;
+  const target=dialogTarget();if(busy.parentElement&&busy.parentElement!==target)target.appendChild(busy);
+  busy.hidden=pending===0||interactions>0;
+  document.querySelector('.workspace')?.setAttribute('aria-busy',String(pending>0&&interactions===0));
+ }
+ function busy(active){pending=Math.max(0,pending+(active?1:-1));updateBusy();}
+ function dialogTarget(){return document.querySelector('dialog[open]')||document.body;}
+ async function popup(options){
+  interactions++;updateBusy();
+  try{return await Swal.fire({target:dialogTarget(),confirmButtonText:'Entendi',cancelButtonText:'Cancelar',buttonsStyling:false,customClass:{popup:'rtc-alert',confirmButton:'button primary',cancelButton:'button secondary'},keydownListenerCapture:true,stopKeydownPropagation:true,...options});}
+  finally{interactions--;updateBusy();}
+ }
+ function validation(message,field=null){
+  toastr.options={closeButton:true,closeHtml:'<button type="button" aria-label="Fechar aviso">×</button>',progressBar:true,timeOut:9000,extendedTimeOut:3000,preventDuplicates:true,escapeHtml:true,positionClass:'toast-top-right',showDuration:150,hideDuration:150};
+  toastr.warning(String(message),'Confira os campos');
+  const container=document.getElementById('toast-container');
+  if(container)dialogTarget().appendChild(container);
+  if(field){field.setAttribute('aria-invalid','true');field.focus();}
+ }
+ async function alert(message,error=false){return popup({icon:error?'error':'success',title:error?'Não foi possível concluir':'Tudo certo',text:String(message)});}
+ async function confirm(message){return (await popup({icon:'question',title:'Confirmar ação',text:String(message),showCancelButton:true,confirmButtonText:'Sim, continuar',focusCancel:true})).isConfirmed;}
+ async function prompt(title,pattern){
+  const result=await popup({title,input:'text',showCancelButton:true,confirmButtonText:'Continuar',inputAttributes:{autocomplete:'off'},preConfirm:value=>{
+   const text=String(value||'').trim();
+   if(!text||!pattern.test(text)){validation('Preencha '+title+' no formato indicado.');return false;}
+   return text;
+  }});return result.isConfirmed?result.value:null;
+ }
+ function initialize(){
+  const selector=document.getElementById('appearance-select');selector.value=document.documentElement.dataset.appearance||'light';
+  selector.addEventListener('change',()=>applyAppearance(selector.value));
+  document.addEventListener('invalid',event=>{event.preventDefault();const field=event.target;validation(field.validationMessage||'Confira este campo.',field);},true);
+  document.addEventListener('input',event=>event.target.removeAttribute?.('aria-invalid'));
+  document.getElementById('check-accessibility').onclick=async()=>{
+   busy(true);
+   try{
+    const report=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});
+    const lines=report.violations.map(v=>`${v.help} (${v.nodes.length} ocorrência(s))`);
+    await popup({icon:lines.length?'warning':'success',title:'Verificação de acessibilidade',text:lines.length?lines.join('\n'):'Nenhuma violação automática encontrada nesta tela. A avaliação manual de teclado, leitura e contraste continua necessária.',footer:'axe-core executado localmente. A verificação automática não certifica conformidade completa.'});
+    document.getElementById('accessibility-report').textContent=JSON.stringify({checkedAt:new Date().toISOString(),theme:selector.value,violations:report.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,helpUrl:v.helpUrl,targets:v.nodes.map(n=>n.target)})),incomplete:report.incomplete.map(v=>({id:v.id,help:v.help}))},null,2);
+   }catch(e){await alert('Não foi possível verificar a acessibilidade: '+e.message,true);}finally{busy(false);}
+  };
+ }
+ return {busy,validation,alert,confirm,prompt,initialize};
+})();

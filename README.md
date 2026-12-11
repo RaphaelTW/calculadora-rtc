@@ -5,7 +5,7 @@
 
 **IBS, CBS e IS por item, com importação de NF-e e integração aos motores oficiais offline.**
 
-Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.1.0 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
+Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.2.0 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
 
 ## Abrir
 
@@ -91,3 +91,11 @@ As versões e os resultados exatos validados estão registrados no relatório de
 Código próprio sob [licença MIT](LICENSE). Consulte [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) para componentes e documentos oficiais, que mantêm seus próprios termos. Binários, bancos, configurações locais, logs e documentos reais não são versionados.
 
 Veja [CONTRIBUTING.md](CONTRIBUTING.md) para contribuir e [SECURITY.md](SECURITY.md) para relatar problemas de segurança. Não publique XML de clientes, certificados ou credenciais em issues ou pull requests.
+
+### Interface e acessibilidade
+
+Bootstrap 6.0.0-alpha.2, SweetAlert2, Toastr com jQuery e axe-core são distribuídos localmente, com versões fixas e hashes no manifesto. Não é necessário npm ou build. Os hashes SRI do Bootstrap correspondem aos arquivos CDN solicitados. Veja `THIRD_PARTY_NOTICES.md` para licenças.
+
+O seletor **Aparência e acessibilidade** oferece claro, escuro e alto contraste; a preferência fica neste navegador. Estados também possuem texto e símbolos, com foco visível e suporte a movimento reduzido. Alertas e confirmações usam SweetAlert2; pendências de preenchimento usam Toastr; o carregamento usa o loader 22 do CSSPortal.
+
+Em **Configurações → Verificar acessibilidade com axe-core**, a análise ocorre localmente e exibe relatório da tela atual. Ela não substitui avaliação manual nem certifica conformidade WCAG ou adequação a todas as formas de daltonismo. Testes adicionais: `node tests/ui.cjs`.

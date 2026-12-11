@@ -14,3 +14,10 @@ OK endereço com IBGE incompleto não vira opção
 OK confirmação em lote mantém códigos distintos por item
 OK somente classificações conferidas são confirmadas
 OK revisão aplica o local explicitamente escolhido e confirmado
+OK rodapé usa IBS + CBS, separado de IS e outros tributos
+OK total corresponde a todos os 50 itens
+OK cálculo individual não vira total definitivo de 50 itens
+OK falha em item sinaliza subtotal parcial
+OK paginação mantém total da operação, sem somar apenas a página
+OK busca não altera total da operação
+OK cabeçalho, células e rodapé possuem colunas fixas

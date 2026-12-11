@@ -1,0 +1,39 @@
+/* Loader 22 (sp-22 / Dot Loaders), CSSPortal. Cores e nome adaptados ao projeto. */
+.loader-22{box-sizing:content-box;width:50px;height:12px;background:radial-gradient(circle closest-side,var(--teal) 90%,#0000) 0 0/33% 100% no-repeat;animation:rtc-loader-22 1s steps(3) infinite}
+@keyframes rtc-loader-22{to{background-position:150% 0}}
+:root{--surface:#fff;--surface-soft:#f8fafb;--surface-accent:#f1f7f6;--positive-bg:#e7f5ed;--positive-text:#196343;--negative-bg:#fceeea;--negative-text:#963c2c;--focus:#005fcc;--bs-body-bg:var(--bg);--bs-body-color:var(--ink)}
+:root[data-appearance=dark]{color-scheme:dark;--bg:#0f1822;--surface:#182532;--surface-soft:#203141;--surface-accent:#193a3d;--ink:#ecf3f8;--muted:#b4c5d0;--border:#43586a;--teal:#64d8c7;--nav:#0a141e;--nav-soft:#243b4d;--positive-bg:#163d31;--positive-text:#b3f4d1;--negative-bg:#512c2a;--negative-text:#ffcbc4;--focus:#83c5ff}
+:root[data-appearance=contrast]{color-scheme:dark;--bg:#000;--surface:#000;--surface-soft:#101010;--surface-accent:#171717;--ink:#fff;--muted:#fff;--border:#fff;--teal:#ffe600;--nav:#000;--nav-soft:#222;--positive-bg:#000;--positive-text:#fff;--negative-bg:#000;--negative-text:#fff;--focus:#00ffff}
+body{background:var(--bg);color:var(--ink)}
+header,.panel,.card,dialog,input,textarea,select,.secondary,.dropzone,.products-panel .fixed-tax-total,.products-panel .fixed-status,.products-panel .fixed-actions{background:var(--surface);color:var(--ink);border-color:var(--border)}
+th,.products-panel thead .fixed-tax-total,.products-panel thead .fixed-status,.products-panel thead .fixed-actions,pre{background:var(--surface-soft);color:var(--ink)}
+.products-panel tfoot th,.products-panel tfoot td,.products-panel tfoot .fixed-tax-total,.products-panel tfoot .fixed-status,.products-panel tfoot .fixed-actions,.notice{background:var(--surface-accent);color:var(--ink);border-color:var(--border)}
+label,summary,.breadcrumb,.muted,.card .label,.card small,p,footer,th,.table-footer,.products-panel tfoot small{color:var(--muted)}
+.primary{background:var(--teal);color:#fff}.primary:hover{filter:brightness(.9);background:var(--teal)}
+:root:not([data-appearance=light]) .primary{color:#072721}
+.secondary:hover,.icon-button:hover{background:var(--surface-soft);color:var(--ink)}
+.badge{background:var(--surface-soft);color:var(--ink)}.badge.positive{background:var(--positive-bg);color:var(--positive-text)}.badge.negative{background:var(--negative-bg);color:var(--negative-text)}
+.badge.positive::before{content:'✓ ';font-weight:700}.badge.negative::before{content:'! ';font-weight:700}
+.icon-button{color:var(--muted)}td{border-color:var(--border)}a{color:var(--teal)}input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+.dropzone span,.dropzone .upload-icon,.text-link,.eyebrow{color:var(--teal)}.flow>b{color:var(--teal);background:var(--surface-accent)}
+#busy{background:color-mix(in srgb,var(--bg) 94%,transparent);z-index:9000;color:var(--ink)}
+.swal2-container{z-index:10000!important}.rtc-alert{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border)!important;border-radius:12px!important}
+.rtc-alert .swal2-title,.rtc-alert .swal2-html-container,.rtc-alert .swal2-footer{color:var(--ink)!important}.rtc-alert .swal2-html-container{white-space:pre-line}.rtc-alert .swal2-actions{gap:12px}.rtc-alert .swal2-input{background:var(--surface);color:var(--ink)}
+#toast-container{z-index:11000!important}#toast-container>div{opacity:1;background:var(--surface);color:var(--ink);border:2px solid var(--teal);box-shadow:0 5px 24px #0005}#toast-container .toast-title,#toast-container .toast-message,#toast-container .toast-close-button{color:var(--ink)}
+#toast-container>.toast-warning{background-image:none!important;padding-left:18px}#toast-container .toast-title::before{content:'! ';font-weight:900}#toast-container .toast-progress{background:var(--teal)}
+.appearance-control{min-width:125px;max-width:160px;font-size:10px;margin:0}.appearance-control select{padding:7px;font-size:11px}.skip-link{position:fixed;top:0;left:15px;z-index:20000;transform:translateY(-150%);padding:10px;background:var(--surface);color:var(--ink)}.skip-link:focus{transform:none}
+:focus-visible{outline:3px solid var(--focus)!important;outline-offset:3px}input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border:2px solid var(--negative-text)}
+:root[data-appearance=contrast] :is(.panel,.card,.badge,.notice,dialog,input,textarea,select,.button){border:2px solid var(--border)}
+:root[data-appearance=contrast] .hero{background:#000;border:2px solid #fff}:root[data-appearance=contrast] .hero p,:root[data-appearance=contrast] .tag{color:#fff}:root[data-appearance=contrast] a{text-decoration:underline}
+:root[data-appearance=contrast] .badge.negative{border-style:dashed}:root[data-appearance=contrast] .badge.positive{border-style:solid}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.loader-22{background-position:50% 0;background-repeat:repeat-x}}
+@media(max-width:760px){header{flex-wrap:wrap}.appearance-control{max-width:135px}.connections{margin-left:0;flex:1}#toast-container{max-width:calc(100vw - 24px)}}
+:root[data-appearance=light]{--muted:#526875}
+.tabs button{color:var(--muted)}.tabs button.active{color:var(--teal)}
+:root[data-appearance=contrast] :is(.brand-sub,.nav-caption,.sidebar-foot,.tag){color:#fff}
+#toast-container>.toast{display:block;opacity:1;transition:none}
+header{min-height:76px;height:auto;padding-block:10px}.breadcrumb{margin:0;align-items:center}
+.light{background:var(--surface);color:var(--ink)}.dropzone.drag{background:var(--surface-accent)}
+#message{background:var(--positive-bg);color:var(--positive-text);border-color:var(--border)}#message.error{background:var(--negative-bg);color:var(--negative-text);border-color:var(--negative-text)}
+:root[data-appearance=contrast] .paper{background:#000;color:#fff;border:2px solid #fff}:root[data-appearance=contrast] .paper strong{background:#ffe600;color:#000;border-color:#fff}
+:root[data-appearance=contrast] nav a.active{box-shadow:inset 3px 0 #ffe600}:root[data-appearance=contrast] .sidebar-bottom small{color:#fff}

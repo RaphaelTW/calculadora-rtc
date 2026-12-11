@@ -30,7 +30,7 @@ async function requestReview(item=null,force=false){
  $('#review-context').textContent=`A importação preservou os dados. Confira ${items.length===1?'o item selecionado':`os ${items.length} itens`} e o contexto da operação antes do envio ao motor local.`;
  $('#review-items').innerHTML=items.map(i=>`<tr><td><input class="review-classification" type="checkbox" data-id="${esc(i.number)}" aria-label="Confirmar classificação do item ${esc(i.number)}" ${i.confirmable?'':'disabled'} ${i.confirmable&&i.classificationState==='confirmada'?'checked':''}></td><td>${esc(i.number)}</td><td class="description">${esc(i.description||i.code||'Sem descrição')}</td><td>${esc(i.cst||'Pendente')}</td><td>${esc(i.cClassTrib||'Pendente')}</td><td>${esc(money(i.base))}</td><td>${esc(i.classificationState||'pendente')}${i.confirmable?'':' · preencher códigos'}</td><td><button type="button" class="button secondary" data-review-edit="${esc(i.number)}">Editar item</button></td></tr>`).join('');
  updateReviewSelection();renderReviewIssues(validation.issues);
- $('#review-dialog').showModal();return true;
+ $('#review-dialog').showModal();if(validation.issues.length)RtcUI.validation(validation.issues.join('\n'));return true;
 }
 function updateReviewSelection(){
  const boxes=$$('.review-classification:not(:disabled)'),selected=boxes.filter(b=>b.checked).length;
@@ -67,7 +67,7 @@ function bindReview(){
    applyReview();render();
    const validation=await api('validate',{document:state.doc,includeXsd:false,...(reviewScope!==null?{item:reviewScope}:{})});
    renderReviewIssues(validation.issues);
-   if(validation.issues.length){$('#review-issues').scrollIntoView({block:'nearest'});return;}
+   if(validation.issues.length){RtcUI.validation(validation.issues.join('\n'));$('#review-issues').scrollIntoView({block:'nearest'});return;}
    await api('save',{document:state.doc});$('#review-dialog').close();await calculate(reviewScope,true);
   });
  };

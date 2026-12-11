@@ -1,6 +1,6 @@
 # Regras permanentes
 
-- PHP 8.2, Apache/XAMPP, HTML/CSS/JavaScript puro; sem frameworks e sem build.
+- PHP 8.2, Apache/XAMPP e JavaScript próprio sem build. Por solicitação posterior do usuário: Bootstrap 6.0.0-alpha.2, SweetAlert2, Toastr (jQuery apenas como dependência), loader 22 do CSSPortal e axe-core. Bibliotecas locais, versões e integridade registradas; nenhum envio de dados fiscais a CDNs.
 - Trabalhar somente neste projeto. Não alterar configurações globais sem autorização.
 - Não delegar a outros agentes sem solicitação do usuário.
 - Integrações somente com contratos OpenAPI efetivamente obtidos e versionados em docs/openapi.
