@@ -13,3 +13,6 @@
 # Preservar bytes das copias documentais e seus hashes de obtencao.
 docs/openapi/*.json -text
 assets/vendor/* -text
+assets/vendor/icons/** -text
+# Licencas upstream preservadas, inclusive terminadores CRLF.
+assets/vendor/icons/*.LICENSE.txt whitespace=cr-at-eol

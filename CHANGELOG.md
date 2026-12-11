@@ -1,5 +1,30 @@
 # Histórico de versões
 
+## [0.3.0] — 2026-12-11
+
+### Funcionalidades e interface
+
+- Seleção individual, selecionar todos, contador e exclusão em lote confirmada no histórico da sessão.
+- Campos obrigatórios sinalizados e validação antes de salvar produtos; placeholders nos formulários.
+- Fato gerador em datetime-local editável. Novas simulações usam data/hora de São Paulo; importações preservam a data e o fuso de origem.
+- Seletores de UF e município/IBGE com catálogo oficial local, proteção contra respostas atrasadas e recuperação por Testar conexões.
+- Ícones locais Phosphor (recomendação do Puppertino), complementados por Bootstrap Icons para JSON/XML, com licenças e manifesto SHA-384.
+
+### Correções e integridade
+
+- Calcular um item preserva resultados compatíveis dos demais; recalcular substitui o resultado sem duplicar totais.
+- Cada resultado individual aponta para sua execução original, com payload, resposta, versão, horário e rastreio.
+- Consolidação monetária exata em BCMath; alterações de documento, versão, banco ou conexão impedem reaproveitamento incompatível.
+- Exclusão em lote valida todos os IDs antes de remover registros, com CSRF, limite de 20 e isolamento por sessão. A simulação atual é preservada.
+
+### Validação e limites
+
+137 verificações PHP de importação/segurança, cálculo, HTTP e tratamentos aprovadas, além dos testes dos clientes oficiais. Suítes JavaScript frontend, sidebar, UI, localidades, ícones e histórico aprovadas. Cálculos e grupos XML testados com motores oficiais locais e XSD; cenários simulados continuam identificados.
+
+Exportações de payload/resposta/rastreio de cálculos individuais retornam um conjunto de execuções originais, em vez de uma resposta consolidada. Para grupos XML e minuta, use **Calcular todos**. A exportação de NF-e completa permanece condicionada ao XSD e à assinatura exigida.
+
+Pré-release: sidebar conferida nos três temas e catálogo de municípios verificado no navegador; a inspeção visual de todos os estados, da lista preenchida no mobile e a execução completa do axe-core continuam pendentes. Não representa certificação de acessibilidade ou homologação tributária. Detalhes em docs/AUDITORIA.md.
+
 ## [0.2.0] — 2026-12-11
 
 ### Melhorias

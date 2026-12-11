@@ -27,3 +27,6 @@ jobs:
           node --check assets/js/ui.js
           node --check assets/js/appearance.js
           node tests/ui.cjs
+          node tests/localities.cjs
+          node tests/icons.cjs
+          node tests/history.cjs

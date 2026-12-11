@@ -1,0 +1,37 @@
+/* SVGs locais: Phosphor (recomendado pelo Puppertino) e Bootstrap Icons. */
+.rtc-icon{display:inline-block;width:20px;height:20px;flex:0 0 auto;vertical-align:middle;background-color:currentColor;-webkit-mask:var(--rtc-icon) center/contain no-repeat;mask:var(--rtc-icon) center/contain no-repeat;pointer-events:none}
+#sidebar nav .rtc-icon{width:22px;height:22px;flex-basis:22px}
+.icon-button>.rtc-icon{display:block;margin:auto}.button>.rtc-icon{width:16px;height:16px}
+.upload-icon.rtc-icon{width:34px;height:34px}.text-link>.rtc-icon{width:14px;height:14px;margin-left:4px}
+.products-panel td .icon-button{display:inline-flex;align-items:center;justify-content:center;width:20px;height:28px;padding:2px;vertical-align:middle;border-radius:4px}
+.products-panel td .icon-button .rtc-icon{width:16px;height:16px}
+@media(max-width:760px){.products-panel td .icon-button{width:18px}}
+@media(forced-colors:active){.rtc-icon{forced-color-adjust:none;background-color:currentColor}}
+.rtc-icon--add{--rtc-icon:url("../vendor/icons/add.svg")}
+.rtc-icon--arrow-left{--rtc-icon:url("../vendor/icons/arrow-left.svg")}
+.rtc-icon--arrow-right{--rtc-icon:url("../vendor/icons/arrow-right.svg")}
+.rtc-icon--calculate{--rtc-icon:url("../vendor/icons/calculate.svg")}
+.rtc-icon--calculator{--rtc-icon:url("../vendor/icons/calculator.svg")}
+.rtc-icon--catalog{--rtc-icon:url("../vendor/icons/catalog.svg")}
+.rtc-icon--check{--rtc-icon:url("../vendor/icons/check.svg")}
+.rtc-icon--close{--rtc-icon:url("../vendor/icons/close.svg")}
+.rtc-icon--dashboard{--rtc-icon:url("../vendor/icons/dashboard.svg")}
+.rtc-icon--delete{--rtc-icon:url("../vendor/icons/delete.svg")}
+.rtc-icon--detail{--rtc-icon:url("../vendor/icons/detail.svg")}
+.rtc-icon--documentation{--rtc-icon:url("../vendor/icons/documentation.svg")}
+.rtc-icon--download{--rtc-icon:url("../vendor/icons/download.svg")}
+.rtc-icon--duplicate{--rtc-icon:url("../vendor/icons/duplicate.svg")}
+.rtc-icon--edit{--rtc-icon:url("../vendor/icons/edit.svg")}
+.rtc-icon--file-json{--rtc-icon:url("../vendor/icons/file-json.svg")}
+.rtc-icon--file-xml{--rtc-icon:url("../vendor/icons/file-xml.svg")}
+.rtc-icon--history{--rtc-icon:url("../vendor/icons/history.svg")}
+.rtc-icon--menu{--rtc-icon:url("../vendor/icons/menu.svg")}
+.rtc-icon--refresh{--rtc-icon:url("../vendor/icons/refresh.svg")}
+.rtc-icon--search{--rtc-icon:url("../vendor/icons/search.svg")}
+.rtc-icon--settings{--rtc-icon:url("../vendor/icons/settings.svg")}
+.rtc-icon--shield-check{--rtc-icon:url("../vendor/icons/shield-check.svg")}
+.rtc-icon--upload{--rtc-icon:url("../vendor/icons/upload.svg")}
+.rtc-icon--warning{--rtc-icon:url("../vendor/icons/warning.svg")}
+.rtc-icon--external,.rtc-icon--sort-asc,.rtc-icon--sort-desc{--rtc-icon:url("../vendor/icons/arrow-right.svg")}
+.rtc-icon--external{transform:rotate(-45deg)}.rtc-icon--sort-asc{transform:rotate(-90deg)}.rtc-icon--sort-desc{transform:rotate(90deg)}
+th>.rtc-icon,footer .rtc-icon{width:12px;height:12px;margin-left:4px}

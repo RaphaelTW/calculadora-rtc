@@ -25,3 +25,14 @@ Cópias locais em `assets/vendor`, sem requisições externas durante o uso. Fon
 | axe-core | 4.14.1 | MPL-2.0 |
 
 Loader adaptado do exemplo **22 / sp-22**, seção Dot Loaders do [CSSPortal](https://www.cssportal.com/css-loader-generator/): dimensões e animação preservadas; cores e nome do seletor adaptados em `assets/css/appearance.css`. Essa atribuição não relicencia o conteúdo do fornecedor. Licença do Toastr obtida no repositório upstream CodeSeven/toastr, arquivo LICENSE.
+
+### Ícones
+
+A documentação do [Puppertino](https://puppertino.com/docs/icons/) recomenda Phosphor Icons e informa que não distribui uma família própria. O framework CSS Puppertino não foi incorporado nesta alteração.
+
+| Componente | Versão | Licença e arquivos |
+| --- | --- | --- |
+| Phosphor Icons Core, peso Regular | 2.1.1 | MIT; SVGs selecionados e `assets/vendor/icons/phosphor.LICENSE.txt` |
+| Bootstrap Icons, arquivos JSON/XML | 1.13.2 | MIT; SVGs selecionados e `assets/vendor/icons/bootstrap-icons.LICENSE.txt` |
+
+Fontes exatas e hashes SHA-384 de cada SVG estão em `assets/vendor/icons/manifest.json`. Os arquivos originais são preservados; a aplicação usa máscaras CSS com currentColor, sem fontes ou requisições externas durante o uso.

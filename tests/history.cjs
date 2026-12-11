@@ -1,0 +1,23 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{
+const ids=['1111111111111111','2222222222222222','3333333333333333'];
+const boxes=ids.map(id=>({checked:false,dataset:{historyId:id}})),all={checked:false,indeterminate:false},remove={disabled:true},counter={textContent:''},output={};
+const fields={'#history-select-all':all,'#delete-selected-history':remove,'#history-selection-count':counter,'#history-output':output};
+const calls=[],prompts=[],warnings=[];let accepted=false,refreshes=0;
+const sandbox={document:{querySelector:selector=>fields[selector],querySelectorAll:selector=>selector==='.history-select-item:checked'?boxes.filter(box=>box.checked):boxes},console,RtcUI:{confirm:async message=>{prompts.push(message);return accepted},validation:message=>warnings.push(message)}};
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync('assets/js/app.js','utf8').split('work(async()=>{const init=await api')[0],sandbox);
+sandbox.api=async(action,data)=>{calls.push({action,data});return {deleted:data?.ids?.length}};
+sandbox.history=async()=>{refreshes++};sandbox.work=fn=>sandbox.pending=fn();
+sandbox.records=ids.map((id,index)=>({id,number:index===0?'<img onerror=alert(1)>':String(index),date:'2026-12-11T17:00:00-03:00',engine:{versaoApp:'teste'},totals:{calculated:1,items:1,total:'2.00'}}));
+const markup=vm.runInContext('historyMarkup(records)',sandbox);assert.equal((markup.match(/class="history-select-item"/g)||[]).length,3);assert(markup.includes('Selecionar todos'));assert(markup.includes('Excluir selecionados'));assert(markup.includes('&lt;img onerror=alert(1)&gt;'));assert.deepEqual(sandbox.records.map(record=>record.id),ids);
+assert.equal(vm.runInContext('historyMarkup([]).includes("Nenhum cálculo")',sandbox),true);console.log('OK histórico oferece seleção, estado vazio e escape sem alterar ordem dos dados');
+sandbox.bindHistory();sandbox.updateHistorySelection();assert.equal(remove.disabled,true);assert.equal(counter.textContent,'0 de 3 selecionados');
+all.checked=true;output.onchange({target:{id:'history-select-all',checked:true}});assert(boxes.every(box=>box.checked));assert.equal(remove.disabled,false);assert.equal(all.indeterminate,false);
+boxes[1].checked=false;output.onchange({target:{id:''}});assert.equal(all.checked,false);assert.equal(all.indeterminate,true);assert.equal(counter.textContent,'2 de 3 selecionados');console.log('OK selecionar todos, desmarcar item e seleção parcial atualizam contador e botão');
+await sandbox.deleteHistoryRecords([ids[0],ids[2]]);assert.equal(calls.length,0);assert.equal(refreshes,0);assert.equal(boxes[0].checked,true);assert(prompts[0].includes('2 cálculos'));console.log('OK cancelar confirmação preserva seleção sem excluir ou atualizar lista');
+accepted=true;output.onclick({target:{closest:()=>({id:'delete-selected-history',disabled:false,dataset:{}})}});await sandbox.pending;
+assert.equal(calls.length,1);assert.equal(calls[0].action,'history-delete');assert.deepEqual(Array.from(calls[0].data.ids),[ids[0],ids[2]]);assert.equal(refreshes,1);console.log('OK exclusão em lote envia apenas IDs selecionados em uma requisição');
+output.onclick({target:{closest:()=>({id:'',disabled:false,dataset:{historyDelete:ids[1]}})}});await sandbox.pending;assert.deepEqual(Array.from(calls[1].data.ids),[ids[1]]);console.log('OK exclusão individual usa a mesma confirmação');
+all.checked=false;output.onchange({target:{id:'history-select-all',checked:false}});assert.equal(remove.disabled,true);assert.equal(all.indeterminate,false);
+await sandbox.deleteHistoryRecords([]);assert.equal(calls.length,2);assert.equal(warnings.length,1);console.log('OK seleção vazia bloqueia exclusão e desmarcar todos restaura estado inicial');
+})().catch(error=>{console.error(error);process.exitCode=1});

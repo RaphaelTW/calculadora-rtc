@@ -15,7 +15,7 @@ globalThis.RtcUI=(()=>{
   finally{interactions--;updateBusy();}
  }
  function validation(message,field=null){
-  toastr.options={closeButton:true,closeHtml:'<button type="button" aria-label="Fechar aviso">×</button>',progressBar:true,timeOut:9000,extendedTimeOut:3000,preventDuplicates:true,escapeHtml:true,positionClass:'toast-top-right',showDuration:150,hideDuration:150};
+  toastr.options={closeButton:true,closeHtml:'<button type="button" aria-label="Fechar aviso"><span class="rtc-icon rtc-icon--close" aria-hidden="true"></span></button>',progressBar:true,timeOut:9000,extendedTimeOut:3000,preventDuplicates:true,escapeHtml:true,positionClass:'toast-top-right',showDuration:150,hideDuration:150};
   toastr.warning(String(message),'Confira os campos');
   const container=document.getElementById('toast-container');
   if(container)dialogTarget().appendChild(container);

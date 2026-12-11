@@ -15,6 +15,7 @@ final class XmlExportService {
         elseif($value!==null)$parent->appendChild($dom->createTextNode(is_bool($value)?($value?'true':'false'):(string)$value));
     }
     public function groups(array $calculation): string {
+        if(!empty($calculation['combinedIndividualResults']))throw new \RuntimeException('Use Calcular todos para gerar grupos XML com consolidação oficial em uma única execução.');
         if($calculation['document']['operation']['regime']!=='regular')throw new \RuntimeException('O contrato do Simples não documenta geração de grupos NF-e. Exporte a simulação.');
         if(!($calculation['totals']['complete']??false))throw new \RuntimeException('Há itens pendentes; exportação fiscal bloqueada.');
         $response=$calculation['response'];foreach($response['objetos'] as &$obj){

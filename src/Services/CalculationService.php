@@ -50,11 +50,50 @@ final class CalculationService {
         $result=['document'=>$d,'payload'=>$payload,'response'=>$response,'trace'=>$trace,'engine'=>$version,'processedAt'=>date(DATE_ATOM),'fingerprint'=>Document::fingerprint($doc),'partialSelection'=>$only!==null,'totals'=>self::totals($d,$reg),'officialTotals'=>$response['total']??null];
         $result['warnings']=[];
         $result['datasetReferenceSha256']=Settings::datasetReference();
+        $result['connectionReference']=Settings::get()[$reg.'_url'];
         if(isset($trace['headers']['x-warning-dados-simulados']))$result['warnings'][]='O motor sinalizou dados simulados: código '.$trace['headers']['x-warning-dados-simulados'].'. Consulte a descrição no contrato OpenAPI.';
         foreach($d['items'] as $it)if(($it['status']??'')==='CALCULO_SIMULADO'||($it['result']['calculoSimulado']??false))$result['warnings'][]='Item '.$it['number'].': cálculo simulado pelo motor oficial.';
         foreach($d['items'] as $it)if(isset($it['result']['tribCalc']['IS']['pISEspec']))$result['warnings'][]='Item '.$it['number'].': resposta contém pISEspec legado. A exportação usa adRemIS, conforme o contrato e o XSD, somente se os dois valores forem equivalentes. A resposta original é preservada.';
         if($only!==null)$result['warnings'][]='Cálculo individual: o consolidado corresponde somente ao item selecionado.';
         return $result;
+    }
+    public static function retainIndividualResults(array $document,array $latest,?array $previous): array {
+        $fingerprint=Document::fingerprint($document);
+        if(($latest['fingerprint']??null)!==$fingerprint)throw new \InvalidArgumentException('Resultado não corresponde ao documento atual.');
+        $compatible=$previous&&($previous['fingerprint']??null)===$fingerprint
+            &&!empty($latest['engine'])&&($previous['engine']??null)===$latest['engine']
+            &&($previous['datasetReferenceSha256']??null)===$latest['datasetReferenceSha256']
+            &&($previous['connectionReference']??null)===$latest['connectionReference'];
+        $executions=$compatible?($previous['executions']??[]):[];$items=[];
+        $record=static function(array $result):array {
+            return array_intersect_key($result,array_flip(['payload','response','trace','engine','processedAt','officialTotals','datasetReferenceSha256','connectionReference']));
+        };
+        if($compatible){
+            $oldId=hash('sha256',Json::encode([$previous['payload'],$previous['processedAt']]));
+            foreach($previous['document']['items'] as $item){
+                if(!isset($item['status']))continue;
+                $item['executionId']??=$oldId;$items[(string)$item['number']]=$item;
+                if(!isset($executions[$item['executionId']]))$executions[$item['executionId']]=$record($previous);
+            }
+        }
+        $latestId=hash('sha256',Json::encode([$latest['payload'],$latest['processedAt']]));
+        $executions[$latestId]=$record($latest);
+        foreach($latest['document']['items'] as $item){$item['executionId']=$latestId;$items[(string)$item['number']]=$item;}
+        $merged=Document::normalize($document);
+        foreach($merged['items'] as &$item)if(isset($items[(string)$item['number']]))$item=$items[(string)$item['number']];unset($item);
+        $active=array_fill_keys(array_column($merged['items'],'executionId'),true);
+        $latest['executions']=array_intersect_key($executions,$active);
+        $latest['document']=$merged;$latest['totals']=self::totals($merged,$merged['operation']['regime']);
+        $latest['combinedIndividualResults']=true;
+        // Raw payload/response and officialTotals still describe the most recent request only.
+        // Each retained item points to its original execution, without synthesizing an official response.
+        $latest['warnings']=['Cálculos individuais preservados para os dados atuais. O total soma os itens calculados; para grupos XML e minuta, use Calcular todos.'];
+        foreach($latest['executions'] as $execution)if(isset($execution['trace']['headers']['x-warning-dados-simulados']))$latest['warnings'][]='Uma execução preservada contém aviso de dados simulados do motor oficial.';
+        foreach($merged['items'] as $item){
+            if(($item['status']??'')==='CALCULO_SIMULADO'||($item['result']['calculoSimulado']??false))$latest['warnings'][]='Item '.$item['number'].': cálculo simulado pelo motor oficial.';
+            if(isset($item['result']['tribCalc']['IS']['pISEspec']))$latest['warnings'][]='Item '.$item['number'].': resposta contém pISEspec legado; o original foi preservado.';
+        }
+        return $latest;
     }
     public function payload(array $d): array {
         $op=$d['operation'];$reg=$op['regime'];

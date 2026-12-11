@@ -22,8 +22,9 @@ async function requestReview(item=null,force=false){
  reviewScope=item;
  const op=state.doc.operation;
  $('#review-incidence').hidden=op.regime!=='regular';
- $('#review-uf').value=op.incidenceUf||'';
- $('#review-municipality').value=op.incidenceMunicipality||'';
+ setSelectOptions($('#review-uf'),ufOptions(op.incidenceUf),op.incidenceUf);
+ setSelectOptions($('#review-municipality'),initialMunicipalities(op.incidenceMunicipality),op.incidenceMunicipality);
+ bindIncidenceSelectors($('#review-uf'),$('#review-municipality'),$('#review-incidence-confirmed'));
  $('#review-incidence-confirmed').checked=op.incidenceConfirmed===true;
  $('#review-address-source').innerHTML='<option value="">Preencher ou conferir manualmente</option>'+reviewAddresses(state.doc).map(a=>`<option value="${esc(a.key)}">Copiar do ${esc(a.label.toLocaleLowerCase('pt-BR'))}: ${esc(a.name)} / ${esc(a.uf)} · ${esc(a.municipality)}</option>`).join('');
  const items=reviewItems(state.doc,item);
@@ -56,7 +57,7 @@ function bindReview(){
  $('#review-before-calculation').onclick=()=>work(()=>requestReview(null,true));
  $('#review-address-source').onchange=e=>{
   const a=reviewAddresses(state.doc).find(a=>a.key===e.target.value);
-  if(a){$('#review-uf').value=a.uf;$('#review-municipality').value=a.municipality;$('#review-incidence-confirmed').checked=false;}
+  if(a){setSelectOptions($('#review-uf'),ufOptions(a.uf),a.uf);setSelectOptions($('#review-municipality'),initialMunicipalities(a.municipality),a.municipality);loadIncidenceMunicipalities($('#review-uf'),$('#review-municipality'));$('#review-incidence-confirmed').checked=false;}
  };
  for(const id of ['review-uf','review-municipality'])$('#'+id).oninput=()=>$('#review-incidence-confirmed').checked=false;
  $('#review-select-all').onchange=e=>{$$('.review-classification:not(:disabled)').forEach(b=>b.checked=e.target.checked);updateReviewSelection();};

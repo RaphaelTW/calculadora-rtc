@@ -4,6 +4,11 @@ namespace Rtc\Services;
 use Rtc\Helpers\{Decimal,Json};
 final class Document {
     public static function blank(): array {return ['schemaVersion'=>'1.0','operation'=>['regime'=>'regular','model'=>'55','number'=>'','series'=>'','factDate'=>'','incidenceUf'=>'','incidenceMunicipality'=>'','incidenceConfirmed'=>false,'apiExtra'=>[]],'issuer'=>[],'recipient'=>[],'items'=>[],'sourceTotals'=>[],'warnings'=>[]];}
+    public static function newSimulation(): array {
+        $document=self::blank();
+        $document['operation']['factDate']=(new \DateTimeImmutable('now',new \DateTimeZone('America/Sao_Paulo')))->format(DATE_ATOM);
+        return $document;
+    }
     public static function normalize(array $d): array {
         if(($d['schemaVersion']??'')!=='1.0') throw new \InvalidArgumentException('schemaVersion deve ser 1.0.');
         $out=self::blank();
@@ -22,7 +27,7 @@ final class Document {
                 $item[$key]=Decimal::valid($item[$key]); if(bccomp($item[$key],'0',16)<0)throw new \InvalidArgumentException('Item '.$n.': valor negativo em '.$key);
             }
             foreach(['apiExtra','components'] as $k) if(isset($item[$k])&&!is_array($item[$k])) throw new \InvalidArgumentException('Item '.$n.': '.$k.' deve ser objeto.');
-            unset($item['result'],$item['comparison'],$item['error'],$item['trace'],$item['status'],$item['values']);
+            unset($item['result'],$item['comparison'],$item['error'],$item['trace'],$item['status'],$item['values'],$item['executionId']);
             $item['classificationState']=$item['classificationState']??'pendente';
             $out['items'][]=$item;
         }

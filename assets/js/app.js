@@ -11,18 +11,91 @@ function rate(v){return v==null?'—':String(v).replace('.',',')+'%';}
 function show(message,error=false){return RtcUI.alert(message,error);}
 async function api(action,data=null,form=null){const opts={headers:{}};if(data!==null||form){opts.method='POST';opts.headers['X-CSRF-Token']=state.csrf;if(form)opts.body=form;else{opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(data);}}const r=await fetch('api/index.php?action='+action,opts);const json=await r.json();if(!r.ok){const error=Error(json.error||'Falha HTTP '+r.status);error.validation=r.status===422;throw error;}return json;}
 async function work(fn){RtcUI.busy(true);try{return await fn();}catch(e){if(e.validation||/obrigat|pendente|inválid|selecione|informe|confirme|preench/i.test(e.message))RtcUI.validation(e.message);else await show(e.message,true);}finally{RtcUI.busy(false);}}
-function field(id,label,value='',options=null,type='text'){return `<label>${esc(label)}${options?`<select id="${id}">${options.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(value)?'selected':''}>${esc(t)}</option>`).join('')}</select>`:`<input id="${id}" type="${type}" value="${esc(value)}" autocomplete="off">`}</label>`;}
-const operationFields=[['number','Número da NF-e'],['series','Série'],['factDate','Fato gerador · ISO com fuso (ex.: 2026-12-11T10:00:00-03:00)'],['incidenceUf','UF de incidência'],['incidenceMunicipality','Município de incidência · IBGE'],['regime','Regime de apuração', [['regular','Regime Regular'],['simples','Simples Nacional']]]];
+const fieldExamples={number:'Ex.: 123',series:'Ex.: 1',code:'Ex.: TESTE-001',description:'Descreva o produto ou serviço',ncm:'Ex.: 39269090 · 8 dígitos',nbs:'Informe quando aplicável · não combine com NCM',cest:'Informe se aplicável · 7 dígitos',cfop:'Ex.: 5102',gtin:'Informe o GTIN, se aplicável',unit:'Ex.: UN',quantity:'Ex.: 1',unitPrice:'Ex.: 200,00',productValue:'Ex.: 200,00',freight:'Ex.: 0,00, se não houver frete',insurance:'Ex.: 0,00, se não houver seguro',discount:'Ex.: 0,00, se não houver desconto',other:'Ex.: 0,00, se não houver despesas',cst:'Ex.: 000 · confira o enquadramento',cClassTrib:'Ex.: 000001 · 6 dígitos',base:'Base conferida para esta operação',activity:'Consulte o código no catálogo do Simples',selectiveValue:'Informe o IS; 0,00 se não aplicável',accessKey:'44 dígitos da chave de acesso',issueDate:'Data de emissão do documento',nature:'Ex.: Venda de mercadoria',type:'Tipo conforme o documento',purpose:'Finalidade conforme o documento',crt:'CRT do emitente conforme o documento',delivery:'Local de entrega, quando aplicável',supplierProfile:'Perfil conforme o contrato oficial',buyerProfile:'Perfil conforme o contrato oficial'};
+function fieldPlaceholder(id,label){return id.startsWith('comp-')?'Valor conferido; 0,00 se não aplicável':fieldExamples[id.replace(/^(op|it)-/,'')]||'Informe '+label.toLocaleLowerCase('pt-BR');}
+function field(id,label,value='',options=null,type='text',required=false){return `<label><span class="field-label">${esc(label)}${required?'<span class="required-mark" aria-hidden="true"> *</span>':''}</span>${options?`<select id="${id}"${required?' required':''}>${options.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(value)?'selected':''}>${esc(t)}</option>`).join('')}</select>`:`<input id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(fieldPlaceholder(id,label))}" autocomplete="off"${required?' required':''}>`}</label>`;}
+// Siglas conferidas no catálogo /calculadora/dados-abertos/ufs do motor local.
+const brazilUfs=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+function ufOptions(current=''){return [['','Selecione a UF'],...brazilUfs.map(uf=>[uf,uf]),...(current&&!brazilUfs.includes(current)?[[current,current+' · conferir UF']]:[])];}
+function initialMunicipalities(current=''){return [['','Selecione primeiro a UF e depois o município'],...(current?[[current,'IBGE '+current+' · carregando nome']]:[])];}
+function municipalityOptions(rows,current=''){
+ if(!Array.isArray(rows)||!rows.length||rows.some(row=>!/^\d{7}$/.test(String(row.codigo))||typeof row.nome!=='string'))throw Error('Catálogo de municípios incompatível.');
+ const options=rows.map(row=>[String(row.codigo),row.nome+' · '+row.codigo]).sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'));
+ if(current&&!options.some(([code])=>code===current))options.push([current,'IBGE '+current+' · não localizado nesta UF; confira']);
+ return [['','Selecione o município'],...options];
+}
+function setSelectOptions(select,options,value){select.innerHTML=options.map(([code,label])=>`<option value="${esc(code)}">${esc(label)}</option>`).join('');select.value=value||'';}
+async function loadIncidenceMunicipalities(uf,city){
+ const selectedUf=uf.value,selectedCity=city.value,request=Symbol();city.localityRequest=request;
+ let hint=city.parentElement.querySelector('.municipality-hint');if(!hint){hint=document.createElement('small');hint.className='municipality-hint';hint.setAttribute('role','status');city.after(hint);}
+ if(!brazilUfs.includes(selectedUf)){hint.textContent='Escolha uma UF para carregar as cidades. Nenhum município é presumido.';city.disabled=!selectedCity;city.removeAttribute('aria-busy');return;}
+ hint.textContent='Carregando municípios do catálogo oficial local…';city.disabled=true;city.setAttribute('aria-busy','true');
+ try{
+  const response=await api('catalog',{regime:'regular',path:'/calculadora/dados-abertos/ufs/municipios',parameters:{siglaUf:selectedUf}});
+  if(city.localityRequest!==request||!city.isConnected||uf.value!==selectedUf)return;
+  setSelectOptions(city,municipalityOptions(response.data,selectedCity),selectedCity);
+  hint.textContent='Escolha a cidade; o valor selecionado é seu código IBGE de 7 dígitos.';
+ }catch(error){if(city.localityRequest===request)hint.textContent='Não foi possível carregar as cidades: '+error.message+' Use Testar conexões (↻) para tentar carregar novamente quando o motor Regular estiver disponível.';}
+ finally{if(city.localityRequest===request){city.disabled=false;city.removeAttribute('aria-busy');}}
+}
+function bindIncidenceSelectors(uf,city,confirmation){
+ uf.onchange=()=>{confirmation.checked=false;setSelectOptions(city,initialMunicipalities(),'');loadIncidenceMunicipalities(uf,city);};
+ city.onchange=()=>confirmation.checked=false;
+ loadIncidenceMunicipalities(uf,city);
+}
+const operationFields=[['number','Número da NF-e'],['series','Série'],['factDate','Fato gerador · data e hora'],['incidenceUf','UF de incidência'],['incidenceMunicipality','Município de incidência · IBGE'],['regime','Regime de apuração', [['regular','Regime Regular'],['simples','Simples Nacional']]]];
 const additionalFields=[['accessKey','Chave de acesso'],['issueDate','Data de emissão'],['nature','Natureza da operação'],['type','Tipo de operação'],['purpose','Finalidade'],['crt','CRT do emitente'],['delivery','Local de entrega'],['supplierProfile','Perfil do fornecedor'],['buyerProfile','Perfil do adquirente']];
-function renderOperation(){const op=state.doc.operation;$('#operation-fields').innerHTML=operationFields.map(([k,l,o])=>field('op-'+k,l,op[k],o)).join('');$('#additional-fields').innerHTML=additionalFields.map(([k,l])=>field('op-'+k,l,op[k])).join('');$('#incidence-confirmed').checked=op.incidenceConfirmed===true;$('#operation-extra').value=pretty(Object.keys(op.apiExtra||{}).length?op.apiExtra:{});$('#issuer-json').value=pretty(Object.keys(state.doc.issuer||{}).length?state.doc.issuer:{});$('#recipient-json').value=pretty(Object.keys(state.doc.recipient||{}).length?state.doc.recipient:{});$('#op-regime').addEventListener('change',()=>{sync();state.calculation=null;render();});}
-function sync(){if(!state.doc)return;for(const [k] of [...operationFields,...additionalFields])state.doc.operation[k]=$('#op-'+k)?.value??state.doc.operation[k];state.doc.operation.incidenceConfirmed=$('#incidence-confirmed').checked;state.doc.operation.apiExtra=parseExact($('#operation-extra').value||'{}');state.doc.issuer=parseExact($('#issuer-json').value||'{}');state.doc.recipient=parseExact($('#recipient-json').value||'{}');return state.doc;}
+function operationRequired(key,regime){return ['factDate','regime'].includes(key)||(regime==='regular'&&['incidenceUf','incidenceMunicipality'].includes(key));}
+function factDateInputValue(value){
+ const text=String(value||'');
+ if(/^\d{4}-\d{2}-\d{2}$/.test(text))return text+'T00:00:00';
+ return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(text)?text.slice(0,19):'';
+}
+function factDateOffset(original){return String(original||'').match(/(Z|[+-]\d{2}:\d{2})$/)?.[1]||'-03:00';}
+function factDateFromInput(value,original,initialValue,edited=false){
+ // datetime-local does not carry an offset. Keep the original timestamp until edited.
+ if(!edited&&value===initialValue)return original||'';
+ if(!value)return '';
+ const local=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)?value+':00':value;
+ return local+factDateOffset(original);
+}
+function operationField(key,label,options,operation){
+ if(key==='incidenceUf')options=ufOptions(operation[key]);
+ if(key==='incidenceMunicipality')options=initialMunicipalities(operation[key]);
+ return field('op-'+key,label,key==='factDate'?factDateInputValue(operation[key]):operation[key],options,key==='factDate'?'datetime-local':'text',operationRequired(key,operation.regime));
+}
+function renderOperation(){
+ const op=state.doc.operation;
+ $('#operation-fields').innerHTML=operationFields.map(([k,l,o])=>operationField(k,l,o,op)).join('');
+ const date=$('#op-factDate');date.step='1';date.dataset.initialValue=date.value;date.dataset.originalFactDate=op.factDate||'';
+ date.addEventListener('input',()=>date.dataset.edited='true');
+ const hint=document.createElement('small');hint.id='fact-date-hint';
+ const offset=factDateOffset(op.factDate);
+ hint.textContent=op.factDate&&!date.value?'A data de origem não pôde ser exibida. Informe uma data válida.':`Fuso: UTC${offset==='Z'?'+00:00':offset}. Data e hora editáveis; o fuso de origem é mantido.`;
+ date.setAttribute('aria-describedby',hint.id);date.after(hint);
+ bindIncidenceSelectors($('#op-incidenceUf'),$('#op-incidenceMunicipality'),$('#incidence-confirmed'));
+ $('#additional-fields').innerHTML=additionalFields.map(([k,l])=>field('op-'+k,l,op[k])).join('');
+ $('#incidence-confirmed').checked=op.incidenceConfirmed===true;
+ $('#incidence-confirmed').required=op.regime==='regular';
+ $('#incidence-required').hidden=op.regime!=='regular';
+ $('#operation-extra').value=pretty(Object.keys(op.apiExtra||{}).length?op.apiExtra:{});$('#issuer-json').value=pretty(Object.keys(state.doc.issuer||{}).length?state.doc.issuer:{});$('#recipient-json').value=pretty(Object.keys(state.doc.recipient||{}).length?state.doc.recipient:{});
+ $('#op-regime').addEventListener('change',()=>{sync();state.calculation=null;render();});
+}
+function sync(){
+ if(!state.doc)return;
+ for(const [key] of [...operationFields,...additionalFields]){
+  const input=$('#op-'+key);if(!input)continue;
+  state.doc.operation[key]=key==='factDate'?factDateFromInput(input.value,input.dataset.originalFactDate,input.dataset.initialValue,input.dataset.edited==='true'):input.value;
+ }
+ state.doc.operation.incidenceConfirmed=$('#incidence-confirmed').checked;state.doc.operation.apiExtra=parseExact($('#operation-extra').value||'{}');state.doc.issuer=parseExact($('#issuer-json').value||'{}');state.doc.recipient=parseExact($('#recipient-json').value||'{}');return state.doc;
+}
 function card(label,value,note){return `<div class="card"><span class="label">${esc(label)}</span><span class="value">${esc(value)}</span><small>${esc(note||'')}</small></div>`;}
 function summary(){const t=state.calculation?.totals;$('#dashboard-cards').innerHTML=card('Itens na simulação',state.doc.items.length,'Documentos nesta sessão')+card('CBS calculada',money(t?.cbs),t?.complete?'Todos os itens calculados':'Consolidado pendente ou parcial')+card('IBS calculado',money(t?.ibs),'Conforme retorno do motor')+card('Total de tributos',money(t?.total),'Sem alteração automática do total da nota');if(!t){$('#summary-cards').innerHTML='';return;}$('#summary-cards').innerHTML=card('Produtos',money(t.productValue),`${t.items} itens · ${t.calculated} calculados`)+card('Base de cálculo',money(t.base),t.complete?'Itens processados':'Consolidado incompleto')+card('CBS',money(t.cbs),'Valor retornado pelo motor')+card('IBS total',money(t.ibs),'Regular: estadual + municipal')+card('IBS estadual',money(t.ibsState),'Ausente quando não aplicável ou não retornado')+card('IBS municipal',money(t.ibsCity),'Ausente quando não aplicável ou não retornado')+card('Frete / descontos',money(t.freight),`Descontos: ${money(t.discount)}`)+card('IS',money(t.is),'Não informado não significa zero')+card('IBS + CBS',money(t.ibsCbs),'Sem tributos anteriores')+card('Total de tributos',money(t.total),t.complete?'Valores dos itens calculados':'PARCIAL: existem itens pendentes')+card('Total da nota','Não determinado','Sem regra de totalização presumida');}
 function calculatedItem(n){return state.calculation?.document.items.find(i=>String(i.number)===String(n));}
 const columns=[['number','Item'],['code','Código'],['description','Descrição'],['ncm','NCM'],['cfop','CFOP'],['quantity','Quantidade'],['productValue','Produto'],['cst','CST'],['cClassTrib','cClassTrib'],['base','Base'],['cbsRate','CBS (%)'],['cbs','CBS'],['stateRate','IBS UF (%)'],['ibsState','IBS UF'],['cityRate','IBS Mun (%)'],['ibsCity','IBS Mun'],['ibs','IBS total'],['is','IS'],['ibsCbs','IBS + CBS']];
 function productsTotal(calculation,itemCount){
  const totals=calculation?.totals;
- return {value:totals?.ibsCbs??null,complete:!!totals?.complete&&!calculation?.partialSelection&&String(totals?.items)===String(itemCount)};
+ return {value:totals?.ibsCbs??null,complete:!!totals?.complete&&String(totals?.items)===String(itemCount)};
 }
 function renderProductsTotal(){
  const total=productsTotal(state.calculation,state.doc.items.length);
@@ -34,14 +107,14 @@ function rows(){
  let items=state.doc.items.filter(i=>[i.code,i.description,i.ncm,i.cClassTrib].join(' ').toLocaleLowerCase('pt-BR').includes(query)&&(!statusFilter||(calculatedItem(i.number)?.status||'PENDENTE')===statusFilter));
  items.sort((a,b)=>String(a[state.sort]??calculatedItem(a.number)?.values?.[state.sort]??'').localeCompare(String(b[state.sort]??calculatedItem(b.number)?.values?.[state.sort]??''),'pt-BR',{numeric:true})*state.direction);
  const total=items.length,pages=Math.max(1,Math.ceil(total/20));state.page=Math.min(state.page,pages);items=items.slice((state.page-1)*20,state.page*20);
- $('#products-head').innerHTML='<tr><th><input id="select-all" type="checkbox" aria-label="Selecionar itens desta página"></th>'+columns.map(([k,l])=>`<th class="${k==='ibsCbs'?'fixed-tax-total':''}" data-sort="${k}">${esc(l)}${state.sort===k?(state.direction===1?' ↑':' ↓'):''}</th>`).join('')+'<th class="fixed-status">Status</th><th class="fixed-actions">Ações</th></tr>';
+ $('#products-head').innerHTML='<tr><th><input id="select-all" type="checkbox" aria-label="Selecionar itens desta página"></th>'+columns.map(([k,l])=>`<th class="${k==='ibsCbs'?'fixed-tax-total':''}" data-sort="${k}" aria-sort="${state.sort===k?(state.direction===1?'ascending':'descending'):'none'}">${esc(l)}${state.sort===k?`<span class="rtc-icon rtc-icon--sort-${state.direction===1?'asc':'desc'}" aria-hidden="true"></span>`:''}</th>`).join('')+'<th class="fixed-status">Status</th><th class="fixed-actions">Ações</th></tr>';
  $('#products-body').innerHTML=items.length?items.map(i=>{
   const r=calculatedItem(i.number),v=r?.values||{},status=r?.status||'PENDENTE';
   const cells=columns.map(([k])=>{
    const value=['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(k)?money(k==='productValue'?i[k]:v[k]):k.endsWith('Rate')?rate(v[k]):i[k]??'—';
    return `<td class="${k==='ibsCbs'?'fixed-tax-total':k==='description'?'description':''}" title="${esc(k==='ibsCbs'?value:i[k]??'')}">${esc(value)}</td>`;
   }).join('');
-  const actions=[['edit','✎','Editar'],['duplicate','⧉','Duplicar'],['calculate','▷','Calcular item'],['detail','≡','Memória de cálculo'],['delete','×','Excluir']].map(([a,t,l])=>`<button class="icon-button" data-item-action="${a}" data-id="${esc(i.number)}" title="${l}" aria-label="${l}">${t}</button>`).join('');
+  const actions=[['edit','Editar'],['duplicate','Duplicar'],['calculate','Calcular item'],['detail','Memória de cálculo'],['delete','Excluir']].map(([action,label])=>`<button class="icon-button" data-item-action="${action}" data-id="${esc(i.number)}" title="${label}" aria-label="${label}"><span class="rtc-icon rtc-icon--${action}" aria-hidden="true"></span></button>`).join('');
   return `<tr><td><input class="select-item" data-id="${esc(i.number)}" type="checkbox" aria-label="Selecionar item ${esc(i.number)}"></td>${cells}<td class="fixed-status" title="${esc(status)}"><span class="badge ${['CALCULADO','CALCULO_SIMULADO'].includes(status)?'positive':status==='PENDENTE'?'':'negative'}">${esc(status)}</span></td><td class="fixed-actions">${actions}</td></tr>`;
  }).join(''):'<tr><td colspan="22" class="empty">Nenhum produto nesta visualização. Importe uma nota ou adicione um item.</td></tr>';
  $('#item-count').textContent=`${state.doc.items.length} produtos na operação`;$('#table-info').textContent=`${total} itens encontrados`;$('#page-number').textContent=`${state.page} / ${pages}`;
@@ -69,7 +142,22 @@ async function classificationHints(){
   $$('[data-group]').forEach(t=>t.addEventListener('input',()=>{try{const e=parseExact($('#item-extra').value||'{}');e[t.dataset.group]=parseExact(t.value);$('#item-extra').value=pretty(e);}catch{}}));
  }catch(e){$('#classification-hint').textContent='Consulta oficial não concluída: '+e.message;}
 }
+function updateItemRequirements(){
+ const regular=state.doc.operation.regime==='regular',components=$('#base-mode').value==='components';
+ let selective=false;try{selective=regular&&!!parseExact($('#item-extra').value||'{}').impostoSeletivo;}catch{}
+ const required=new Set(['description','cClassTrib',...(regular?['cst']:['selectiveValue']),...(!components&&!selective?['base']:[])]);
+ for(const input of $$('#item-fields input, #component-fields input')){
+  input.required=input.id.startsWith('comp-')?components:required.has(input.id.slice(3));
+  const title=input.closest('label').querySelector('.field-label');if(!title)continue;
+  title.querySelector('.required-mark')?.remove();
+  if(input.required){const mark=document.createElement('span');mark.className='required-mark';mark.textContent=' *';mark.setAttribute('aria-hidden','true');title.appendChild(mark);}
+ }
+ $('#it-cst')?.setAttribute('pattern','[0-9]{3}');$('#it-cClassTrib')?.setAttribute('pattern','[0-9]{6}');
+ $('#it-description')?.setAttribute('pattern','.*\\S.*');
+}
 function itemHooks(){
+ updateItemRequirements();
+ $('#item-extra').addEventListener('input',updateItemRequirements);
  $('#conditional-fields')?.remove();
  for(const k of ['cst','cClassTrib','ncm','nbs'])$('#it-'+k)?.addEventListener('input',()=>{$('#classification-confirmed').checked=false;});
  $('#it-cClassTrib')?.addEventListener('blur',classificationHints);
@@ -85,19 +173,79 @@ const itemFields=[['code','Código'],['description','Descrição'],['ncm','NCM']
 const decimalKeys=['quantity','unitPrice','productValue','freight','insurance','discount','other','base','selectiveValue'];
 async function editItem(id=null){sync();state.editing=id;const item=state.doc.items.find(i=>i.number===id)||{};$('#item-dialog-title').textContent=id?'Editar produto · item '+id:'Adicionar produto';$('#item-fields').innerHTML=itemFields.filter(([k])=>state.doc.operation.regime==='simples'||!['activity','selectiveValue'].includes(k)).map(([k,l])=>field('it-'+k,l,item[k])).join('');$('#classification-confirmed').checked=item.classificationState==='confirmada';$('#base-mode').value=item.baseMode||'manual';$('#base-mode').disabled=state.doc.operation.regime==='simples';$('#components-confirmed').checked=item.componentsConfirmed===true;$('#item-extra').value=pretty(Object.keys(item.apiExtra||{}).length?item.apiExtra:{});const c=await contract('regular');$('#component-fields').innerHTML=Object.entries(c.components.schemas.ComponentesBaseCalculoInput.properties).map(([k,s])=>field('comp-'+k,s.description||k,item.components?.[k])).join('');$('#components-section').hidden=$('#base-mode').value!=='components';$('#classification-hint').textContent='Classificação '+(item.classificationState||'pendente')+'. Consulte o catálogo para a data do fato gerador. Confirme o enquadramento antes de calcular.';const spec=await contract(state.doc.operation.regime);const name=state.doc.operation.regime==='regular'?'ItemOperacaoInput':'ItemSimplesUnificadoInput';$('#item-schema-hint').textContent='Campos e grupos aceitos: '+Object.keys(spec.components.schemas[name].properties).join(', ')+'.';$('#item-dialog').showModal();itemHooks();for(const k of decimalKeys){const el=$('#it-'+k);if(el)el.addEventListener('blur',()=>{try{el.value=decimal(el.value);}catch{el.setCustomValidity('Informe um decimal válido.');RtcUI.validation('Informe um decimal válido.',el);}});}}
 function nextNumber(){const used=new Set(state.doc.items.map(i=>String(i.number)));let n=1;while(used.has(String(n)))n++;return String(n);}
-async function saveItem(e){e.preventDefault();try{sync();const old=state.doc.items.find(i=>i.number===state.editing)||{};const it={...old,number:state.editing||nextNumber()};for(const [k] of itemFields){const el=$('#it-'+k);if(el)it[k]=decimalKeys.includes(k)?decimal(el.value):el.value;}it.classificationState=$('#classification-confirmed').checked?'confirmada':old.classificationState==='importada'?'importada':'pendente';it.baseMode=$('#base-mode').value;it.componentsConfirmed=$('#components-confirmed').checked;it.components={};$$('[id^=comp-]').forEach(el=>{const val=decimal(el.value);if(val!=='')it.components[el.id.slice(5)]=val;});it.apiExtra=parseExact($('#item-extra').value||'{}');for(const group of $$('[data-group]'))it.apiExtra[group.dataset.group]=parseExact(group.value||'{}');if(state.editing)state.doc.items[state.doc.items.findIndex(i=>i.number===state.editing)]=it;else state.doc.items.push(it);state.calculation=null;await api('save',{document:state.doc});$('#item-dialog').close();render();}catch(e){RtcUI.validation(e.message);}}
-function detail(it){const r=calculatedItem(it.number);$('#detail-title').textContent='Item '+it.number+' · '+(it.description||'Detalhamento');$('#detail-content').innerHTML=`<h3>Dados e classificação utilizados</h3><pre>${esc(pretty(it))}</pre><h3>Memória de cálculo, fundamentação e retorno do motor</h3><pre>${esc(pretty(r||{status:'PENDENTE',aviso:'Cálculo oficial não realizado.'}))}</pre><h3>Versão e processamento</h3><pre>${esc(pretty({engine:state.calculation?.engine,processedAt:state.calculation?.processedAt,warning:state.calculation?.warnings}))}</pre>`;$('#detail-dialog').showModal();}
-async function calculate(item=null,reviewed=false){sync();if(!reviewed&&await requestReview(item))return;const r=await api('calculate',{document:state.doc,...(item?{item}:{})});state.calculation=r;render();show(r.totals.complete?'Motor oficial executado. Confira os resultados e eventuais alertas de simulação.':'Processamento concluído com itens pendentes ou com erro. Consulte a memória de cada item.',!r.totals.complete);}
+async function saveItem(e){e.preventDefault();updateItemRequirements();if(!$('#item-form').reportValidity())return;try{sync();const old=state.doc.items.find(i=>i.number===state.editing)||{};const it={...old,number:state.editing||nextNumber()};for(const [k] of itemFields){const el=$('#it-'+k);if(el)it[k]=decimalKeys.includes(k)?decimal(el.value):el.value;}it.classificationState=$('#classification-confirmed').checked?'confirmada':old.classificationState==='importada'?'importada':'pendente';it.baseMode=$('#base-mode').value;it.componentsConfirmed=$('#components-confirmed').checked;it.components={};$$('[id^=comp-]').forEach(el=>{const val=decimal(el.value);if(val!=='')it.components[el.id.slice(5)]=val;});it.apiExtra=parseExact($('#item-extra').value||'{}');for(const group of $$('[data-group]'))it.apiExtra[group.dataset.group]=parseExact(group.value||'{}');if(state.editing)state.doc.items[state.doc.items.findIndex(i=>i.number===state.editing)]=it;else state.doc.items.push(it);state.calculation=null;await api('save',{document:state.doc});$('#item-dialog').close();render();}catch(e){RtcUI.validation(e.message);}}
+function detail(it){
+ const result=calculatedItem(it.number),execution=state.calculation?.executions?.[result?.executionId]||state.calculation;
+ $('#detail-title').textContent='Item '+it.number+' · '+(it.description||'Detalhamento');
+ $('#detail-content').innerHTML=`<h3>Dados e classificação utilizados</h3><pre>${esc(pretty(it))}</pre><h3>Memória de cálculo, fundamentação e retorno do motor</h3><pre>${esc(pretty(result||{status:'PENDENTE',aviso:'Cálculo oficial não realizado.'}))}</pre><h3>Versão e processamento deste resultado</h3><pre>${esc(pretty({engine:execution?.engine,processedAt:execution?.processedAt,warning:state.calculation?.warnings,trace:result?execution?.trace:undefined}))}</pre>`;
+ $('#detail-dialog').showModal();
+}
+async function calculate(item=null,reviewed=false){
+ sync();if(!reviewed&&await requestReview(item))return;
+ const result=await api('calculate',{document:state.doc,...(item?{item}:{})});state.calculation=result;render();
+ const success=item?['CALCULADO','CALCULO_SIMULADO'].includes(calculatedItem(item)?.status):result.totals.complete;
+ const message=success?(item?`Item ${item} processado. O consolidado considera os itens calculados; confira os estados dos demais itens e os alertas de simulação.`:'Motor oficial executado. Confira os resultados e eventuais alertas de simulação.'):'Processamento concluído com itens pendentes ou com erro. Consulte a memória de cada item.';
+ await show(message,!success);
+}
 async function importContent(type,file=null,content=null){sync();const form=file?new FormData():null;if(file)form.append('file',file);const r=await api('import-'+type,content!==null?{content}:null,form);state.doc=r.document;state.calculation=null;state.page=1;render();location.hash='calculator';show('Importação realizada. Confira os dados, classifique os itens e confirme o local de incidência.');}
 async function exportFile(format){sync();const r=await fetch('api/index.php?action=export',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':state.csrf},body:JSON.stringify({document:state.doc,format})});if(!r.ok){const e=await r.json();throw Error(e.error);}const blob=await r.blob(),filename=/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition'))?.[1]||'exportacao';saveBlob(blob,filename);}
 function saveBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);}
-async function status(){const r=await api('status');for(const reg of ['regular','simples']){const el=$('#status-'+reg),v=r[reg];el.className='badge '+(v.connected?'positive':'negative');el.textContent=(reg==='regular'?'Regular':'Simples')+' · '+(v.connected?'conectado':'indisponível');el.title=v.connected?`${v.version.versaoApp} · banco ${v.version.versaoDb}`:v.error;}$('#connections-output').textContent=pretty(r);}
+async function status(){
+ const result=await api('status');
+ for(const regime of ['regular','simples']){
+  const element=$('#status-'+regime),connection=result[regime];
+  element.className='badge '+(connection.connected?'positive':'negative');
+  element.textContent=(regime==='regular'?'Regular':'Simples')+' · '+(connection.connected?'conectado':'indisponível');
+  element.title=connection.connected?`${connection.version.versaoApp} · banco ${connection.version.versaoDb}`:connection.error;
+ }
+ $('#connections-output').textContent=pretty(result);
+ if(result.regular.connected){
+  const selectors=[['#op-incidenceUf','#op-incidenceMunicipality'],['#review-uf','#review-municipality']];
+  await Promise.all(selectors.map(async([ufId,cityId])=>{
+   const uf=$(ufId),city=$(cityId);
+   if(uf&&city?.isConnected&&brazilUfs.includes(uf.value))await loadIncidenceMunicipalities(uf,city);
+  }));
+ }
+}
 async function settings(){const s=await api('settings');$('#settings-fields').innerHTML=field('set-regular_url','URL do Regime Regular',s.regular_url)+field('set-simples_url','URL do Simples Nacional',s.simples_url)+field('set-timeout','Timeout · segundos (2–120)',s.timeout,null,'number')+field('set-max_upload_mb','Upload · MB (1–20)',s.max_upload_mb,null,'number')+field('set-max_items','Limite técnico de itens (1–10000)',s.max_items,null,'number');$('#swagger-regular').href=s.regular_url+'/swagger-ui/index.html';$('#swagger-simples').href=s.simples_url+'/swagger-ui/index.html';}
 async function catalogSetup(){const reg=$('#catalog-regime').value,c=await contract(reg);$('#catalog-path').innerHTML=Object.entries(c.paths).filter(([p,v])=>v.get&&(p.startsWith('/calculadora/dados-abertos/')||p.startsWith('/calculadora/simples-nacional/atividades'))).map(([p,v])=>`<option value="${esc(p)}">${esc(v.get.summary||p)}</option>`).join('');catalogParams();}
 function catalogParams(){const c=state.contracts[$('#catalog-regime').value],p=c.paths[$('#catalog-path').value]?.get;$('#catalog-parameters').innerHTML=(p?.parameters||[]).filter(p=>['query','path'].includes(p.in)).map(p=>field('cat-'+p.name,p.name+(p.required?' *':'')+' · '+(p.description||''),p.schema?.format==='date'?String(state.doc.operation.factDate||'').slice(0,10):p.name==='siglaDfe'?'NFE':'')).join('');}
 async function catalogQuery(refresh=false){const parameters={};let path=$('#catalog-path').value;$$('[id^=cat-]').forEach(el=>{const k=el.id.slice(4);if(path.includes('{'+k+'}'))path=path.replace('{'+k+'}',encodeURIComponent(el.value));else if(el.value!=='')parameters[k]=el.value;});const r=await api('catalog',{regime:$('#catalog-regime').value,path,parameters,refresh});state.catalog=r;catalogRender();}
 function catalogRender(){const r=state.catalog;if(!r)return;const q=$('#catalog-search').value.toLocaleLowerCase('pt-BR'),values=Array.isArray(r.data)?r.data:[r.data];$('#catalog-output').innerHTML=`<p class="muted">Fonte: ${esc(r.engine.versaoApp)} · ${esc(r.engine.versaoDb)} · ${esc(r.retrievedAt)} · ${r.cached?'Cache da mesma versão e parâmetros':'Consulta atualizada'}</p>`+values.filter(v=>pretty(v).toLocaleLowerCase('pt-BR').includes(q)).map(v=>`<div class="catalog-row">${esc(pretty(v))}</div>`).join('');}
-async function history(){const rows=await api('history');$('#history-output').innerHTML=rows.length?rows.reverse().map(h=>`<div class="panel-title"><div><h3>NF-e ${esc(h.number||'sem número')} · ${esc(h.date)}</h3><span class="muted">${h.totals.calculated}/${h.totals.items} itens · ${esc(h.engine?.versaoApp||'motor indisponível')} · ${money(h.totals.total)}</span></div><div><button class="button secondary" data-history="${esc(h.id)}">Editar como nova</button> <button class="button secondary" data-history-delete="${esc(h.id)}">Excluir</button></div></div>`).join(''):'<p>Nenhum cálculo nesta sessão.</p>';}
+function historyMarkup(records){
+ if(!records.length)return '<p role="status">Nenhum cálculo nesta sessão.</p>';
+ const toolbar='<div class="history-toolbar"><label class="rtc-check"><input id="history-select-all" type="checkbox">Selecionar todos</label><span id="history-selection-count" class="muted" role="status" aria-live="polite"></span><button id="delete-selected-history" type="button" class="button secondary history-delete-button" disabled><span class="rtc-icon rtc-icon--delete" aria-hidden="true"></span>Excluir selecionados</button></div>';
+ return toolbar+[...records].reverse().map(record=>`<div class="history-record"><label class="history-select-control" title="Selecionar este cálculo"><input type="checkbox" class="history-select-item" data-history-id="${esc(record.id)}" aria-label="Selecionar cálculo da NF-e ${esc(record.number||'sem número')}, ${esc(record.date)}"></label><div class="history-record-info"><h3>NF-e ${esc(record.number||'sem número')}</h3><p class="muted">${esc(record.date)}</p><span class="muted">${esc(record.totals.calculated)}/${esc(record.totals.items)} itens · ${esc(record.engine?.versaoApp||'motor indisponível')} · ${esc(money(record.totals.total))}</span></div><div class="history-record-actions"><button type="button" class="button secondary" data-history="${esc(record.id)}"><span class="rtc-icon rtc-icon--edit" aria-hidden="true"></span>Editar como nova</button><button type="button" class="button secondary history-delete-button" data-history-delete="${esc(record.id)}"><span class="rtc-icon rtc-icon--delete" aria-hidden="true"></span>Excluir</button></div></div>`).join('');
+}
+function updateHistorySelection(){
+ const boxes=$$('.history-select-item'),count=boxes.filter(box=>box.checked).length,all=$('#history-select-all');
+ if(!all)return;
+ all.checked=boxes.length>0&&count===boxes.length;all.indeterminate=count>0&&count<boxes.length;
+ $('#history-selection-count').textContent=`${count} de ${boxes.length} selecionados`;
+ $('#delete-selected-history').disabled=count===0;
+}
+async function history(){const records=await api('history');$('#history-output').innerHTML=historyMarkup(records);updateHistorySelection();}
+async function deleteHistoryRecords(ids){
+ if(!ids.length){RtcUI.validation('Selecione ao menos um cálculo do histórico.');return;}
+ const message=ids.length===1?'Excluir este cálculo do histórico? Esta ação não pode ser desfeita.':`Excluir os ${ids.length} cálculos selecionados do histórico? Esta ação não pode ser desfeita.`;
+ if(!await RtcUI.confirm(message))return;
+ await api('history-delete',{ids});await history();
+}
+function bindHistory(){
+ const output=$('#history-output');
+ output.onchange=event=>{
+  if(event.target.id==='history-select-all')$$('.history-select-item').forEach(box=>box.checked=event.target.checked);
+  updateHistorySelection();
+ };
+ output.onclick=event=>{
+  const button=event.target.closest('button');if(!button||button.disabled)return;
+  work(async()=>{
+   if(button.id==='delete-selected-history'){await deleteHistoryRecords($$('.history-select-item:checked').map(box=>box.dataset.historyId));}
+   else if(button.dataset.history){const result=await api('history-load',{id:button.dataset.history});state.doc=result.document;state.calculation=null;render();location.hash='calculator';}
+   else if(button.dataset.historyDelete)await deleteHistoryRecords([button.dataset.historyDelete]);
+  });
+ };
+}
 async function docs(){const reg=$('#docs-regime').value,c=await contract(reg);$('#docs-schema').innerHTML=Object.keys(c.components.schemas).sort().map(k=>`<option>${esc(k)}</option>`).join('');$('#docs-schema').value=reg==='regular'?'OperacaoInput':'OperacaoSimplesNaoAssistidaInput';schemaRender();}
 function schemaRender(){$('#schema-output').textContent=pretty(state.contracts[$('#docs-regime').value]?.components.schemas[$('#docs-schema').value]);}
 async function route(){const page=location.hash.slice(1)||'dashboard';const known=['dashboard','calculator','catalog','history','settings','documentation'];if(!known.includes(page)){location.hash='dashboard';return;}$$('.page').forEach(s=>s.hidden=s.id!=='page-'+page);$$('nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===page));$('#page-title').textContent=$(`nav a[data-page="${page}"]`).textContent.trim().slice(1).trim();if(page==='catalog')await catalogSetup();if(page==='history')await history();if(page==='settings')await settings();if(page==='documentation')await docs();}
@@ -124,7 +272,7 @@ function bind(){RtcUI.initialize();bindReview();bindSidebar();
  $('#json-text').oninput=()=>$('#clear-json-text').disabled=!$('#json-text').value;
  $('#clear-json-text').onclick=()=>{$('#json-text').value='';$('#clear-json-text').disabled=true;$('#json-text').focus();};
  const dz=$('#dropzone');dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag');};dz.ondragleave=()=>dz.classList.remove('drag');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])work(()=>importContent('xml',e.dataTransfer.files[0]));};
- $('#add-item').onclick=()=>work(()=>editItem());$('#item-form').onsubmit=saveItem;$$('.close-dialog').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('#base-mode').onchange=()=>$('#components-section').hidden=$('#base-mode').value!=='components';
+ $('#add-item').onclick=()=>work(()=>editItem());$('#item-form').onsubmit=saveItem;$$('.close-dialog').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('#base-mode').onchange=()=>{$('#components-section').hidden=$('#base-mode').value!=='components';updateItemRequirements();};
  $('#products-body').onclick=e=>{const b=e.target.closest('[data-item-action]');if(!b)return;work(async()=>{sync();const id=b.dataset.id,it=state.doc.items.find(i=>i.number===id);switch(b.dataset.itemAction){case 'edit':await editItem(id);break;case 'detail':detail(it);break;case 'calculate':await calculate(id);break;case 'duplicate':state.doc.items.push({...structuredClone(it),number:nextNumber()});state.calculation=null;await api('save',{document:state.doc});render();break;case 'delete':if(await RtcUI.confirm('Excluir este produto da simulação?')){state.doc.items=state.doc.items.filter(i=>i.number!==id);state.calculation=null;await api('save',{document:state.doc});render();}break;}});};
  $('#search-items').oninput=()=>{state.page=1;rows();};$('#filter-status').onchange=()=>{state.page=1;rows();};$('#previous-page').onclick=()=>{state.page--;rows();};$('#next-page').onclick=()=>{state.page++;rows();};
  $('#calculate-all').onclick=$('#recalculate').onclick=()=>work(()=>calculate());
@@ -135,7 +283,7 @@ function bind(){RtcUI.initialize();bindReview();bindSidebar();
  $('#refresh-status').onclick=$('#test-connections').onclick=()=>work(status);
  $('#settings-form').onsubmit=e=>{e.preventDefault();work(async()=>{const data={};$$('[id^=set-]').forEach(el=>data[el.id.slice(4)]=el.value);await api('save-settings',data);show('Configurações salvas.');await settings();await status();});};$('#clear-cache').onclick=()=>work(async()=>{await api('clear-cache',{});show('Cache tributário limpo.');});
  $('#catalog-regime').onchange=()=>work(catalogSetup);$('#catalog-path').onchange=catalogParams;$('#query-catalog').onclick=()=>work(()=>catalogQuery());$('#refresh-catalog').onclick=()=>work(()=>catalogQuery(true));$('#catalog-search').oninput=catalogRender;
- $('#history-output').onclick=e=>{const b=e.target.closest('button');if(!b)return;work(async()=>{if(b.dataset.history){const r=await api('history-load',{id:b.dataset.history});state.doc=r.document;state.calculation=null;render();location.hash='calculator';}else if(b.dataset.historyDelete&&await RtcUI.confirm('Excluir registro temporário?')){await api('history-delete',{id:b.dataset.historyDelete});await history();}});};
+ bindHistory();
  $('#docs-regime').onchange=()=>work(docs);$('#docs-schema').onchange=schemaRender;
  $('#download-contract').onclick=()=>work(async()=>{const reg=$('#docs-regime').value;saveBlob(new Blob([pretty(await contract(reg))],{type:'application/json'}),'openapi-'+reg+'.json');});
  $('#operation-help').onclick=()=>work(async()=>{sync();$('#docs-regime').value=state.doc.operation.regime;location.hash='documentation';});

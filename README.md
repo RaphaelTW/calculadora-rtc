@@ -5,7 +5,7 @@
 
 **IBS, CBS e IS por item, com importação de NF-e e integração aos motores oficiais offline.**
 
-Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.2.0 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
+Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.3.0 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
 
 ## Abrir
 
@@ -99,3 +99,17 @@ Bootstrap 6.0.0-alpha.2, SweetAlert2, Toastr com jQuery e axe-core são distribu
 O seletor **Aparência e acessibilidade** oferece claro, escuro e alto contraste; a preferência fica neste navegador. Estados também possuem texto e símbolos, com foco visível e suporte a movimento reduzido. Alertas e confirmações usam SweetAlert2; pendências de preenchimento usam Toastr; o carregamento usa o loader 22 do CSSPortal.
 
 Em **Configurações → Verificar acessibilidade com axe-core**, a análise ocorre localmente e exibe relatório da tela atual. Ela não substitui avaliação manual nem certifica conformidade WCAG ou adequação a todas as formas de daltonismo. Testes adicionais: `node tests/ui.cjs`.
+
+No preenchimento manual, o fato gerador usa um seletor de data e hora editável. Novas simulações começam com o horário atual de São Paulo. Documentos importados mantêm o fato gerador e seu fuso; o campo exibe o fuso utilizado. Asteriscos indicam os campos obrigatórios conforme o regime e a modalidade da base.
+
+A UF de incidência oferece as 27 UFs brasileiras; ao escolher uma delas, selecione o município no catálogo do motor local para definir o código IBGE. A seleção da UF não presume uma cidade. Alterar UF ou município exige confirmar novamente o local.
+
+O botão de cálculo por item preserva resultados anteriores compatíveis com os mesmos dados e contexto. O rodapé soma os itens calculados e identifica pendências. Alterações no documento invalidam resultados anteriores. Execuções individuais ficam auditáveis separadamente; para gerar grupos XML ou minuta, use **Calcular todos**, que obtém uma resposta oficial de lote.
+
+Na base manual, o motor utiliza a base de cálculo conferida. O valor comercial do produto não substitui automaticamente essa base; no modo por componentes, informe o grupo oficial completo para que o motor determine a base. NCM/NBS e CST/cClassTrib devem ser compatíveis com o enquadramento da operação.
+
+Os ícones usam SVGs locais do Phosphor Icons (família recomendada pelo Puppertino), com Bootstrap Icons para arquivos JSON/XML. Cores acompanham o tema. Fontes e integridade: `assets/vendor/icons/manifest.json`. Verificação: `node tests/icons.cjs`.
+
+O catálogo de municípios depende do motor Regular local ativo. Se aparecer erro de conexão, inicie os motores com `scripts/iniciar-motores.ps1` e use **Testar conexões (↻)**; o botão atualiza o status e tenta carregar novamente as cidades da UF selecionada, preservando o código já informado.
+
+Em **Cálculos desta sessão**, marque os registros desejados ou **Selecionar todos** e clique em **Excluir selecionados**. A confirmação informa quantos cálculos serão removidos. O histórico mantém até 20 registros por sessão; a exclusão não pode ser desfeita. A simulação atual permanece disponível. Teste específico da interface: `node tests/history.cjs`.

@@ -13,7 +13,8 @@ label,summary,.breadcrumb,.muted,.card .label,.card small,p,footer,th,.table-foo
 :root:not([data-appearance=light]) .primary{color:#072721}
 .secondary:hover,.icon-button:hover{background:var(--surface-soft);color:var(--ink)}
 .badge{background:var(--surface-soft);color:var(--ink)}.badge.positive{background:var(--positive-bg);color:var(--positive-text)}.badge.negative{background:var(--negative-bg);color:var(--negative-text)}
-.badge.positive::before{content:'✓ ';font-weight:700}.badge.negative::before{content:'! ';font-weight:700}
+.badge.positive::before,.badge.negative::before{content:'';display:inline-block;flex:0 0 12px;width:12px;height:12px;background-color:currentColor;-webkit-mask:var(--badge-icon) center/contain no-repeat;mask:var(--badge-icon) center/contain no-repeat}
+.badge.positive{--badge-icon:url('../vendor/icons/check.svg')}.badge.negative{--badge-icon:url('../vendor/icons/warning.svg')}
 .icon-button{color:var(--muted)}td{border-color:var(--border)}a{color:var(--teal)}input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 .dropzone span,.dropzone .upload-icon,.text-link,.eyebrow{color:var(--teal)}.flow>b{color:var(--teal);background:var(--surface-accent)}
 #busy{background:color-mix(in srgb,var(--bg) 94%,transparent);z-index:9000;color:var(--ink)}
@@ -37,3 +38,4 @@ header{min-height:76px;height:auto;padding-block:10px}.breadcrumb{margin:0;align
 #message{background:var(--positive-bg);color:var(--positive-text);border-color:var(--border)}#message.error{background:var(--negative-bg);color:var(--negative-text);border-color:var(--negative-text)}
 :root[data-appearance=contrast] .paper{background:#000;color:#fff;border:2px solid #fff}:root[data-appearance=contrast] .paper strong{background:#ffe600;color:#000;border-color:#fff}
 :root[data-appearance=contrast] nav a.active{box-shadow:inset 3px 0 #ffe600}:root[data-appearance=contrast] .sidebar-bottom small{color:#fff}
+.required-mark{color:#b42318;font-weight:700}:root[data-appearance=dark] .required-mark{color:#ff9b91}:root[data-appearance=contrast] .required-mark{color:#ffe600}

@@ -1,0 +1,177 @@
+[
+  {
+    "file": "add.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/plus.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-tgOr/Id0TXW/KO0SA6gR3C/y7a9CDpQgh7znXnonBWKliD5QRUnMLGxvp5D4JOqZ"
+  },
+  {
+    "file": "arrow-left.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/arrow-left.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-nx20pbnfpCib+q6NS96PZdSyjX9DstU6CGxk16joNJRiRtXEAxm2leYc+g21vNdL"
+  },
+  {
+    "file": "arrow-right.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/arrow-right.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-2TZ3kCJEBuwgbqqOTdTD1PWkqz7eGCS7SgBcR1/2BQa8gjf9jSMGF9bDRgpJP1jq"
+  },
+  {
+    "file": "calculate.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/play.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-ekM0flHy2qWw73tCWjnL2mWlFFrRPBi8bdZ16jjj6ZRChSiS4xHPJJpH6Xa0tEJo"
+  },
+  {
+    "file": "calculator.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/calculator.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-Uew6sv9n6wG0KXi5dkVItVMzyeRqr8dUP+oT4fuRYToVmaoZKeYgrJ9mu7zWafPe"
+  },
+  {
+    "file": "catalog.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/tag.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-Osv+Q5RWNoJs1tthF+kPTomsphU1X5M2r8KSZn0xb1XlL+ptVxdjHfE706PuvEUR"
+  },
+  {
+    "file": "check.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/check.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-Ux3lhDXLVUS0WW1Y6hEMsMN4JWgqP5bu72ef0CenMeFM434Rgmwths64KZFJrenz"
+  },
+  {
+    "file": "close.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/x.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-kTXtcXjPsTC6iut6ESn/mYA/g+lcP7CP96/ZRWVGwECf1Xv1mL9EPgZNykRitxVq"
+  },
+  {
+    "file": "dashboard.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/house-line.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-jXKrrC6m1RGaa38PFgnhjKWq6dVp0cQkIiA+KkQiFoW/qYwDRNGrPTIcFDjBhzRj"
+  },
+  {
+    "file": "delete.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/trash.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-HHmUCiH1tOQJkjadqGf2Y+Sx4XUQEurEqk7A7kkNOC3uQrC1c76TSpG+6i4lLKqJ"
+  },
+  {
+    "file": "detail.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/file-text.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-ZQmnuqZ7wgsbf8dd57YZ6G7i2bsujSHj+yGW30lTry2JWSriX0O1QB4N0FgbNfbc"
+  },
+  {
+    "file": "documentation.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/book-open.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-8dpWMfwcJN9PjseQTH3fP+dHKQtMSpSR3UZ4HrFsXu9wvIzWCLVjLKEoi53UkeHp"
+  },
+  {
+    "file": "download.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/download-simple.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-Tguvvm9D9ACB48tna5xQlFmPxrMWxzrc6gOsDbHwJKFUznZz6Yew3dUrFqoFab19"
+  },
+  {
+    "file": "duplicate.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/copy.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-o6ubqwfyqIDN4tLolaxH4HUDXccp6T3t/83R+9RIYq6uLwQXTbJdpDZJFVW4uGnv"
+  },
+  {
+    "file": "edit.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/pencil-simple.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-+useVuTCWyGAQtTN0tn574iZeMyk6aPd7OQepqe+jPygSTNwUX5hD7SLVMygItcK"
+  },
+  {
+    "file": "file-json.svg",
+    "version": "1.13.2",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/icons/filetype-json.svg",
+    "family": "Bootstrap Icons",
+    "integrity": "sha384-e7WPXZKvCmQxeVlEWcGM3MZ7z20iR802NXQZJr2XW3/am26WbDvinSFgI5qPf2y4"
+  },
+  {
+    "file": "file-xml.svg",
+    "version": "1.13.2",
+    "source": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/icons/filetype-xml.svg",
+    "family": "Bootstrap Icons",
+    "integrity": "sha384-2ZQN0iUNZvC4fa02x+wGwh2dXI/XiOw7pJfC0i6LOcOc4j219q1r61Av3MtiWY6Y"
+  },
+  {
+    "file": "history.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/clock-counter-clockwise.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-X/YPGiYTpTVlUw3HMhfw36uK5lVhMss/oz0OGIruq6AT3PEaX5cXVM7D3ecUBRZK"
+  },
+  {
+    "file": "menu.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/list.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-47izpThbdVfcX7JAokgagteGAFIefCBpj4yu6RjIuscO7CU3k2SS/IrJPujecf1L"
+  },
+  {
+    "file": "refresh.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/arrows-clockwise.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-I5+cQOndcpL7Zw2y0U5bp/bH9knl3NkfWNYAatfIWxTdTBKSCJbtVRO4LQbRjJkh"
+  },
+  {
+    "file": "search.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/magnifying-glass.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-vda8qLS/o/0EF+A8oH4ytYd/wgRYR41xM17EryZKps0l0WWNSAdh45NAnGTPTu7u"
+  },
+  {
+    "file": "settings.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/gear-six.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-fv5ZQeMp0ED4ewGi00wDstrzeZ3wz/V6I5om9YEmJWo+Py9Y7qMh0iZfbWJ+Gbu3"
+  },
+  {
+    "file": "shield-check.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/shield-check.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-s8tGMmH9/jRdB5O+mQSrv1YqrDXGSIDMwhFyy2NWg2cHfR2ABTaYRi6sUU2uWUSr"
+  },
+  {
+    "file": "upload.svg",
+    "version": "2.1.1",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/upload-simple.svg",
+    "family": "Phosphor Icons",
+    "integrity": "sha384-qMHkKW02RG2WqkR4rpqiJPavk5AWA30skGSSFqILGE57ym9PP1ZUlJgmn7HxXrdn"
+  },
+  {
+    "integrity": "sha384-ownczTxxhf+gA/qG/FhVIPNm0bH1n/LLR64PU1Nw7G9g4GYET5In55oPKvlSQdS7",
+    "version": "2.1.1",
+    "family": "Phosphor Icons",
+    "source": "https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/regular/warning-circle.svg",
+    "file": "warning.svg"
+  }
+]

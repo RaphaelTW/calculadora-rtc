@@ -24,7 +24,7 @@ try {
         if((int)($_SERVER['CONTENT_LENGTH']??0)>Settings::get()['max_upload_mb']*1024*1024+65536)respond(['error'=>'Requisição excede limite de upload.'],413);
         if(str_contains($_SERVER['CONTENT_TYPE']??'','application/json')){$input=Json::decode(file_get_contents('php://input'));if(!is_array($input))throw new InvalidArgumentException('Corpo JSON deve ser objeto.');}
     }
-    if($action==='init')respond(['csrf'=>$_SESSION['csrf'],'document'=>$_SESSION['document']??Document::blank(),'calculation'=>$_SESSION['calculation']??null]);
+    if($action==='init')respond(['csrf'=>$_SESSION['csrf'],'document'=>$_SESSION['document']??=Document::newSimulation(),'calculation'=>$_SESSION['calculation']??null]);
     if($action==='settings')respond(Settings::get());
     if($action==='save-settings')respond(Settings::save($input));
     if($action==='status'){
@@ -48,15 +48,26 @@ try {
         respond($v);
     }
     if($action==='calculate'){
-        $d=documentInput($input);unset($_SESSION['calculation']);
-        $r=(new CalculationService())->calculate($d,isset($input['item'])?(string)$input['item']:null);$_SESSION['calculation']=$r;
+        $d=documentInput($input);$previous=$_SESSION['calculation']??null;unset($_SESSION['calculation']);
+        $only=isset($input['item'])?(string)$input['item']:null;
+        $r=(new CalculationService())->calculate($d,$only);
+        if($only!==null)$r=CalculationService::retainIndividualResults($d,$r,$previous);
+        $_SESSION['calculation']=$r;
         $_SESSION['history']??=[];$id=bin2hex(random_bytes(8));$_SESSION['history'][$id]=['id'=>$id,'calculation'=>$r];
         if(count($_SESSION['history'])>20)array_shift($_SESSION['history']);respond($r);
     }
     if($action==='history'){respond(array_values(array_map(fn($h)=>['id'=>$h['id'],'date'=>$h['calculation']['processedAt'],'number'=>$h['calculation']['document']['operation']['number'],'totals'=>$h['calculation']['totals'],'engine'=>$h['calculation']['engine']],$_SESSION['history']??[])));}
     if($action==='history-load'){$h=$_SESSION['history'][$input['id']??'']??throw new InvalidArgumentException('Histórico inexistente.');$_SESSION['document']=Document::normalize($h['calculation']['document']);unset($_SESSION['calculation'],$_SESSION['original'],$_SESSION['sourceDocument'],$_SESSION['sourceType'],$_SESSION['sourceHash']);respond(['document'=>$_SESSION['document']]);}
-    if($action==='history-delete'){unset($_SESSION['history'][$input['id']??'']);respond(['ok'=>true]);}
-    if($action==='clear'){unset($_SESSION['document'],$_SESSION['original'],$_SESSION['sourceDocument'],$_SESSION['calculation'],$_SESSION['sourceType']);respond(['document'=>Document::blank()]);}
+    if($action==='history-delete'){
+        $ids=array_key_exists('ids',$input)?$input['ids']:[$input['id']??''];
+        if(!is_array($ids)||!array_is_list($ids)||count($ids)<1||count($ids)>20)throw new InvalidArgumentException('Selecione de 1 a 20 cálculos para excluir.');
+        foreach($ids as $id)if(!is_string($id)||!preg_match('/^[a-f0-9]{16}$/D',$id))throw new InvalidArgumentException('Identificador de histórico inválido.');
+        $ids=array_values(array_unique($ids));
+        foreach($ids as $id)if(!isset($_SESSION['history'][$id]))throw new InvalidArgumentException('Um cálculo selecionado não está mais no histórico. Atualize a lista e selecione novamente.');
+        foreach($ids as $id)unset($_SESSION['history'][$id]);
+        respond(['ok'=>true,'deleted'=>count($ids),'remaining'=>count($_SESSION['history']??[])]);
+    }
+    if($action==='clear'){unset($_SESSION['original'],$_SESSION['sourceDocument'],$_SESSION['calculation'],$_SESSION['sourceType']);$_SESSION['document']=Document::newSimulation();respond(['document'=>$_SESSION['document']]);}
     if($action==='catalog')respond((new TaxClassificationService())->query(($input['regime']??'regular')==='simples'?'simples':'regular',$input['path']??'',$input['parameters']??[],($input['refresh']??false)===true));
     if($action==='clear-cache'){foreach(glob(ROOT.'/storage/catalog-*.json') as $file)unlink($file);respond(['ok'=>true]);}
     if($action==='export'){
@@ -76,7 +87,11 @@ try {
             if(($_SESSION['sourceType']??'')!=='xml')throw new RuntimeException('Minuta exige NF-e XML original com dados completos.');
             download($svc->draft($_SESSION['original'],$r),'application/xml; charset=utf-8',$name.'_MINUTA_SEM_AUTORIZACAO.xml');
         }
-        if(in_array($format,['payload','response','trace','results'],true))download(Json::encode($r[$format==='results'?'document':$format]),'application/json; charset=utf-8',$name.'_'.strtoupper($format).'.json');
+        if(in_array($format,['payload','response','trace','results'],true)){
+            $output=$r[$format==='results'?'document':$format];
+            if(!empty($r['combinedIndividualResults'])&&$format!=='results')$output=['aviso'=>'Execuções individuais originais; não representam uma resposta consolidada do motor.','executions'=>array_map(fn($execution)=>$execution[$format]??null,$r['executions'])];
+            download(Json::encode($output),'application/json; charset=utf-8',$name.'_'.strtoupper($format).'.json');
+        }
         throw new InvalidArgumentException('Formato desconhecido.');
     }
     respond(['error'=>'Ação inexistente.'],404);

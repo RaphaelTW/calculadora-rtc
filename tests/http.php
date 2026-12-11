@@ -6,6 +6,9 @@ function req(string $url,?array $data=null,?string $token=null,?CURLFile $upload
 function ok(bool $b,string $m):void{global $count;if(!$b)throw new RuntimeException($m);$count++;echo "OK $m\n";}
 try{
  [$s,$b]=req('api/index.php?action=init');$csrf=Json::decode($b)['csrf'];ok($s===200,'Inicialização HTTP no Apache');
+ $initialDate=Json::decode($b)['document']['operation']['factDate'];$now=new DateTimeImmutable('now',new DateTimeZone('America/Sao_Paulo'));
+ ok(abs((new DateTimeImmutable($initialDate))->getTimestamp()-$now->getTimestamp())<=10&&(new DateTimeImmutable($initialDate))->format('P')===$now->format('P'),'Nova simulação inicia com data/hora atual e fuso de São Paulo');
+ [$s,$b]=req('api/index.php?action=init');ok(Json::decode($b)['document']['operation']['factDate']===$initialDate,'Reabrir sessão mantém o fato gerador sem avançar o relógio');
  ok(req('api/index.php?action=clear',[],null)[0]===403,'CSRF ausente bloqueado');
  foreach(['config/config.example.php','storage/','logs/http.jsonl','src/bootstrap.php','docs/openapi/api.json','tests/resultado-integracao.json','.gitignore','.git/config','tools/official/regular/api-regime-geral.jar'] as $p)ok(req($p)[0]===403,'Diretório/arquivo interno protegido: '.$p);
  ok(req('api/index.php?action=save-settings',['regular_url'=>'https://example.com/api'],$csrf)[0]===422,'Destino remoto bloqueado contra SSRF e vazamento');
@@ -13,6 +16,7 @@ try{
  $settings=Rtc\Services\Settings::get();ok(req('api/index.php?action=save-settings',$settings,$csrf)[0]===200,'Salvar configuração válida');ok(req('api/index.php?action=save-settings',$settings,$csrf)[0]===200,'Substituir configuração de forma atômica no Windows');
  $d=Json::decode(file_get_contents(ROOT.'/samples/exemplo-nfe.json'));$d['operation']['incidenceConfirmed']=true;foreach($d['items'] as &$it)$it['classificationState']='confirmada';unset($it);
  [$s,$b]=req('api/index.php?action=import-json',['content'=>Json::encode($d)],$csrf);ok($s===200&&count(Json::decode($b)['document']['items'])===2,'Importação JSON via Fetch/HTTP');
+ ok(Json::decode($b)['document']['operation']['factDate']===$d['operation']['factDate'],'Data e fuso do JSON importado não são substituídos pelo horário atual');
  [$s,$b]=req('api/index.php?action=calculate',['document'=>$d],$csrf);$r=Json::decode($b);ok($s===200&&$r['totals']['complete'],'Cálculo REAL via Apache e sessão');
  foreach(['xml','json','csv','groups','payload','response','trace'] as $fmt){[$s,$body]=req('api/index.php?action=export',['document'=>$d,'format'=>$fmt],$csrf);ok($s===200&&strlen($body)>10,'Exportação HTTP '.$fmt);if($fmt==='json')$export=$body;}
  [$s,$b]=req('api/index.php?action=import-json',['content'=>$export],$csrf);if($s!==200)echo "IMPORT ERROR $s $b\n";ok($s===200,'Reimportação de exportação HTTP');
@@ -34,5 +38,45 @@ try{
  [$s,$h]=req('api/index.php?action=history');$records=Json::decode($h);ok($s===200&&count($records)>=2,'Histórico mantém recálculos separados');
  [$s,$b]=req('api/index.php?action=history-load',['id'=>$records[0]['id']],$csrf);$histDoc=Json::decode($b)['document'];ok($s===200&&req('api/index.php?action=validate',['document'=>$histDoc],$csrf)[0]===200,'Editar histórico como nova simulação sem origem XML obsoleta');
  [$s,$b]=req('api/index.php?action=catalog',['regime'=>'regular','path'=>'/calculadora/dados-abertos/classificacoes-tributarias/cbs-ibs/NFE/000001','parameters'=>['data'=>'2026-01-01']],$csrf);ok($s===200&&Json::decode($b)['data']['validoParaSiglaDfeInformado'],'Consulta REAL de cClassTrib contextualizada por NF-e/data');
+ [$s,$b]=req('api/index.php?action=catalog',['regime'=>'regular','path'=>'/calculadora/dados-abertos/ufs','parameters'=>[]],$csrf);$ufs=array_values(array_filter(Json::decode($b)['data'],fn($uf)=>$uf['sigla']!=='EX'));
+ ok($s===200&&count($ufs)===27&&count(array_unique(array_column($ufs,'sigla')))===27,'Catálogo REAL fornece as 27 UFs');
+ foreach(['SP'=>'3554102','RS'=>'4314902','DF'=>'5300108'] as $uf=>$code){
+  [$s,$b]=req('api/index.php?action=catalog',['regime'=>'regular','path'=>'/calculadora/dados-abertos/ufs/municipios','parameters'=>['siglaUf'=>$uf]],$csrf);
+  ok($s===200&&in_array($code,array_column(Json::decode($b)['data'],'codigo'),true),'Catálogo REAL de municípios por UF: '.$uf);
+ }
+ $d['operation']['factDate']='2026-01-01T09:50:05-03:00';req('api/index.php?action=import-json',['content'=>Json::encode($d)],$csrf);
+ [$s,$b]=req('api/index.php?action=calculate',['document'=>$d,'item'=>'1'],$csrf);$first=Json::decode($b);
+ ok($s===200&&!$first['totals']['complete']&&(int)$first['totals']['items']===2,'HTTP cálculo individual mantém o escopo da operação');
+ [$s,$b]=req('api/index.php?action=calculate',['document'=>$d,'item'=>'2'],$csrf);$both=Json::decode($b);
+ ok($s===200&&$both['totals']['complete']&&(int)$both['totals']['calculated']===2&&$both['document']['items'][0]['values']===$first['document']['items'][0]['values'],'HTTP segundo play preserva cálculo do primeiro item');
+ [$s,$b]=req('api/index.php?action=init');ok(Json::decode($b)['calculation']['totals']['complete'],'Resultados individuais permanecem após recarregar a sessão');
+ [$s,$b]=req('api/index.php?action=export',['document'=>$d,'format'=>'response'],$csrf);ok($s===200&&count(Json::decode($b)['executions'])===2,'Exportação mantém respostas originais das duas execuções');
+ [$s,$b]=req('api/index.php?action=export',['document'=>$d,'format'=>'groups'],$csrf);ok($s===503&&str_contains($b,'Calcular todos'),'Consolidação individual não libera XML como lote oficial');
+ [$s,$b]=req('api/index.php?action=calculate',['document'=>$d],$csrf);ok($s===200&&empty(Json::decode($b)['combinedIndividualResults']),'Calcular todos substitui os individuais por resposta oficial de lote');
+ [$s,$b]=req('api/index.php?action=calculate',['document'=>$d,'item'=>'1'],$csrf);ok($s===200&&Json::decode($b)['totals']['complete'],'Play após cálculo de lote também preserva o outro item');
+ [$s,$b]=req('api/index.php?action=history');$historyIds=array_column(Json::decode($b),'id');
+ [$s,$b]=req('api/index.php?action=init');$activeBeforeDelete=Json::decode($b);
+ ok(count($historyIds)>=3,'Histórico real contém registros para selecionar exclusão parcial');
+ ok(req('api/index.php?action=history-delete',['ids'=>[$historyIds[0]]],null)[0]===403,'Exclusão em lote exige CSRF');
+ foreach([[], 'todos', [123], ['id-invalido'], array_fill(0,21,$historyIds[0])] as $invalidIds)ok(req('api/index.php?action=history-delete',['ids'=>$invalidIds],$csrf)[0]===422,'Seleção de histórico vazia, malformada ou excessiva rejeitada');
+ do{$unknownId=bin2hex(random_bytes(8));}while(in_array($unknownId,$historyIds,true));
+ ok(req('api/index.php?action=history-delete',['ids'=>[$historyIds[0],$unknownId]],$csrf)[0]===422,'Lote com registro inexistente rejeitado antes da exclusão');
+ [$s,$b]=req('api/index.php?action=history');ok(array_column(Json::decode($b),'id')===$historyIds,'Falha no lote preserva todos os registros');
+ $primaryCookie=$cookie;$otherCookie=tempnam(sys_get_temp_dir(),'rtc-test-other-');
+ try{$cookie=$otherCookie;[$s,$b]=req('api/index.php?action=init');$otherCsrf=Json::decode($b)['csrf'];ok(req('api/index.php?action=history-delete',['ids'=>[$historyIds[0]]],$otherCsrf)[0]===422,'Outra sessão não pode excluir registros desta sessão');}finally{$cookie=$primaryCookie;unlink($otherCookie);}
+ [$s,$b]=req('api/index.php?action=history-delete',['ids'=>[$historyIds[0],$historyIds[2],$historyIds[0]]],$csrf);$deleted=Json::decode($b);
+ ok($s===200&&(int)$deleted['deleted']===2,'Lote exclui somente dois IDs distintos selecionados');
+ [$s,$b]=req('api/index.php?action=history');$remainingIds=array_column(Json::decode($b),'id');
+ ok(count($remainingIds)===count($historyIds)-2&&in_array($historyIds[1],$remainingIds,true)&&!in_array($historyIds[0],$remainingIds,true)&&!in_array($historyIds[2],$remainingIds,true),'Registros não selecionados permanecem no histórico');
+ [$s,$b]=req('api/index.php?action=history-delete',['id'=>$remainingIds[0]],$csrf);ok($s===200&&(int)Json::decode($b)['deleted']===1,'Exclusão individual permanece compatível');
+ [$s,$b]=req('api/index.php?action=history');$remainingIds=array_column(Json::decode($b),'id');
+ [$s,$b]=req('api/index.php?action=history-delete',['ids'=>$remainingIds],$csrf);ok($s===200&&(int)Json::decode($b)['remaining']===0,'Selecionar todos exclui a lista inteira em um lote');
+ [$s,$b]=req('api/index.php?action=history');ok($s===200&&Json::decode($b)===[],'Histórico vazio após exclusão dos selecionados');
+ [$s,$b]=req('api/index.php?action=init');$activeAfterDelete=Json::decode($b);
+ ok($activeAfterDelete['document']===$activeBeforeDelete['document']&&$activeAfterDelete['calculation']===$activeBeforeDelete['calculation'],'Exclusão do histórico preserva documento e cálculo ativos');
+ $noDate=$d;unset($noDate['operation']['factDate']);[$s,$b]=req('api/index.php?action=import-json',['content'=>Json::encode($noDate)],$csrf);
+ ok($s===200&&Json::decode($b)['document']['operation']['factDate']==='','Importação sem data continua pendente, sem data atual presumida');
+ [$s,$b]=req('api/index.php?action=clear',[],$csrf);$cleared=Json::decode($b)['document'];
+ ok($s===200&&$cleared['items']===[]&&abs((new DateTimeImmutable($cleared['operation']['factDate']))->getTimestamp()-time())<=10,'Limpar simulação cria novo contexto com data/hora atual');
  echo "$count testes HTTP passaram.\n";
 }finally{unlink($cookie);}

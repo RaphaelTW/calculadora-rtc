@@ -36,3 +36,44 @@ vm.runInContext('state.doc={items:Array.from({length:50},(_,n)=>({number:String(
 assert(tableFields['#products-totals'].innerHTML.includes('R$ 15,00'));assert(tableFields['#products-body'].innerHTML.includes('Produto 21'));console.log('OK paginação mantém total da operação, sem somar apenas a página');
 tableFields['#search-items'].value='Produto 50';vm.runInContext('rows()',sandbox);assert(tableFields['#products-totals'].innerHTML.includes('R$ 15,00'));console.log('OK busca não altera total da operação');
 assert(tableFields['#products-head'].innerHTML.includes('fixed-tax-total'));assert(tableFields['#products-head'].innerHTML.includes('fixed-status'));assert(tableFields['#products-body'].innerHTML.includes('fixed-actions'));console.log('OK cabeçalho, células e rodapé possuem colunas fixas');
+const savedItems=vm.runInContext('state.doc.items.length',sandbox);let validityChecked=false;
+sandbox.document.querySelector=selector=>selector==='#item-form'?{reportValidity(){validityChecked=true;return false}}:undefined;
+vm.runInContext('updateItemRequirements=()=>{};saveItem({preventDefault(){}})',sandbox);
+assert.equal(validityChecked,true);assert.equal(vm.runInContext('state.doc.items.length',sandbox),savedItems);console.log('OK formulário inválido bloqueia inclusão antes de alterar os itens');
+for(const [original,local] of [
+ ['2026-12-11T03:00:00-03:00','2026-12-11T03:00:00'],
+ ['2026-12-11T23:59:59+05:30','2026-12-11T23:59:59'],
+ ['2026-12-11T00:00:00Z','2026-12-11T00:00:00'],
+ ['2026-12-11','2026-12-11T00:00:00'],['',''],['data inválida','']
+]){
+ sandbox.originalDate=original;sandbox.localDate=local;
+ assert.equal(vm.runInContext('factDateInputValue(originalDate)',sandbox),local);
+ assert.equal(vm.runInContext('factDateFromInput(localDate,originalDate,localDate)',sandbox),original);
+}
+console.log('OK datetime-local preserva datas importadas, fusos, segundos e datas ausentes até edição');
+assert.equal(vm.runInContext('factDateFromInput("2026-12-12T08:15","2026-12-11T23:59:59+05:30","",true)',sandbox),'2026-12-12T08:15:00+05:30');
+assert.equal(vm.runInContext('factDateFromInput("2026-12-12T08:15:42","2026-12-11T00:00:00Z","",true)',sandbox),'2026-12-12T08:15:42Z');
+assert.equal(vm.runInContext('factDateFromInput("2026-12-12T08:15","","",true)',sandbox),'2026-12-12T08:15:00-03:00');
+assert.equal(vm.runInContext('factDateFromInput("","2026-12-11T03:00:00-03:00","2026-12-11T03:00:00",true)',sandbox),'');
+console.log('OK edição mantém fuso, completa segundos e permite limpar sem repor a data');
+for(const regime of ['regular','simples']){
+ sandbox.regime=regime;
+ for(const key of ['factDate','regime','incidenceUf','incidenceMunicipality','number','series']){
+  sandbox.operationKey=key;
+  assert.equal(vm.runInContext('operationRequired(operationKey,regime)',sandbox),['factDate','regime'].includes(key)||(regime==='regular'&&key.startsWith('incidence')));
+ }
+}
+assert.match(vm.runInContext('operationField("factDate","Fato gerador",null,{regime:"regular",factDate:"2026-12-11T03:00:00-03:00"})',sandbox),/type="datetime-local"[^>]+required/);
+assert.match(vm.runInContext('operationField("incidenceUf","UF",null,{regime:"regular"})',sandbox),/required-mark/);
+assert.doesNotMatch(vm.runInContext('operationField("incidenceUf","UF",null,{regime:"simples"})',sandbox),/required-mark| required/);
+console.log('OK asteriscos e required acompanham o regime; data usa datetime-local');
+const originalTimestamp='2026-12-11T23:59:59-04:00';
+const syncDate={value:'2026-12-11T23:59:59',dataset:{originalFactDate:originalTimestamp,initialValue:'2026-12-11T23:59:59'}};
+const syncFields={'#op-factDate':syncDate,'#incidence-confirmed':{checked:false},'#operation-extra':{value:'{}'},'#issuer-json':{value:'{}'},'#recipient-json':{value:'{}'}};
+sandbox.document.querySelector=s=>syncFields[s];
+vm.runInContext('state.doc={operation:{regime:"regular",factDate:"2026-12-11T23:59:59-04:00"}};sync()',sandbox);
+assert.equal(vm.runInContext('state.doc.operation.factDate',sandbox),originalTimestamp);
+syncDate.value='2026-12-12T08:30';syncDate.dataset.edited='true';vm.runInContext('sync()',sandbox);
+assert.equal(vm.runInContext('state.doc.operation.factDate',sandbox),'2026-12-12T08:30:00-04:00');
+syncDate.value='';vm.runInContext('sync()',sandbox);assert.equal(vm.runInContext('state.doc.operation.factDate',sandbox),'');
+console.log('OK sincronização mantém data intacta, converte edição com fuso e não repõe data apagada');
