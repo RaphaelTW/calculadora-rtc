@@ -31,6 +31,8 @@ async function requestReview(item=null,force=false){
  $('#review-context').textContent=`A importação preservou os dados. Confira ${items.length===1?'o item selecionado':`os ${items.length} itens`} e o contexto da operação antes do envio ao motor local.`;
  if(!$('#review-nfse-context')){const box=document.createElement('div');box.id='review-nfse-context';$('#review-context').after(box);}
  $('#review-nfse-context').hidden=!isNfse();$('#review-nfse-context').innerHTML=isNfse()?`<p>Competência: ${esc(op.competenceDate||'não informada')} · Fato gerador: ${esc(op.factDate)} · Regime IBS/CBS: ${esc(op.regime)}. Para alterar, feche esta revisão e use os dados da operação.</p><label class="rtc-check"><input id="review-nfse-confirmed" type="checkbox" ${op.nfseContextConfirmed?'checked':''}><span>Conferi o regime, a competência e o fato gerador da NFS-e.<span class="required-mark" aria-hidden="true"> *</span></span></label>`:'';
+ if(!$('#review-cte-context')){const box=document.createElement('div');box.id='review-cte-context';$('#review-context').after(box);}
+ $('#review-cte-context').hidden=!isCte();$('#review-cte-context').innerHTML=isCte()?`<label class="rtc-check"><input id="review-cte-confirmed" type="checkbox" ${op.cteContextConfirmed?'checked':''}><span>Conferi o regime, fato gerador e tomador da prestação CT-e.<span class="required-mark" aria-hidden="true"> *</span></span></label>`:'';
  $('#review-items').innerHTML=items.map(i=>`<tr><td><input class="review-classification" type="checkbox" data-id="${esc(i.number)}" aria-label="Confirmar classificação do item ${esc(i.number)}" ${i.confirmable?'':'disabled'} ${i.confirmable&&i.classificationState==='confirmada'?'checked':''}></td><td>${esc(i.number)}</td><td class="description">${esc(i.description||i.code||'Sem descrição')}</td><td>${esc(i.cst||'Pendente')}</td><td>${esc(i.cClassTrib||'Pendente')}</td><td>${esc(money(i.base))}</td><td>${esc(i.classificationState||'pendente')}${i.confirmable?'':' · preencher códigos'}</td><td><button type="button" class="button secondary" data-review-edit="${esc(i.number)}">Editar item</button></td></tr>`).join('');
  updateReviewSelection();renderReviewIssues(validation.issues);
  $('#review-dialog').showModal();if(validation.issues.length)RtcUI.validation(validation.issues.join('\n'));return true;
@@ -43,6 +45,7 @@ function updateReviewSelection(){
  $('#review-selection-count').textContent=`${selected} de ${boxes.length} classificações conferidas. Os códigos de cada produto serão mantidos.`;
 }
 function applyReview(){
+ if(isCte()&&$('#review-cte-confirmed'))state.doc.operation.cteContextConfirmed=$('#review-cte-confirmed').checked;
  if(isNfse()&&$('#review-nfse-confirmed'))state.doc.operation.nfseContextConfirmed=$('#review-nfse-confirmed').checked;
  if(state.doc.operation.regime==='regular'){
   state.doc.operation.incidenceUf=$('#review-uf').value.trim().toUpperCase();

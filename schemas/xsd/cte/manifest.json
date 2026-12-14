@@ -1,0 +1,18 @@
+{
+  "obtainedAt": "2026-12-14",
+  "officialPage": "https://www.cte.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=0xlG1bdBass%3D",
+  "packages": [
+    {
+      "source": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=QwdGTKSlBAQ%3D",
+      "sha256": "88f3e1f94e7c7d26b3e47367d273c303fe2b4643bf2bf01c4cdbf5f05b4e7714",
+      "bytes": 95817,
+      "directory": "nt2026004"
+    },
+    {
+      "source": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=jLXuXo1j17A%3D",
+      "sha256": "9e0610eacbe5d83d61fead11582c3d33a70ce204db9465221b1de6832992424c",
+      "bytes": 98680,
+      "directory": "nt2026005"
+    }
+  ]
+}

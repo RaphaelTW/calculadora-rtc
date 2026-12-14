@@ -41,3 +41,5 @@ Fontes exatas e hashes SHA-384 de cada SVG estão em `assets/vendor/icons/manife
 Schemas nacionais de NFS-e: pacotes oficiais públicos 1.01 e 1.02, obtidos separadamente da documentação de produção do Portal NFS-e. Origem, data e SHA-256 em `schemas/xsd/nfse/manifest.json`; arquivos mantidos sem modificações e sob seus termos originais. O instalador não transfere documentos fiscais.
 
 Catálogo de serviços nacionais de NFS-e: dados de hierarquia/descrição extraídos do Anexo B oficial v1.01 (22/01/2026), aba LISTA.SERV.NAC., com origem e hash do XLSX em `schemas/catalogos/nfse-servicos-nacionais-v1.01.json`. Proveniência e transformação documentadas em `docs/integracao/NFSE_VALIDACAO_SUBITEM.md`. Não contém alíquotas.
+
+Schemas CT-e 4.00: pacotes oficiais NT 2026.004 RTC 1.01 e NT 2026.005 RTC SN 1.00, obtidos separadamente do Portal CT-e. Origem e SHA-256 em schemas/xsd/cte/manifest.json; arquivos preservados sob seus termos originais, sem modificação.

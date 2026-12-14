@@ -14,11 +14,11 @@ final class Document {
         $out=self::blank();
         foreach(['operation','issuer','recipient','sourceTotals'] as $key){if(isset($d[$key])&&!is_array($d[$key]))throw new \InvalidArgumentException($key.': objeto esperado.');$out[$key]=array_replace($out[$key],$d[$key]??[]);}
         if(!in_array($out['operation']['regime'],['regular','simples'],true)) throw new \InvalidArgumentException('Regime inválido.');
-        if(!in_array((string)$out['operation']['model'],['55','91'],true)) throw new \InvalidArgumentException('Tipos suportados: NF-e modelo 55 e NFS-e nacional (91).');
+        if(!in_array((string)$out['operation']['model'],['55','57','91'],true)) throw new \InvalidArgumentException('Tipos suportados: NF-e 55, CT-e 57 e NFS-e nacional (91).');
         if(isset($out['operation']['nfse'])&&!is_array($out['operation']['nfse']))throw new \InvalidArgumentException('Contexto NFS-e deve ser objeto.');
         $items=$d['items']??[];
         if(!is_array($items)||!array_is_list($items)||count($items)>Settings::get()['max_items'])throw new \InvalidArgumentException('Lista de itens inválida ou excede limite configurado.');
-        if((string)$out['operation']['model']==='91'&&count($items)>1)throw new \InvalidArgumentException('NFS-e nacional permite somente um serviço agregado da DPS.');
+        if(in_array((string)$out['operation']['model'],['57','91'],true)&&count($items)>1)throw new \InvalidArgumentException('Documento de serviço permite somente um serviço agregado.');
         $ids=[];
         foreach($items as $index=>$item){
             if(!is_array($item))throw new \InvalidArgumentException('Item inválido.');

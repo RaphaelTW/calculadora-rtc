@@ -8,6 +8,8 @@ final class CalculationService {
     public static function issues(array $d): array {
         $errors=[];$op=$d['operation'];
         $nfse=(string)($op['model']??'55')==='91';
+        $cte=(string)($op['model']??'55')==='57';
+        if($cte){if(($op['cteContextConfirmed']??false)!==true)$errors[]='CT-e: confirme o regime, fato gerador e tomador da prestação.';if(count($d['items'])!==1)$errors[]='CT-e exige uma prestação agregada.';}
         if($nfse&&($op['nfseContextConfirmed']??false)!==true)$errors[]='NFS-e: confirme expressamente o regime, fato gerador e competência.';
         if(!$d['items'])$errors[]='Adicione ao menos um produto ou serviço.';
         if($nfse&&count($d['items'])!==1)$errors[]='NFS-e exige um serviço agregado da DPS.';
@@ -29,6 +31,7 @@ final class CalculationService {
         }
         foreach($d['items'] as $it){
             $p='Item '.$it['number'].': ';
+            if($cte){if(($it['baseKind']??'')!==$op['regime'])$errors[]=$p.'confira a base específica do regime do CT-e.';if(($it['baseMode']??'manual')!=='manual')$errors[]=$p.'componentes de base NF-e não se aplicam ao CT-e.';}
             if($nfse){
                 if(!preg_match('/^\d{9}$/D',$it['nbs']??''))$errors[]=$p.'informe o NBS da NFS-e (9 dígitos).';
                 if(!preg_match('/^\d{6}$/D',$it['cIndOp']??''))$errors[]=$p.'informe o indicador de operação cIndOp (6 dígitos).';
@@ -40,7 +43,7 @@ final class CalculationService {
             if(!preg_match('/^\d{6}$/D',$it['cClassTrib']??''))$errors[]=$p.'cClassTrib pendente.';
             if(($it['classificationState']??'')!=='confirmada')$errors[]=$p.'confirme a classificação tributária.';
             if($op['regime']==='regular'&&!preg_match('/^\d{3}$/D',$it['cst']??''))$errors[]=$p.'CST pendente.';
-            if(($it['baseMode']??'manual')==='manual'&&(!isset($it['base'])||$it['base']==='')&&!(!$nfse&&$op['regime']==='regular'&&isset($it['apiExtra']['impostoSeletivo'])))$errors[]=$p.'informe a base de cálculo.';
+            if(($it['baseMode']??'manual')==='manual'&&(!isset($it['base'])||$it['base']==='')&&!(!$nfse&&!$cte&&$op['regime']==='regular'&&isset($it['apiExtra']['impostoSeletivo'])))$errors[]=$p.'informe a base de cálculo.';
             if(($it['baseMode']??'manual')==='components'&&($it['componentsConfirmed']??false)!==true)$errors[]=$p.'confirme todos os componentes da base, inclusive zeros aplicáveis.';
         }
         return $errors;
@@ -129,8 +132,8 @@ final class CalculationService {
         $p=['id'=>$extra['id']??bin2hex(random_bytes(12)),'versao'=>$extra['versao']??($reg==='regular'?'0.0.1':'3.0.0')];
         unset($extra['id'],$extra['versao']);
         $nfse=(string)($op['model']??'55')==='91';
-        if($reg==='regular')$p+=['dhFatoGerador'=>(new \DateTimeImmutable($op['factDate']))->format(DATE_ATOM),'municipio'=>(int)$op['incidenceMunicipality'],'uf'=>$op['incidenceUf'],'tpDoc'=>$nfse?91:55];
-        else {$p+=['data'=>substr($op['factDate'],0,10),'tpDoc'=>$nfse?'91':'55'];if(!$nfse)$p['CRT']=(string)($op['crt']??'');else foreach(['opSimpNac','regApIBSCBSSN','regApTribSN'] as $key)if(isset($op['nfse'][$key])&&$op['nfse'][$key]!=='')$p[$key]=$op['nfse'][$key];}
+        if($reg==='regular')$p+=['dhFatoGerador'=>(new \DateTimeImmutable($op['factDate']))->format(DATE_ATOM),'municipio'=>(int)$op['incidenceMunicipality'],'uf'=>$op['incidenceUf'],'tpDoc'=>(int)($op['model']??'55')];
+        else {$p+=['data'=>substr($op['factDate'],0,10),'tpDoc'=>(string)($op['model']??'55')];if(!$nfse)$p['CRT']=(string)($op['crt']??'');else foreach(['opSimpNac','regApIBSCBSSN','regApTribSN'] as $key)if(isset($op['nfse'][$key])&&$op['nfse'][$key]!=='')$p[$key]=$op['nfse'][$key];}
         // Os campos de contexto têm origem no formulário; extras só acrescentam grupos documentados.
         if(array_intersect(array_keys($extra),array_merge(array_keys($p),['itens'])))throw new \InvalidArgumentException('Parâmetro da operação duplicado em apiExtra. Utilize o campo correspondente do formulário.');
         if($nfse&&array_intersect(array_keys($extra),['CRT','tpRegimeIBSCBS','opSimpNac','regApIBSCBSSN','regApTribSN']))throw new \InvalidArgumentException('NFS-e: use os campos específicos de regime; CRT e tpRegimeIBSCBS são exclusivos de NF-e.');
@@ -149,6 +152,7 @@ final class CalculationService {
             else {if(!empty($it['activity']))$i['cAtivSN']=$it['activity'];if(!$nfse&&(!isset($it['selectiveValue'])||$it['selectiveValue']===''))throw new \InvalidArgumentException('Item '.$it['number'].': Simples exige vIS informado, inclusive zero quando não aplicável.');if(isset($it['selectiveValue'])&&$it['selectiveValue']!=='')$i['valorImpostoSeletivo']=$it['selectiveValue'];if($nfse)foreach(['tribISSQN','tpRetISSQN','tpBM'] as $key)if(isset($it['nfse'][$key]))$i[$key]=$it['nfse'][$key];}
             $itemExtra=$it['apiExtra']??[];
             if(array_intersect(array_keys($itemExtra),array_keys($i)))throw new \InvalidArgumentException('Item '.$it['number'].': parâmetro duplicado em apiExtra. Utilize o campo correspondente do formulário.');
+            if((string)$op['model']==='57'&&array_intersect(array_keys($itemExtra),['gComponentesBC','baseCalculo']))throw new \InvalidArgumentException('CT-e: use a base conferida da prestação; componentes NF-e não são aplicáveis.');
             if($nfse&&array_intersect(array_keys($itemExtra),['gComponentesBC','ncm','baseCalculo','tribISSQN','tpRetISSQN','tpBM']))throw new \InvalidArgumentException('NFS-e: use os campos específicos; componentes NF-e e NCM não são aplicáveis.');
             $i=$i+$itemExtra;
             $p['itens'][]=$i;

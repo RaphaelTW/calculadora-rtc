@@ -15,10 +15,11 @@ final class JsonImportService {
             $op=$d;unset($op['itens'],$op['dhFatoGerador'],$op['data'],$op['municipio'],$op['uf'],$op['CRT'],$op['tpDoc']);$out['operation']['apiExtra']=$op;
             if($out['operation']['model']==='91')foreach(['opSimpNac','regApIBSCBSSN','regApTribSN'] as $key)unset($out['operation']['apiExtra'][$key]);
             foreach($d['itens'] as $it){$item=['number'=>$it['numero']??'','cst'=>$it['cst']??'','cClassTrib'=>$it['cClassTrib']??'','base'=>$it['baseCalculo']??null,'baseMode'=>'manual','ncm'=>$it['ncm']??'','nbs'=>$it['nbs']??'','quantity'=>$it['quantidade']??null,'unit'=>$it['unidade']??'','activity'=>$it['cAtivSN']??'','selectiveValue'=>$it['valorImpostoSeletivo']??null,'classificationState'=>'importada'];$extra=$it;foreach(['numero','cst','cClassTrib','baseCalculo','ncm','nbs','quantidade','unidade','cAtivSN','valorImpostoSeletivo'] as $k)unset($extra[$k]);$item['apiExtra']=$extra;$out['items'][]=$item;}
-            if($out['operation']['model']==='91')foreach($out['items'] as &$item){$item['baseKind']=$out['operation']['regime'];foreach(['tribISSQN','tpRetISSQN','tpBM'] as $key)if(isset($item['apiExtra'][$key])){$item['nfse'][$key]=$item['apiExtra'][$key];unset($item['apiExtra'][$key]);}}unset($item);
+            if(in_array($out['operation']['model'],['57','91'],true))foreach($out['items'] as &$item){$item['baseKind']=$out['operation']['regime'];foreach(['tribISSQN','tpRetISSQN','tpBM'] as $key)if(isset($item['apiExtra'][$key])){$item['nfse'][$key]=$item['apiExtra'][$key];unset($item['apiExtra'][$key]);}}unset($item);
             return Document::normalize($out);
         }
         if(isset($d['NFSe']['infNFSe'])&&is_array($d['NFSe'])){$dom=new \DOMDocument('1.0','UTF-8');$root=$dom->createElementNS(NfseImportService::NS,'NFSe');$dom->appendChild($root);$this->elements($dom,$root,$d['NFSe']);return (new XmlImportService())->import($dom->saveXML());}
+        $cte=$d['cteProc']['CTe']??$d['CTe']??null;if(is_array($cte)&&isset($cte['infCte'])){$dom=new \DOMDocument('1.0','UTF-8');$root=$dom->createElementNS(CteImportService::NS,'CTe');$root->setAttribute('versao','4.00');$dom->appendChild($root);$this->elements($dom,$root,$cte);return (new XmlImportService())->import($dom->saveXML());}
         $nfe=$d['nfeProc']['NFe']??$d['NFe']??null;
         if(is_array($nfe)&&isset($nfe['infNFe'])) {
             $dom=new \DOMDocument('1.0','UTF-8');$root=$dom->createElementNS(XmlImportService::NS,'NFe');$dom->appendChild($root);

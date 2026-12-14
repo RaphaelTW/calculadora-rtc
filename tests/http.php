@@ -98,5 +98,12 @@ try{
  foreach(['groups','draft'] as $format){[$s,$b]=req('api/index.php?action=export',['document'=>$service,'format'=>$format],$csrf);ok($s===503&&str_contains(Json::decode($b)['error'],'NFS-e'),'XML fiscal NFS-e bloqueado via HTTP: '.$format);}
  [$s,$b]=req('api/index.php?action=history');ok(array_slice(Json::decode($b),-1)[0]['model']==='91','Histórico identifica NFS-e sem rotular como NF-e');
  [$s,$b]=req('api/index.php?action=import-xml',['content'=>file_get_contents(ROOT.'/samples/exemplo-nfe.xml')],$csrf);ok($s===200&&Json::decode($b)['document']['operation']['model']==='55','Voltar de NFS-e para NF-e modelo 55 funciona na mesma sessão');
+ [$s,$b]=req('api/index.php?action=import-xml',null,$csrf,new CURLFile(ROOT.'/samples/exemplo-cte.xml','application/xml','cte.xml'));$cte=Json::decode($b)['document'];ok($s===200&&$cte['operation']['model']==='57','HTTP importa CT-e multipart como documento 57');
+ [$s,$b]=req('api/index.php?action=validate',['document'=>$cte],$csrf);ok($s===200&&str_contains(Json::decode($b)['xsd']['schema'],'CT-e')&&count(Json::decode($b)['issues'])>0,'CT-e usa XSD próprio e exige confirmações');
+ $cte['operation']=array_replace($cte['operation'],['cteContextConfirmed'=>true,'incidenceConfirmed'=>true,'incidenceUf'=>'SP','incidenceMunicipality'=>'3550308']);$cte['items'][0]['classificationState']='confirmada';
+ [$s,$b]=req('api/index.php?action=calculate',['document'=>$cte],$csrf);ok($s===200&&Json::decode($b)['totals']['complete']&&Json::decode($b)['payload']['tpDoc']==='57','HTTP calcula CT-e no motor REAL com tipo 57');
+ foreach(['json','csv','xml','payload','response','trace'] as $format)ok(req('api/index.php?action=export',['document'=>$cte,'format'=>$format],$csrf)[0]===200,'Exportação de simulação CT-e: '.$format);
+ foreach(['groups','draft'] as $format){[$s,$b]=req('api/index.php?action=export',['document'=>$cte,'format'=>$format],$csrf);ok($s===503&&str_contains(Json::decode($b)['error'],'CT-e'),'Exportação fiscal CT-e bloqueada: '.$format);}
+ [$s,$b]=req('api/index.php?action=import-xml',['content'=>file_get_contents(ROOT.'/samples/exemplo-nfe.xml')],$csrf);ok($s===200&&Json::decode($b)['document']['operation']['model']==='55','Retorno de CT-e para NF-e preserva importação');
  echo "$count testes HTTP passaram.\n";
 }finally{unlink($cookie);}

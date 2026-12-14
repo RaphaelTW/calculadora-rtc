@@ -4,6 +4,14 @@ namespace Rtc\Services;
 final class XmlValidationService {
     public function validate(string $xml,bool $groups=false): array {
         $dom=XmlImportService::parse($xml);
+        if(!$groups&&$dom->documentElement->namespaceURI===CteImportService::NS){
+            $name=$dom->documentElement->localName;
+            if(!in_array($name,['CTe','cteProc'],true)||$dom->documentElement->getAttribute('versao')!=='4.00')throw new \InvalidArgumentException('Validação CT-e requer CTe ou cteProc versão 4.00.');
+            $schema=ROOT.'/schemas/xsd/cte/nt2026005/'.($name==='cteProc'?'procCTe':'cte').'_v4.00.xsd';
+            if(!is_file($schema))throw new \RuntimeException('XSD oficial CT-e não instalado; execute scripts/instalar-xsd-cte.ps1.');
+            $previous=libxml_use_internal_errors(true);libxml_clear_errors();$valid=$dom->schemaValidate($schema,LIBXML_NONET);$errors=array_map(fn($e)=>['line'=>$e->line,'message'=>trim($e->message)],libxml_get_errors());libxml_clear_errors();libxml_use_internal_errors($previous);
+            return ['valid'=>$valid,'errors'=>$errors,'schema'=>'CT-e 4.00 / NT 2026.005 RTC SN 1.00','scope'=>'Estrutura original CT-e; não verifica assinatura criptográfica ou autorização.'];
+        }
         if(!$groups&&$dom->documentElement->namespaceURI===NfseImportService::NS&&$dom->documentElement->localName==='NFSe'){
             $version=$dom->documentElement->getAttribute('versao');
             $relative=match($version){'1.00'=>'nfse/1.01/Schemas/1.00/NFSe_v1.00.xsd','1.01'=>'nfse/1.01/Schemas/1.01/NFSe_v1.01.xsd','1.02'=>'nfse/1.02/1.02/NFSe_v1.02.xsd',default=>throw new \InvalidArgumentException('Versão NFS-e sem XSD oficial instalado.')};

@@ -15,6 +15,7 @@ final class XmlExportService {
         elseif($value!==null)$parent->appendChild($dom->createTextNode(is_bool($value)?($value?'true':'false'):(string)$value));
     }
     public function groups(array $calculation): string {
+        if((string)($calculation['document']['operation']['model']??'55')==='57')throw new \RuntimeException('CT-e: geração de XML fiscal não homologada. Exporte simulação, JSON, CSV ou rastreio.');
         if((string)($calculation['document']['operation']['model']??'55')==='91')throw new \RuntimeException('NFS-e: exportação fiscal XML ainda não validada. Exporte simulação, JSON, CSV, payload ou resposta original.');
         if(!empty($calculation['combinedIndividualResults']))throw new \RuntimeException('Use Calcular todos para gerar grupos XML com consolidação oficial em uma única execução.');
         if($calculation['document']['operation']['regime']!=='regular')throw new \RuntimeException('O contrato do Simples não documenta geração de grupos NF-e. Exporte a simulação.');
@@ -39,6 +40,7 @@ final class XmlExportService {
         return $xml;
     }
     public function draft(string $original,array $calculation): string {
+        if((string)($calculation['document']['operation']['model']??'55')==='57')throw new \RuntimeException('CT-e: geração de XML fiscal não homologada. Exporte simulação, JSON, CSV ou rastreio.');
         if((string)($calculation['document']['operation']['model']??'55')==='91')throw new \RuntimeException('NFS-e: minuta fiscal não disponível. O XML original é preservado; exporte a simulação.');
         if($calculation['partialSelection'])throw new \RuntimeException('Calcule todos os itens antes de gerar minuta.');
         $originalDoc=(new XmlImportService())->import($original);$d=$calculation['document'];

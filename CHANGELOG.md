@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## [0.4.4] — 2026-12-14
+
+- CT-e modelo 57 versão 4.00: importação XML/JSON, tomador próprio, prestação agregada e base IBS/CBS separada da carga, ICMS e valor recebido.
+- Cálculo nos motores oficiais Regular/Simples com tipo 57; confirmação do contexto e nova base ao mudar de regime. Interface, catálogo, histórico, totais e exportações de simulação adaptados.
+- Instalador e manifesto dos XSD oficiais CT-e com integridade SHA-256. XML privado aprovado no XSD e calculado no motor; regressões NF-e/NFS-e e testes específicos executados. Geração de XML fiscal CT-e permanece bloqueada. Detalhes em docs/CTE.md.
+
 ## [0.4.3] — 2026-12-14
 
 - Importação de NFS-e nacional com serviço agregado e contexto próprio, preservando NF-e modelo 55. NBS, indicador, valores e totais nativos em strings decimais, sem converter serviço em produto ou base ISS em base IBS/CBS.

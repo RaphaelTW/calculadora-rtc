@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture fictícia de importação, sem assinatura/autorização e deliberadamente incompleta para XSD. -->
+<CTe xmlns="http://www.portalfiscal.inf.br/cte" versao="4.00"><infCte versao="4.00" Id="CTeEXEMPLO_SEM_VALIDADE">
+<ide><mod>57</mod><serie>1</serie><nCT>123</nCT><dhEmi>2026-12-11T10:00:00-03:00</dhEmi><natOp>TRANSPORTE FICTICIO PARA SIMULACAO</natOp><CFOP>5351</CFOP><modal>01</modal><tpServ>0</tpServ><cMunIni>3550308</cMunIni><UFIni>SP</UFIni><cMunFim>3548500</cMunFim><UFFim>SP</UFFim><toma3><toma>1</toma></toma3></ide>
+<emit><CRT>3</CRT><enderEmit><UF>SP</UF><cMun>3550308</cMun></enderEmit></emit>
+<exped><xNome>TOMADOR FICTICIO</xNome><enderExped><UF>SP</UF><cMun>3550308</cMun></enderExped></exped>
+<dest><xNome>DESTINATARIO FICTICIO</xNome><enderDest><UF>SP</UF><cMun>3548500</cMun></enderDest></dest>
+<vPrest><vTPrest>107.59</vTPrest><vRec>100.00</vRec><Comp><xNome>COMPONENTE</xNome><vComp>107.59</vComp></Comp></vPrest>
+<imp><ICMS><ICMS00><CST>00</CST><vBC>107.59</vBC><vICMS>12.91</vICMS></ICMS00></ICMS><IBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib><gIBSCBS><vBC>94.68</vBC><vIBS>0.09</vIBS><gCBS><vCBS>0.85</vCBS></gCBS></gIBSCBS></IBSCBS><vTotDFe>107.59</vTotDFe></imp>
+<infCTeNorm><infCarga><vCarga>8500.00</vCarga><proPred>CARGA FICTICIA</proPred><infQ><qCarga>1.0000</qCarga></infQ></infCarga></infCTeNorm>
+</infCte></CTe>

@@ -28,6 +28,7 @@
         "model": {
           "enum": [
             "55",
+            "57",
             "91"
           ]
         },
@@ -75,6 +76,12 @@
               "type": "string"
             }
           }
+        },
+        "cteContextConfirmed": {
+          "type": "boolean"
+        },
+        "cte": {
+          "type": "object"
         }
       }
     },
@@ -179,7 +186,10 @@
           "operation": {
             "properties": {
               "model": {
-                "const": "91"
+                "enum": [
+                  "57",
+                  "91"
+                ]
               }
             }
           }

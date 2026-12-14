@@ -33,3 +33,4 @@ jobs:
           node tests/header.cjs
           node tests/catalog.cjs
           node tests/nfse.cjs
+          node tests/cte.cjs
