@@ -1,5 +1,19 @@
 # Histórico de versões
 
+## [0.4.0] — 2026-12-14
+
+- Valores do rodapé da tabela acompanham os temas, incluindo amarelo no alto contraste e verde claro no escuro.
+- Card Produtos renomeado para Valor Total dos produtos. Primeira linha com Produtos, Nota, Frete e Descontos, seguida pela base e tributos e depois seus detalhamentos; 12 cards após calcular, sem espaço vazio forçado. Nova coluna entre IS e IBS + CBS identificada como valor da nota inteira.
+- Quantidade na tabela sem zeros decimais finais: 2.0000 aparece como 2 e 2.5000 como 2,5. Casas significativas e valor original preservados sem conversão para float.
+- Valor da nota lido do vNFTot importado, quando presente, ou do ICMSTot/vNF. Total original preservado, sem cálculo local de uma nova nota ou multiplicação pela quantidade de itens.
+- Scrolls adaptados aos temas: verde #087D75 no claro, verde claro sobre trilho escuro no modo escuro e amarelo sobre preto no contraste.
+- Barra superior permanece visível durante a rolagem, com espaço de navegação ajustado à altura real do cabeçalho.
+- Botão circular Voltar ao topo aparece após 300 px de rolagem, usa ícone local e respeita movimento reduzido e navegação por teclado.
+
+Validação: 141 verificações PHP (importação/segurança, cálculo, HTTP e tratamentos), testes dos clientes oficiais, sete suítes JavaScript e sintaxe PHP/JS aprovados. Integrações reais executadas no Apache/XAMPP com os motores locais Regular/Simples e validação XSD dos grupos tributários. Cenários simulados permanecem identificados nos testes.
+
+Pré-release: inspeção visual completa em desktop/mobile e avaliação real com axe-core permanecem pendentes. A coluna Valor Total da Nota repete a referência do documento inteiro; o rodapé não soma essas repetições. Totais originais não são recalculados após alterar itens ou impostos. Controles nativos podem ignorar as cores de scroll da página. Permanecem os limites fiscais e de exportação descritos em docs/AUDITORIA.md.
+
 ## [0.3.1] — 2026-12-14
 
 ### Correções e interface

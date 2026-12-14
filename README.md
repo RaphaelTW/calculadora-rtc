@@ -5,7 +5,7 @@
 
 **IBS, CBS e IS por item, com importação de NF-e e integração aos motores oficiais offline.**
 
-Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.3.1 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
+Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.4.0 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
 
 ## Abrir
 
@@ -98,6 +98,8 @@ Bootstrap 6.0.0-alpha.2, SweetAlert2, Toastr com jQuery e axe-core são distribu
 
 Os botões **Claro**, **Escuro** e **Contraste** no cabeçalho aplicam o tema imediatamente; a preferência fica neste navegador. Estados também possuem texto e símbolos, com foco visível e suporte a movimento reduzido. Alertas e confirmações usam SweetAlert2; pendências de preenchimento usam Toastr; o carregamento usa o loader 22 do CSSPortal.
 
+A barra superior permanece visível durante a rolagem. O botão circular **Voltar ao topo** aparece no canto inferior direito ao descer a página. As barras de rolagem acompanham o tema: verde no claro, verde claro no escuro e amarelo sobre preto no contraste; as cores forçadas do sistema são respeitadas.
+
 Em **Configurações → Verificar acessibilidade com axe-core**, a análise ocorre localmente e exibe relatório da tela atual. Ela não substitui avaliação manual nem certifica conformidade WCAG ou adequação a todas as formas de daltonismo. Testes adicionais: `node tests/ui.cjs`.
 
 No preenchimento manual, o fato gerador usa um seletor de data e hora editável. Novas simulações começam com o horário atual de São Paulo. Documentos importados mantêm o fato gerador e seu fuso; o campo exibe o fuso utilizado. Asteriscos indicam os campos obrigatórios conforme o regime e a modalidade da base.
@@ -117,3 +119,7 @@ Em **Cálculos desta sessão**, marque os registros desejados ou **Selecionar to
 Planejamento de uma possível reimplementação do motor em PHP: [PLANO_MIGRACAO_MOTOR_PHP.md](docs/PLANO_MIGRACAO_MOTOR_PHP.md). O documento registra escopo e critérios para um estudo futuro.
 
 Teste opcional dos seletores com dados reais do motor local: `node tests/localities-real.cjs` (exige Apache e motor Regular ativos). A seleção usa códigos municipais de sete dígitos; entradas distritais de nove dígitos retornadas pelo catálogo são omitidas com aviso, sem alteração do código de origem.
+
+Os cards **Valor Total dos produtos** e **Valor Total da Nota** exibem os valores comerciais disponíveis no documento importado antes de calcular tributos. O total da nota usa `total/vNFTot`, quando presente, ou `total/ICMSTot/vNF`; fica identificado como original e não é recalculado pela aplicação. A coluna entre IS e IBS + CBS repete esse total da nota inteira como referência; o rodapé não soma os valores repetidos. Valores ausentes permanecem como “—”.
+
+Produtos e Nota ficam lado a lado no início do resumo, seguidos por Frete e Descontos em cards separados. Após calcular, o resumo possui 12 cards organizados por assunto. A quantidade na tabela é apresentada sem zeros decimais finais (`2.0000` → `2`; `2.5000` → `2,5`), preservando as casas significativas e os valores originais do documento.

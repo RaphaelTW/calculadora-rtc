@@ -39,16 +39,28 @@ header{min-height:76px;height:auto;padding-block:10px}
 :root[data-appearance=contrast] .paper{background:#000;color:#fff;border:2px solid #fff}:root[data-appearance=contrast] .paper strong{background:#ffe600;color:#000;border-color:#fff}
 :root[data-appearance=contrast] nav a.active{box-shadow:inset 3px 0 #ffe600}:root[data-appearance=contrast] .sidebar-bottom small{color:#fff}
 .required-mark{color:#b42318;font-weight:700}:root[data-appearance=dark] .required-mark{color:#ff9b91}:root[data-appearance=contrast] .required-mark{color:#ffe600}
-.app-header{justify-content:space-between;gap:16px;flex-wrap:wrap}.header-location{display:flex;align-items:center;gap:12px;flex:1 1 180px;min-width:0}.header-page-title{font-size:13px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.app-header{position:sticky;top:0;z-index:10;justify-content:space-between;gap:16px;flex-wrap:wrap}.header-location{display:flex;align-items:center;gap:12px;flex:1 1 180px;min-width:0}.header-page-title{font-size:13px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
 .header-tools{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap;min-width:0}.header-tools .connections{margin-left:0;flex:0 1 auto;justify-content:flex-end}
 .appearance-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;max-width:100%}
 .appearance-option{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font-size:11px;font-weight:500;line-height:1.2;cursor:pointer;transition:background .15s,color .15s,border-color .15s}.appearance-option .rtc-icon{width:16px;height:16px}.appearance-option:hover{color:var(--ink);background:var(--surface)}
 .appearance-option[aria-pressed=true]{background:var(--surface-accent);color:var(--ink);border-color:var(--teal);font-weight:700;box-shadow:inset 0 0 0 1px var(--teal)}
 @media(max-width:760px){.app-header{gap:12px}.header-location{flex-basis:100%}.header-tools{flex:1 1 100%;justify-content:space-between;gap:12px}.header-tools .connections{flex:1 1 auto}.appearance-option{padding-inline:8px}}
-/* Polegar solicitado em todos os temas; trilho claro mantém a distinção visual. */
+html{scroll-padding-top:calc(var(--header-height,76px) + 16px)}
+/* Margem lateral: botão de 44px + 6px da borda + 10px livres até os painéis. */
+main{padding-right:calc(60px + env(safe-area-inset-right))}
+.back-to-top{position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:8;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:2px solid var(--teal);border-radius:50%;background:var(--teal);color:#fff;box-shadow:0 4px 16px #0003;cursor:pointer}
+.back-to-top:hover{filter:brightness(.92)}.back-to-top .rtc-icon{width:22px;height:22px}
+.products-panel .column-note{display:block;font-size:8px;font-weight:400;color:var(--muted)}
+.products-panel th:not([data-sort]){cursor:default}
+:root:not([data-appearance=light]) .back-to-top{color:var(--bg)}
+body.mobile-menu-open .back-to-top{visibility:hidden}
+@media(max-width:760px){.back-to-top{bottom:max(16px,env(safe-area-inset-bottom))}}
+/* Cores de rolagem acompanham o tema em todos os contêineres e eixos. */
 :root{--scrollbar-thumb:#087D75;--scrollbar-track:#e7efef}
+:root[data-appearance=dark]{--scrollbar-thumb:var(--teal);--scrollbar-track:var(--surface-soft)}
+:root[data-appearance=contrast]{--scrollbar-thumb:var(--teal);--scrollbar-track:var(--bg)}
 html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 *::-webkit-scrollbar{width:12px;height:12px}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:var(--scrollbar-track)}
 *::-webkit-scrollbar-thumb{background-color:var(--scrollbar-thumb);border:3px solid var(--scrollbar-track);border-radius:10px}
-@media(forced-colors:active){html,*{scrollbar-color:auto}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:Canvas}*::-webkit-scrollbar-thumb{background-color:ButtonText;border-color:Canvas}}
+@media(forced-colors:active){html,*{scrollbar-color:auto}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:Canvas}*::-webkit-scrollbar-thumb{background-color:ButtonText;border-color:Canvas}.back-to-top{background:ButtonFace;color:ButtonText!important;border-color:ButtonText}}

@@ -26,6 +26,7 @@ try{
  $d['operation']['factDate']='now';ok(req('api/index.php?action=calculate',['document'=>$d],$csrf)[0]===422,'Datas relativas não aceitas');
  [$s,$b]=req('api/index.php?action=import-xml',['content'=>file_get_contents(ROOT.'/samples/exemplo-nfe.xml')],$csrf);ok($s===200,'Importação XML via HTTP');
  $imp=Json::decode($b)['document'];ok(!isset($imp['items'][0]['base'])&&isset($imp['items'][1]['base']),'Valores ausentes mantidos pendentes no fluxo HTTP');
+ ok($imp['sourceTotals']['ICMSTot']['vProd']==='249.90'&&$imp['sourceTotals']['ICMSTot']['vNF']==='254.90','Apache entrega totais originais de produtos e nota como strings distintas');
  [$s,$b]=req('api/index.php?action=validate',['document'=>$imp,'includeXsd'=>false],$csrf);$review=Json::decode($b);ok($s===200&&$review['xsd']===null&&count($review['issues'])>0,'Pré-cálculo retorna pendências sem disparar XSD ou motor');
  $five=$d;$five['operation']['factDate']='2026-01-01T09:50:05-03:00';$five['operation']['incidenceUf']='';$five['operation']['incidenceMunicipality']='';$five['operation']['incidenceConfirmed']=false;$five['items']=[];
  for($n=1;$n<=5;$n++){$it=$d['items'][0];$it['number']=(string)$n;$it['classificationState']='importada';$five['items'][]=$it;}

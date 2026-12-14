@@ -7,6 +7,12 @@ const pretty=v=>JSON.stringify(v,null,2);
 function parseExact(text){return JSON.parse(text.replace(/"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g,m=>{if(m[0]==='"')return m;if(/[eE]/.test(m))throw Error('Use decimal explícito, sem expoente, nos parâmetros fiscais.');return JSON.stringify(m);}));}
 function decimal(text){let s=String(text??'').trim().replace(/^R\$\s*/, '');if(!s)return '';if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');if(!/^\d+(?:\.\d{1,16})?$/.test(s))throw Error('Valor decimal inválido: '+s);return s.replace(/^0+(?=\d)/,'');}
 function money(v){if(v===null||v===undefined||v==='')return '—';const s=String(v),p=s.split('.');return 'R$ '+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+(p[1]||'').padEnd(2,'0');}
+function formatQuantity(value){
+ if(value===null||value===undefined||value==='')return '—';
+ const text=String(value),parts=text.match(/^(\d+)(?:\.(\d+))?$/);if(!parts)return text;
+ const fraction=(parts[2]||'').replace(/0+$/,'');
+ return parts[1].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(fraction?','+fraction:'');
+}
 function rate(v){return v==null?'—':String(v).replace('.',',')+'%';}
 function show(message,error=false){return RtcUI.alert(message,error);}
 async function api(action,data=null,form=null){const opts={headers:{}};if(data!==null||form){opts.method='POST';opts.headers['X-CSRF-Token']=state.csrf;if(form)opts.body=form;else{opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(data);}}const r=await fetch('api/index.php?action='+action,opts);const json=await r.json();if(!r.ok){const error=Error(json.error||'Falha HTTP '+r.status);error.validation=r.status===422;throw error;}return json;}
@@ -104,17 +110,32 @@ function sync(){
  }
  state.doc.operation.incidenceConfirmed=$('#incidence-confirmed').checked;state.doc.operation.apiExtra=parseExact($('#operation-extra').value||'{}');state.doc.issuer=parseExact($('#issuer-json').value||'{}');state.doc.recipient=parseExact($('#recipient-json').value||'{}');return state.doc;
 }
-function card(label,value,note){return `<div class="card"><span class="label">${esc(label)}</span><span class="value">${esc(value)}</span><small>${esc(note||'')}</small></div>`;}
-function summary(){const t=state.calculation?.totals;$('#dashboard-cards').innerHTML=card('Itens na simulação',state.doc.items.length,'Documentos nesta sessão')+card('CBS calculada',money(t?.cbs),t?.complete?'Todos os itens calculados':'Consolidado pendente ou parcial')+card('IBS calculado',money(t?.ibs),'Conforme retorno do motor')+card('Total de tributos',money(t?.total),'Sem alteração automática do total da nota');if(!t){$('#summary-cards').innerHTML='';return;}$('#summary-cards').innerHTML=card('Produtos',money(t.productValue),`${t.items} itens · ${t.calculated} calculados`)+card('Base de cálculo',money(t.base),t.complete?'Itens processados':'Consolidado incompleto')+card('CBS',money(t.cbs),'Valor retornado pelo motor')+card('IBS total',money(t.ibs),'Regular: estadual + municipal')+card('IBS estadual',money(t.ibsState),'Ausente quando não aplicável ou não retornado')+card('IBS municipal',money(t.ibsCity),'Ausente quando não aplicável ou não retornado')+card('Frete / descontos',money(t.freight),`Descontos: ${money(t.discount)}`)+card('IS',money(t.is),'Não informado não significa zero')+card('IBS + CBS',money(t.ibsCbs),'Sem tributos anteriores')+card('Total de tributos',money(t.total),t.complete?'Valores dos itens calculados':'PARCIAL: existem itens pendentes')+card('Total da nota','Não determinado','Sem regra de totalização presumida');}
+function card(label,value,note,className=''){return `<div class="card${className?' '+esc(className):''}"><span class="label">${esc(label)}</span><span class="value">${esc(value)}</span><small>${esc(note||'')}</small></div>`;}
+function importedTotals(doc){
+ const source=doc.sourceTotals||{},read=value=>typeof value==='string'&&/^(?:0|[1-9]\d{0,29})(?:\.\d{1,16})?$/.test(value)?value:null;
+ const invoiceTag=Object.hasOwn(source,'vNFTot')?'vNFTot':'vNF';
+ return {productValue:read(source.ICMSTot?.vProd),invoiceTotal:read(invoiceTag==='vNFTot'?source.vNFTot:source.ICMSTot?.vNF),invoiceTag,freight:read(source.ICMSTot?.vFrete),discount:read(source.ICMSTot?.vDesc)};
+}
+function summary(){
+ const t=state.calculation?.totals,source=importedTotals(state.doc);
+ $('#dashboard-cards').innerHTML=card('Itens na simulação',state.doc.items.length,'Documentos nesta sessão')+card('CBS calculada',money(t?.cbs),t?.complete?'Todos os itens calculados':'Consolidado pendente ou parcial')+card('IBS calculado',money(t?.ibs),'Conforme retorno do motor')+card('Total de tributos',money(t?.total),'Sem alteração automática do total da nota');
+ const products=card('Valor Total dos produtos',money(t?t.productValue:source.productValue),t?`${t.items} itens · ${t.calculated} calculados`:source.productValue!==null?'Total original importado · ICMSTot/vProd':'Valor não informado');
+ const invoice=card('Valor Total da Nota',money(source.invoiceTotal),source.invoiceTotal!==null?`Original importado · ${source.invoiceTag} · não recalculado`:'Não informado · sem totalização presumida','invoice-total-card');
+ const freight=card('Frete',money(t?.freight??source.freight),t?.freight!=null?'Soma do frete dos itens':source.freight!==null?'Total original importado':'Não informado');
+ const discount=card('Descontos',money(t?.discount??source.discount),t?.discount!=null?'Soma dos descontos dos itens':source.discount!==null?'Total original importado':'Não informado');
+ const commercial=products+invoice+freight+discount;
+ if(!t){$('#summary-cards').innerHTML=state.doc.items.length||source.productValue!==null||source.invoiceTotal!==null||source.freight!==null||source.discount!==null?commercial:'';return;}
+ $('#summary-cards').innerHTML=commercial+card('Base de cálculo',money(t.base),t.complete?'Itens processados':'Consolidado incompleto')+card('CBS',money(t.cbs),'Valor retornado pelo motor')+card('IBS total',money(t.ibs),'Regular: estadual + municipal')+card('IBS + CBS',money(t.ibsCbs),'Sem tributos anteriores')+card('IBS estadual',money(t.ibsState),'Ausente quando não aplicável ou não retornado')+card('IBS municipal',money(t.ibsCity),'Ausente quando não aplicável ou não retornado')+card('IS',money(t.is),'Não informado não significa zero')+card('Total de tributos',money(t.total),t.complete?'Valores dos itens calculados':'PARCIAL: existem itens pendentes');
+}
 function calculatedItem(n){return state.calculation?.document.items.find(i=>String(i.number)===String(n));}
-const columns=[['number','Item'],['code','Código'],['description','Descrição'],['ncm','NCM'],['cfop','CFOP'],['quantity','Quantidade'],['productValue','Produto'],['cst','CST'],['cClassTrib','cClassTrib'],['base','Base'],['cbsRate','CBS (%)'],['cbs','CBS'],['stateRate','IBS UF (%)'],['ibsState','IBS UF'],['cityRate','IBS Mun (%)'],['ibsCity','IBS Mun'],['ibs','IBS total'],['is','IS'],['ibsCbs','IBS + CBS']];
+const columns=[['number','Item'],['code','Código'],['description','Descrição'],['ncm','NCM'],['cfop','CFOP'],['quantity','Quantidade'],['productValue','Produto'],['cst','CST'],['cClassTrib','cClassTrib'],['base','Base'],['cbsRate','CBS (%)'],['cbs','CBS'],['stateRate','IBS UF (%)'],['ibsState','IBS UF'],['cityRate','IBS Mun (%)'],['ibsCity','IBS Mun'],['ibs','IBS total'],['is','IS'],['invoiceTotal','Valor Total da Nota'],['ibsCbs','IBS + CBS']];
 function productsTotal(calculation,itemCount){
  const totals=calculation?.totals;
  return {value:totals?.ibsCbs??null,complete:!!totals?.complete&&String(totals?.items)===String(itemCount)};
 }
 function renderProductsTotal(){
- const total=productsTotal(state.calculation,state.doc.items.length);
- $('#products-totals').innerHTML=`<tr><th colspan="19" scope="row">Valor total dos impostos (IBS + CBS)<small>Soma da operação inteira, independente da busca e da paginação.</small></th><td class="fixed-tax-total" title="${esc(money(total.value))}"><small>${total.complete?'Total IBS + CBS':'Subtotal parcial'}</small><strong>${esc(money(total.value))}</strong></td><td class="fixed-status"><small>${total.complete?'Todos os itens':'Cálculo pendente ou incompleto'}</small></td><td class="fixed-actions"></td></tr>`;
+ const total=productsTotal(state.calculation,state.doc.items.length),source=importedTotals(state.doc);
+ $('#products-totals').innerHTML=`<tr><th colspan="${columns.findIndex(([key])=>key==='invoiceTotal')+1}" scope="row">Valor total dos impostos (IBS + CBS)<small>Soma da operação inteira, independente da busca e da paginação.</small></th><td title="Total original da nota inteira; não é uma soma das linhas."><small>Valor Total da Nota · original</small><strong>${esc(money(source.invoiceTotal))}</strong></td><td class="fixed-tax-total" title="${esc(money(total.value))}"><small>${total.complete?'Total IBS + CBS':'Subtotal parcial'}</small><strong>${esc(money(total.value))}</strong></td><td class="fixed-status"><small>${total.complete?'Todos os itens':'Cálculo pendente ou incompleto'}</small></td><td class="fixed-actions"></td></tr>`;
 }
 function rows(){
  renderProductsTotal();
@@ -122,16 +143,16 @@ function rows(){
  let items=state.doc.items.filter(i=>[i.code,i.description,i.ncm,i.cClassTrib].join(' ').toLocaleLowerCase('pt-BR').includes(query)&&(!statusFilter||(calculatedItem(i.number)?.status||'PENDENTE')===statusFilter));
  items.sort((a,b)=>String(a[state.sort]??calculatedItem(a.number)?.values?.[state.sort]??'').localeCompare(String(b[state.sort]??calculatedItem(b.number)?.values?.[state.sort]??''),'pt-BR',{numeric:true})*state.direction);
  const total=items.length,pages=Math.max(1,Math.ceil(total/20));state.page=Math.min(state.page,pages);items=items.slice((state.page-1)*20,state.page*20);
- $('#products-head').innerHTML='<tr><th><input id="select-all" type="checkbox" aria-label="Selecionar itens desta página"></th>'+columns.map(([k,l])=>`<th class="${k==='ibsCbs'?'fixed-tax-total':''}" data-sort="${k}" aria-sort="${state.sort===k?(state.direction===1?'ascending':'descending'):'none'}">${esc(l)}${state.sort===k?`<span class="rtc-icon rtc-icon--sort-${state.direction===1?'asc':'desc'}" aria-hidden="true"></span>`:''}</th>`).join('')+'<th class="fixed-status">Status</th><th class="fixed-actions">Ações</th></tr>';
+ $('#products-head').innerHTML='<tr><th><input id="select-all" type="checkbox" aria-label="Selecionar itens desta página"></th>'+columns.map(([k,l])=>`<th class="${k==='ibsCbs'?'fixed-tax-total':''}" ${k==='invoiceTotal'?'title="Total original da nota inteira, repetido como referência; não é o valor deste produto."':`data-sort="${k}" aria-sort="${state.sort===k?(state.direction===1?'ascending':'descending'):'none'}"`}>${esc(l)}${k==='invoiceTotal'?'<small class="column-note">Nota inteira · original</small>':state.sort===k?`<span class="rtc-icon rtc-icon--sort-${state.direction===1?'asc':'desc'}" aria-hidden="true"></span>`:''}</th>`).join('')+'<th class="fixed-status">Status</th><th class="fixed-actions">Ações</th></tr>';
  $('#products-body').innerHTML=items.length?items.map(i=>{
   const r=calculatedItem(i.number),v=r?.values||{},status=r?.status||'PENDENTE';
   const cells=columns.map(([k])=>{
-   const value=['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(k)?money(k==='productValue'?i[k]:v[k]):k.endsWith('Rate')?rate(v[k]):i[k]??'—';
-   return `<td class="${k==='ibsCbs'?'fixed-tax-total':k==='description'?'description':''}" title="${esc(k==='ibsCbs'?value:i[k]??'')}">${esc(value)}</td>`;
+   const value=k==='quantity'?formatQuantity(i[k]):k==='invoiceTotal'?money(importedTotals(state.doc).invoiceTotal):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(k)?money(k==='productValue'?i[k]:v[k]):k.endsWith('Rate')?rate(v[k]):i[k]??'—';
+   return `<td class="${k==='ibsCbs'?'fixed-tax-total':k==='description'?'description':''}" title="${esc(k==='invoiceTotal'?'Total original da nota inteira; não é o valor deste produto.':k==='ibsCbs'?value:i[k]??'')}">${esc(value)}</td>`;
   }).join('');
   const actions=[['edit','Editar'],['duplicate','Duplicar'],['calculate','Calcular item'],['detail','Memória de cálculo'],['delete','Excluir']].map(([action,label])=>`<button class="icon-button" data-item-action="${action}" data-id="${esc(i.number)}" title="${label}" aria-label="${label}"><span class="rtc-icon rtc-icon--${action}" aria-hidden="true"></span></button>`).join('');
   return `<tr><td><input class="select-item" data-id="${esc(i.number)}" type="checkbox" aria-label="Selecionar item ${esc(i.number)}"></td>${cells}<td class="fixed-status" title="${esc(status)}"><span class="badge ${['CALCULADO','CALCULO_SIMULADO'].includes(status)?'positive':status==='PENDENTE'?'':'negative'}">${esc(status)}</span></td><td class="fixed-actions">${actions}</td></tr>`;
- }).join(''):'<tr><td colspan="22" class="empty">Nenhum produto nesta visualização. Importe uma nota ou adicione um item.</td></tr>';
+ }).join(''):`<tr><td colspan="${columns.length+3}" class="empty">Nenhum produto nesta visualização. Importe uma nota ou adicione um item.</td></tr>`;
  $('#item-count').textContent=`${state.doc.items.length} produtos na operação`;$('#table-info').textContent=`${total} itens encontrados`;$('#page-number').textContent=`${state.page} / ${pages}`;
  $('#previous-page').disabled=state.page<=1;$('#next-page').disabled=state.page>=pages;
  $('#select-all').onchange=e=>$$('.select-item').forEach(c=>c.checked=e.target.checked);
@@ -279,7 +300,21 @@ function bindSidebar(){
  window.addEventListener('hashchange',()=>{if(mobile.matches)close();});
  mobile.addEventListener('change',()=>close());close();
 }
-function bind(){RtcUI.initialize();bindReview();bindSidebar();
+function bindScrollNavigation(){
+ const button=$('#back-to-top'),header=$('.app-header');
+ const updateButton=()=>{button.hidden=window.scrollY<=300;};
+ const updateHeader=()=>{document.documentElement.style.setProperty('--header-height',Math.ceil(header.getBoundingClientRect().height)+'px');};
+ button.onclick=()=>{
+  $('#main-content').focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ };
+ window.addEventListener('scroll',updateButton,{passive:true});
+ window.addEventListener('resize',()=>{updateHeader();updateButton();});
+ window.addEventListener('pageshow',updateButton);
+ if(window.ResizeObserver)new window.ResizeObserver(updateHeader).observe(header);
+ updateHeader();updateButton();
+}
+function bind(){RtcUI.initialize();bindReview();bindSidebar();bindScrollNavigation();
  window.addEventListener('hashchange',()=>work(route));
  $$('[data-input]').forEach(b=>b.onclick=()=>{$$('[data-input]').forEach(x=>x.classList.toggle('active',x===b));$$('.input-mode').forEach(x=>x.hidden=x.id!=='input-'+b.dataset.input);});
  $('#xml-file').onchange=e=>e.target.files[0]&&work(()=>importContent('xml',e.target.files[0]));$('#json-file').onchange=e=>{const file=e.target.files[0];$('#remove-json-file').hidden=!file;if(file)work(()=>importContent('json',file));};$('#import-json-text').onclick=()=>work(()=>importContent('json',null,$('#json-text').value));

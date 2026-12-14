@@ -21,4 +21,13 @@ for(const theme of ['light','dark','contrast']){first.buttons.find(button=>butto
 console.log('OK botões aplicam os três temas imediatamente e mantêm apenas um estado pressionado');
 const reloaded=appearanceContext();assert.equal(reloaded.buttons[2].attributes['aria-pressed'],'true');assert.equal(reloaded.context.document.documentElement.dataset.bsTheme,'dark');
 await reloaded.audit.onclick();assert.equal(JSON.parse(reloaded.report.textContent).theme,'contrast');console.log('OK preferência persiste ao recarregar e relatório axe usa o tema ativo sem depender de select');
+const scrollEvents={},scrollOptions={},scrollCalls=[],rootStyle={},main={focus(options){this.focusOptions=options}},topButton={hidden:true};let headerHeight=76,headerObserver,reducedMotion=false;
+const scrollContext={document:{documentElement:{style:{setProperty(key,value){rootStyle[key]=value}}},querySelector:selector=>selector==='#back-to-top'?topButton:selector==='.app-header'?{getBoundingClientRect:()=>({height:headerHeight})}:main},window:{scrollY:0,matchMedia:()=>({matches:reducedMotion}),scrollTo(options){scrollCalls.push(options)},addEventListener(name,listener,options){scrollEvents[name]=listener;scrollOptions[name]=options},ResizeObserver:class{constructor(callback){headerObserver=callback}observe(element){assert(element.getBoundingClientRect)}}}};
+vm.createContext(scrollContext);vm.runInContext(fs.readFileSync('assets/js/app.js','utf8').split('work(async()=>{const init=await api')[0],scrollContext);scrollContext.bindScrollNavigation();
+assert(topButton.hidden);assert.equal(rootStyle['--header-height'],'76px');assert.equal(scrollOptions.scroll.passive,true);
+scrollContext.window.scrollY=301;scrollEvents.scroll();assert(!topButton.hidden);topButton.onclick();assert.equal(scrollCalls[0].top,0);assert.equal(scrollCalls[0].behavior,'smooth');assert.equal(main.focusOptions.preventScroll,true);
+reducedMotion=true;topButton.onclick();assert.equal(scrollCalls[1].behavior,'auto');
+scrollContext.window.scrollY=300;scrollEvents.scroll();assert(topButton.hidden);scrollContext.window.scrollY=900;scrollEvents.pageshow();assert(!topButton.hidden);
+headerHeight=156.3;headerObserver();assert.equal(rootStyle['--header-height'],'157px');headerHeight=124;scrollContext.window.scrollY=0;scrollEvents.resize();assert.equal(rootStyle['--header-height'],'124px');assert(topButton.hidden);
+console.log('OK voltar ao topo acompanha rolagem/restauração, devolve foco e respeita movimento reduzido; altura do cabeçalho acompanha quebras de linha');
 })().catch(error=>{console.error(error);process.exitCode=1});

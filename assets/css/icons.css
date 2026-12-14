@@ -38,3 +38,4 @@ th>.rtc-icon,footer .rtc-icon{width:12px;height:12px;margin-left:4px}
 .rtc-icon--theme-light{--rtc-icon:url("../vendor/icons/theme-light.svg")}
 .rtc-icon--theme-dark{--rtc-icon:url("../vendor/icons/theme-dark.svg")}
 .rtc-icon--theme-contrast{--rtc-icon:url("../vendor/icons/theme-contrast.svg")}
+.rtc-icon--back-to-top{--rtc-icon:url("../vendor/icons/arrow-right.svg");transform:rotate(-90deg)}

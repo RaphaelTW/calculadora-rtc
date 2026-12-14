@@ -7,8 +7,12 @@ function ok(bool $b,string $msg):void {global $count;if(!$b)throw new RuntimeExc
 function rejects(callable $fn,string $msg):void{try{$fn();}catch(Throwable){ok(true,$msg);return;}ok(false,$msg);}
 $xml=file_get_contents(ROOT.'/samples/exemplo-nfe.xml');$svc=new XmlImportService();$d=$svc->import($xml);
 ok(count($d['items'])===2,'NF-e com múltiplos produtos e namespace');
+ok($d['sourceTotals']['ICMSTot']['vProd']==='249.90'&&$d['sourceTotals']['ICMSTot']['vNF']==='254.90','Totais originais de produtos e nota preservados como strings distintas');
 $inf=$domForJson=XmlImportService::parse($xml)->getElementsByTagNameNS(XmlImportService::NS,'infNFe')->item(0);$tree=XmlImportService::tree($inf);$tree['@attributes']=['Id'=>$inf->getAttribute('Id'),'versao'=>'4.00'];foreach($tree['det'] as $k=>&$item)$item['@attributes']=['nItem'=>(string)($k+1)];unset($item);
 ok(count((new JsonImportService())->import(Json::encode(['NFe'=>['infNFe'=>$tree]]))['items'])===2,'Adaptador JSON NF-e conhecido com atributos e múltiplos itens');
+ok((new JsonImportService())->import(Json::encode(['NFe'=>['infNFe'=>$tree]]))['sourceTotals']['ICMSTot']===$d['sourceTotals']['ICMSTot'],'Adaptador JSON NF-e preserva totais originais sem conversão para float');
+$totalsDom=XmlImportService::parse($xml);$totalsDom->getElementsByTagNameNS(XmlImportService::NS,'total')->item(0)->appendChild($totalsDom->createElementNS(XmlImportService::NS,'vNFTot','257.45'));$newTotals=$svc->import($totalsDom->saveXML());
+ok($newTotals['sourceTotals']['vNFTot']==='257.45'&&$newTotals['sourceTotals']['ICMSTot']['vNF']==='254.90'&&(new JsonImportService())->import(Json::encode(Document::export($newTotals)))['sourceTotals']===$newTotals['sourceTotals'],'Fixture com vNFTot preserva total novo e legado distintos na reimportação JSON');
 ok($d['items'][0]['components']['vICMS']==='0.00'&&!isset($d['items'][1]['components']['vICMS']),'Subgrupos ICMS diferentes; ausente preservado');
 ok($d['items'][1]['discount']==='5.00'&&$d['items'][1]['freight']==='10.00','Frete e desconto');
 ok(!isset($d['items'][0]['originalTaxes']['IBSCBS'])&&isset($d['items'][1]['originalTaxes']['IBSCBS']),'Com e sem IBS/CBS');
