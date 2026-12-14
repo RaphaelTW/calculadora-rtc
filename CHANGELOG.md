@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## [0.4.2] — 2026-12-14
+
+- Navbar mobile em uma linha: menu, botão circular de tema, status compactos Regular/Simples e atualização das conexões; controles desktop preservados.
+- Círculo alterna Claro → Escuro → Contraste, com ícone, nome acessível, preferência salva e sincronização com os botões desktop.
+- Estados completos de conexão preservados para leitura assistiva e detalhes. Edge headless validou 45 combinações de largura, tema e estado simulado; axe-core real do cabeçalho mobile passou nos três temas.
+
+Validação final: 141 verificações PHP, testes dos clientes oficiais, oito suítes JavaScript e sintaxe PHP/JS aprovados no XAMPP, incluindo motores reais e XSD dos grupos tributários. Cenários simulados permanecem identificados nos testes.
+
+Pré-release: a verificação real de acessibilidade desta alteração abrange somente o cabeçalho mobile. Avaliação completa da aplicação, tecnologias assistivas e outros navegadores permanecem pendentes; não há certificação de acessibilidade ou homologação tributária. Mantidos os limites de cálculo/exportação em docs/AUDITORIA.md.
+
 ## [0.4.1] — 2026-12-14
 
 - Datas dos parâmetros de Classificações tributárias em dd-mm-yyyy, com validação de calendário e conversão ISO apenas no envio às APIs.

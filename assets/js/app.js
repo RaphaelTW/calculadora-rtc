@@ -231,9 +231,10 @@ async function status(){
  const result=await api('status');
  for(const regime of ['regular','simples']){
   const element=$('#status-'+regime),connection=result[regime];
+  const name=regime==='regular'?'Regular':'Simples',connectionState=connection.connected?'conectado':'indisponível',label=name+' · '+connectionState;
   element.className='badge '+(connection.connected?'positive':'negative');
-  element.textContent=(regime==='regular'?'Regular':'Simples')+' · '+(connection.connected?'conectado':'indisponível');
-  element.title=connection.connected?`${connection.version.versaoApp} · banco ${connection.version.versaoDb}`:connection.error;
+  element.innerHTML=`<span class="connection-label">${esc(name)}<span class="connection-state"> · ${esc(connectionState)}</span></span>`;
+  element.title=label+' · '+(connection.connected?`${connection.version.versaoApp} · banco ${connection.version.versaoDb}`:connection.error);
  }
  $('#connections-output').textContent=pretty(result);
  if(result.regular.connected){

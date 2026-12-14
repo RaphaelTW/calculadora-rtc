@@ -37,7 +37,7 @@ const statusFields={'#status-regular':{},'#status-simples':{},'#connections-outp
 sandbox.document.querySelector=selector=>statusFields[selector];const retried=[];
 sandbox.api=async(action,body)=>{retried.push(action);return action==='status'?{regular:{connected:true,version:{versaoApp:'teste',versaoDb:'teste'}},simples:{connected:false,error:'Simulado: indisponível'}}:{data:[{codigo:'3554102',nome:'Taubaté'}]}};
 await sandbox.status();assert.deepEqual(retried,['status','catalog']);assert.equal(city.value,'3554102');assert.equal(uf.value,'SP');assert(!hint.textContent.includes('Não foi possível'));
-assert.equal(statusFields['#status-regular'].textContent,'Regular · conectado');
+assert.equal(statusFields['#status-regular'].innerHTML.replace(/<[^>]+>/g,''),'Regular · conectado');
 console.log('OK Testar conexões recarrega municípios após recuperação sem alterar UF ou código escolhido');
 assert.match(vm.runInContext('field("it-base","Base")',sandbox),/placeholder="Base conferida/);
 assert.match(vm.runInContext('field("it-description","Descrição", "<script>")',sandbox),/&lt;script&gt;/);

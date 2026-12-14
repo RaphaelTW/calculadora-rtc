@@ -32,12 +32,17 @@ globalThis.RtcUI=(()=>{
  }
  function initialize(){
   const themeButtons=[...document.querySelectorAll('[data-appearance-option]')];
+  const cycle=document.getElementById('cycle-appearance'),cycleIcon=document.getElementById('cycle-appearance-icon');
+  const themes=['light','dark','contrast'],names={light:'Claro',dark:'Escuro',contrast:'Contraste'},icons={light:'rtc-icon--theme-light',dark:'rtc-icon--theme-dark',contrast:'rtc-icon--theme-contrast'};
   const chooseTheme=value=>{
    const selected=applyAppearance(value);
    themeButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.appearanceOption===selected)));
+   if(cycle){const next=themes[(themes.indexOf(selected)+1)%themes.length],label=`Tema atual: ${names[selected]}. Alterar para ${names[next]}.`;cycle.setAttribute('aria-label',label);cycle.setAttribute('title',label);}
+   if(cycleIcon)cycleIcon.className='rtc-icon '+icons[selected];
   };
   chooseTheme(document.documentElement.dataset.appearance||'light');
   themeButtons.forEach(button=>button.addEventListener('click',()=>chooseTheme(button.dataset.appearanceOption)));
+  cycle?.addEventListener('click',()=>chooseTheme(themes[(themes.indexOf(document.documentElement.dataset.appearance)+1)%themes.length]));
   document.addEventListener('invalid',event=>{event.preventDefault();const field=event.target;validation(field.validationMessage||'Confira este campo.',field);},true);
   document.addEventListener('input',event=>event.target.removeAttribute?.('aria-invalid'));
   document.getElementById('check-accessibility').onclick=async()=>{

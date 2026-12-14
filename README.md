@@ -5,7 +5,7 @@
 
 **IBS, CBS e IS por item, com importação de NF-e e integração aos motores oficiais offline.**
 
-Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.4.1 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
+Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.4.2 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
 
 ## Abrir
 
@@ -99,6 +99,8 @@ Bootstrap 6.0.0-alpha.2, SweetAlert2, Toastr com jQuery e axe-core são distribu
 Os botões **Claro**, **Escuro** e **Contraste** no cabeçalho aplicam o tema imediatamente; a preferência fica neste navegador. Estados também possuem texto e símbolos, com foco visível e suporte a movimento reduzido. Alertas e confirmações usam SweetAlert2; pendências de preenchimento usam Toastr; o carregamento usa o loader 22 do CSSPortal.
 
 A barra superior permanece visível durante a rolagem. O botão circular **Voltar ao topo** aparece no canto inferior direito ao descer a página. As barras de rolagem acompanham o tema: verde no claro, verde claro no escuro e amarelo sobre preto no contraste; as cores forçadas do sistema são respeitadas.
+
+No mobile, a barra superior ocupa uma linha: menu, botão circular de tema, status Regular/Simples e atualização das conexões. Toque no círculo para alternar **Claro → Escuro → Contraste**; a preferência permanece salva e sincronizada com os controles desktop. Os status usam nome e ícone, mantendo o estado completo disponível para leitura assistiva.
 
 Em **Configurações → Verificar acessibilidade com axe-core**, a análise ocorre localmente e exibe relatório da tela atual. Ela não substitui avaliação manual nem certifica conformidade WCAG ou adequação a todas as formas de daltonismo. Testes adicionais: `node tests/ui.cjs`.
 

@@ -163,6 +163,22 @@ Identificado conflito determinístico: Bootstrap 6 define `.check` com largura/a
 - Testes de interface cobrem cards antes/depois de calcular, precedência vNFTot/vNF, zero, ausência, dado malformado, valores além de float, posição da coluna, alinhamento, 50 itens, busca/paginação e estado vazio. Fixtures sintéticas para vNFTot estão identificadas nos testes; não atestam autorização fiscal do documento.
 - Validação final: sete suítes JS, sintaxe PHP/JS e testar.bat aprovados. São 25 verificações de importação/segurança, 24 de cálculo, 72 HTTP e 20 de tratamentos (141), além dos testes de clientes/BCMath/JSON exato. Motores locais reais Regular/Simples e validações XSD de grupos aprovados; cenários simulados seguem identificados. Apache confirmou a entrega dos totais comerciais em strings e dos recursos atualizados. Inspeção visual desktop/mobile dos novos cards/coluna continua pendente. Alterações desta etapa ainda não publicadas.
 
+### Validação para publicação v0.4.2 — 14/12/2026
+
+- Revisado o diff completo: navbar, apresentação dos status, controles de tema, testes e documentação. Nenhuma alteração de serviços PHP de cálculo, contratos, precisão monetária ou exportação fiscal. Textos dos status no HTML são fixos/escapados; detalhes de versão/erro continuam como texto no title. Configurações locais, documentos privados, logs e artefatos do navegador ficam fora da publicação.
+- Executado testar.bat no XAMPP: 25 verificações de importação/segurança, 24 de cálculo, 72 HTTP e 20 de tratamentos (141), mais clientes oficiais, BCMath e JSON exato, todos aprovados. Motores reais Regular 1.7.3-a286b4b3 e Simples 1.0.2-89b6e559; grupos tributários aprovados no XSD local e validador oficial. NF-e completa sem assinatura permanece bloqueada; cenários simulados identificados.
+- Oito suítes JS e sintaxe PHP/JS aprovadas. Revisadas as evidências reais de Edge headless descritas abaixo: 45 combinações mobile, três capturas inspecionadas, controles desktop preservados e axe real do cabeçalho sem violações/incompletos nos três temas.
+- Preparados README, changelog e notas da pré-release v0.4.2. Os testes reais de apresentação usam estados de conexão simulados no DOM; não simulam resultados fiscais. A avaliação com axe é limitada ao cabeçalho, não certifica a aplicação inteira. Outros navegadores, tecnologias assistivas e validação completa das demais telas continuam pendentes.
+
+### Navbar mobile em uma linha — 14/12/2026
+
+- Até 760 px, cabeçalho sem quebra de linha: menu, botão circular dos três temas, status Regular/Simples e atualizar conexões. Título da tela e sufixos de status ficam visualmente ocultos, preservados para leitura assistiva; nome da página continua no conteúdo. Nome e ícone indicam a conexão, sem depender apenas de cor. Desktop conserva título, três botões e status completos.
+- Círculo reutiliza SVGs locais, informa tema atual/próxima ação, aplica e salva a preferência imediatamente e sincroniza aria-pressed dos controles desktop. Menu, círculo e atualizar têm área de 44 px.
+- Testes unitários cobrem ciclo, ícone, nome acessível, persistência, sincronização desktop e estados/detalhes de conexão. Oito suítes JS e sintaxe PHP/JS aprovadas; sem mudança de serviços de cálculo ou fórmulas fiscais.
+- Edge headless em sessão/perfil próprios: 320, 360, 390, 480 e 760 px × três temas × três estados (45 casos). Estados verificando/conectado/indisponível simulados no DOM, sem parar motores. Todos os controles ficaram alinhados em uma linha, sem sobreposição ou saída da viewport; cabeçalho de 64 px. Em 1440 px, círculo oculto, título e seletor desktop visíveis.
+- Inspecionadas capturas reais de 360 px nos três temas. Axe-core real, limitado ao cabeçalho mobile e às tags WCAG 2 A/AA e 2.1 AA: nenhuma violação ou verificação incompleta nos três temas. Isso não certifica a aplicação inteira nem substitui avaliação assistiva/manual. Outros navegadores e avaliação completa das demais telas seguem pendentes.
+- Artefatos locais não versionados em storage/navbar-check-zA9B9m/: report.json e três PNGs. Perfil temporário de teste encerrado/removido, sem usar a sessão do usuário. Suíte fiscal não repetida por este ajuste de interface. Alterações ainda não publicadas.
+
 ### Validação para publicação v0.4.1 — 14/12/2026
 
 - Revisado o diff completo: interface, testes, CI e documentação; nenhuma alteração dos serviços PHP de cálculo, contratos OpenAPI, precisão monetária ou exportação fiscal. Configurações locais, documentos de usuários, logs e relatórios gerados continuam fora da publicação.

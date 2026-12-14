@@ -44,7 +44,16 @@ header{min-height:76px;height:auto;padding-block:10px}
 .appearance-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;max-width:100%}
 .appearance-option{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font-size:11px;font-weight:500;line-height:1.2;cursor:pointer;transition:background .15s,color .15s,border-color .15s}.appearance-option .rtc-icon{width:16px;height:16px}.appearance-option:hover{color:var(--ink);background:var(--surface)}
 .appearance-option[aria-pressed=true]{background:var(--surface-accent);color:var(--ink);border-color:var(--teal);font-weight:700;box-shadow:inset 0 0 0 1px var(--teal)}
-@media(max-width:760px){.app-header{gap:12px}.header-location{flex-basis:100%}.header-tools{flex:1 1 100%;justify-content:space-between;gap:12px}.header-tools .connections{flex:1 1 auto}.appearance-option{padding-inline:8px}}
+.appearance-cycle{display:none;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--surface-accent);color:var(--teal);cursor:pointer}.appearance-cycle .rtc-icon{width:20px;height:20px}
+@media(max-width:760px){
+ .app-header{flex-wrap:nowrap;gap:8px;min-height:64px;padding:8px 10px}
+ .header-location{flex:0 0 auto;gap:0}.header-location #toggle-menu{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;padding:10px}
+ .header-page-title,.connections .connection-state{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+ .header-tools{flex:1 1 auto;flex-wrap:nowrap;justify-content:space-between;gap:8px}.appearance-switch{display:none}.appearance-cycle{display:inline-flex}
+ .header-tools .connections{flex:0 1 auto;flex-wrap:nowrap;gap:4px}.header-tools .connections .badge{flex:0 0 auto;font-size:10px;gap:4px;padding:4px 6px}
+ .connections #refresh-status{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;padding:10px}
+ .connections .badge:not(.positive):not(.negative)::before{content:'…';font-size:14px;line-height:1;width:12px;text-align:center}
+}
 html{scroll-padding-top:calc(var(--header-height,76px) + 16px)}
 /* Margem lateral: botão de 44px + 6px da borda + 10px livres até os painéis. */
 main{padding-right:calc(60px + env(safe-area-inset-right))}
