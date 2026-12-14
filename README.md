@@ -5,7 +5,7 @@
 
 **IBS, CBS e IS por item, com importação de NF-e e integração aos motores oficiais offline.**
 
-Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.4.0 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
+Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.4.1 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
 
 ## Abrir
 
@@ -120,6 +120,10 @@ Planejamento de uma possível reimplementação do motor em PHP: [PLANO_MIGRACAO
 
 Teste opcional dos seletores com dados reais do motor local: `node tests/localities-real.cjs` (exige Apache e motor Regular ativos). A seleção usa códigos municipais de sete dígitos; entradas distritais de nove dígitos retornadas pelo catálogo são omitidas com aviso, sem alteração do código de origem.
 
-Os cards **Valor Total dos produtos** e **Valor Total da Nota** exibem os valores comerciais disponíveis no documento importado antes de calcular tributos. O total da nota usa `total/vNFTot`, quando presente, ou `total/ICMSTot/vNF`; fica identificado como original e não é recalculado pela aplicação. A coluna entre IS e IBS + CBS repete esse total da nota inteira como referência; o rodapé não soma os valores repetidos. Valores ausentes permanecem como “—”.
+Os cards **Valor Total dos produtos** e **Valor Total da Nota** exibem os valores comerciais disponíveis no documento importado antes de calcular tributos. O total da nota usa `total/vNFTot`, quando presente, ou `total/ICMSTot/vNF`; fica identificado como original e não é recalculado pela aplicação. Na tabela, esse total aparece somente no rodapé, abaixo da coluna Produto, sem repetição por item. O total dos impostos permanece alinhado à coluna IBS + CBS. Valores ausentes permanecem como “—”.
 
 Produtos e Nota ficam lado a lado no início do resumo, seguidos por Frete e Descontos em cards separados. Após calcular, o resumo possui 12 cards organizados por assunto. A quantidade na tabela é apresentada sem zeros decimais finais (`2.0000` → `2`; `2.5000` → `2,5`), preservando as casas significativas e os valores originais do documento.
+
+Em **Classificações tributárias**, as datas são preenchidas como `dd-mm-yyyy` (ex.: `14-12-2026`) e enviadas à API no formato ISO exigido pelo contrato. O seletor **API do catálogo** escolhe apenas os catálogos consultados; não altera o documento, resultados ou regime da simulação. Para mudar o motor de cálculo, use **Regime de apuração** em Dados da operação, na Calculadora. **Atualizar cache** refaz a consulta ao motor local, sem recalcular a nota.
+
+Teste dos catálogos e datas: `node tests/catalog.cjs`. As verificações normais usam DOM/respostas simulados e contratos locais. A variável de ambiente `RTC_TEST_CATALOG_REAL=1` habilita também duas consultas reais via Apache, exigindo ambos os motores locais; o teste cria sua própria sessão e não calcula tributos.

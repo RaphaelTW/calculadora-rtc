@@ -163,6 +163,34 @@ Identificado conflito determinístico: Bootstrap 6 define `.check` com largura/a
 - Testes de interface cobrem cards antes/depois de calcular, precedência vNFTot/vNF, zero, ausência, dado malformado, valores além de float, posição da coluna, alinhamento, 50 itens, busca/paginação e estado vazio. Fixtures sintéticas para vNFTot estão identificadas nos testes; não atestam autorização fiscal do documento.
 - Validação final: sete suítes JS, sintaxe PHP/JS e testar.bat aprovados. São 25 verificações de importação/segurança, 24 de cálculo, 72 HTTP e 20 de tratamentos (141), além dos testes de clientes/BCMath/JSON exato. Motores locais reais Regular/Simples e validações XSD de grupos aprovados; cenários simulados seguem identificados. Apache confirmou a entrega dos totais comerciais em strings e dos recursos atualizados. Inspeção visual desktop/mobile dos novos cards/coluna continua pendente. Alterações desta etapa ainda não publicadas.
 
+### Validação para publicação v0.4.1 — 14/12/2026
+
+- Revisado o diff completo: interface, testes, CI e documentação; nenhuma alteração dos serviços PHP de cálculo, contratos OpenAPI, precisão monetária ou exportação fiscal. Configurações locais, documentos de usuários, logs e relatórios gerados continuam fora da publicação.
+- Executado testar.bat: 25 verificações de importação/segurança, 24 de cálculo, 72 HTTP e 20 de tratamentos (141), mais testes dos clientes, BCMath e JSON exato, todos aprovados. Apache/XAMPP com motores reais Regular 1.7.3-a286b4b3 e Simples 1.0.2-89b6e559. Grupos tributários aprovados no XSD local e validador oficial; NF-e completa sem assinatura continua bloqueada. Cenários simulados permanecem identificados nos testes.
+- Oito suítes JS e sintaxe PHP/JS aprovadas. Teste novo de catálogo cobre 29 parâmetros de data dos contratos versionados, isolamento da simulação e respostas atrasadas. Modo real opcional executado com sessão própria e duas consultas aos motores Regular/Simples via Apache, aceitando as datas convertidas para ISO.
+- Preparados README, changelog e notas da pré-release v0.4.1. Testes de interface usam DOM/respostas simulados; consultas reais dos catálogos estão discriminadas. Inspeção visual completa, estados longos das colunas compactas e execução real com axe-core continuam pendentes. Não há certificação de acessibilidade ou homologação tributária.
+
+### Datas e seletor de API dos catálogos — 14/12/2026
+
+- Conferidos os GETs de catálogos nos contratos docs/openapi/local-regular.json e local-simples.json: 29 parâmetros em formato date, incluindo dataOcorrenciaFatoGerador. Esses campos passam a mostrar dd-mm-yyyy em inputs de texto com placeholder, padrão, teclado numérico e limite de dez caracteres. A data inicial vem do fato gerador existente, sem novo fuso ou data atual presumidos.
+- Conversão brasileira → ISO restrita à montagem dos parâmetros da consulta. Validação de calendário, anos e bissextos sem Date.parse; obrigatoriedade segue o contrato. Datas inválidas ou obrigatórias vazias bloqueiam a consulta e identificam o campo. Datas opcionais vazias são omitidas. O fato gerador do documento e os valores fiscais não são reformatados nem alterados.
+- Seletor identificado como API do catálogo, com texto acessível esclarecendo o alcance. Troca da API/consulta limpa resultados anteriores; resposta atrasada de outra API/path é ignorada. O regime e cálculo da simulação permanecem preservados. Botões agrupados em flex com gap de 10 px e quebra em telas pequenas.
+- Novo tests/catalog.cjs: calendário/bissextos, 29 campos dos contratos reais, ISO no payload, cache, obrigatoriedade, opcionais, isolamento da simulação e resposta atrasada. Testes normais usam DOM/respostas simulados; CI inclui essa suíte. Modo opcional RTC_TEST_CATALOG_REAL=1 executado e aprovado com sessão própria no Apache: consulta real de situações CBS/IBS no Regular e atividades no Simples, ambas aceitando a data convertida. Nenhum tributo calculado por esse teste.
+- Oito suítes JavaScript, sintaxe JS/PHP e recursos servidos pelo Apache aprovados. Sem alteração de serviços PHP, contratos ou fórmulas fiscais; não houve nova execução da suíte fiscal completa nesta etapa. Conferência visual nos navegadores e axe real permanecem pendentes. Alterações ainda não publicadas.
+
+### Compactação das colunas da tabela — 14/12/2026
+
+- Reduzido padding horizontal das células de 7 para 4 px e para 2 px nas três colunas fixas. Removida a largura mínima reservada de 120 px para IBS + CBS: a coluna usa largura preferencial de 1%, respeitando o tamanho intrínseco do cabeçalho, rodapé e valores sem limite máximo ou corte monetário.
+- Status reduzido de 145 para 84 px e Ações de 118 para 104 px, suficientes para os cinco botões existentes de 20 px mais padding. Offsets sticky seguem calculados pelas mesmas variáveis, e a grade usa essas dimensões também no mobile. Títulos completos dos estados e ações preservados.
+- Regressões frontend, ícones e UI aprovadas; CSS compacto conferido pelo Apache. Sem alterações de valores, cálculo ou PHP. Inspeção visual de espaçamento/estados longos nos navegadores permanece pendente; não foi repetida a suíte fiscal por essa alteração de CSS. Ajuste ainda não publicado.
+
+### Ajuste do total da nota na tabela após v0.4.0 — 14/12/2026
+
+- Por solicitação do usuário, removida a coluna Valor Total da Nota do cabeçalho e das linhas. Mantidos o card e o total original no rodapé, agora sob a coluna Produto. IBS + CBS permanece na sua coluna fixa; espaços e colspan derivados dos índices das colunas, sem totalização adicional.
+- Ajustado o rótulo geral do rodapé para Totais da operação, pois ele contém o total original da nota e o total dos impostos. Removido CSS do subtítulo da coluna excluída.
+- Testes frontend verificam ausência da coluna e da repetição por item, alinhamento efetivo do rodapé com Produto e IBS + CBS, 22 colunas, 50 itens, busca, paginação e estado vazio. Card da nota e valores monetários preservados. Frontend, ícones, UI, sintaxe JS e recursos servidos pelo Apache aprovados.
+- Alteração apenas de apresentação, sem serviços PHP, fórmulas fiscais ou exportações alterados. Não houve nova execução da suíte fiscal por esse ajuste. Testes da tabela usam DOM simulado; inspeção visual do novo posicionamento permanece pendente. Ajuste ainda não publicado.
+
 ### Validação para publicação v0.4.0 — 14/12/2026
 
 - Revisado o diff integral: somente interface, testes e documentação. Não houve alteração dos serviços de cálculo, clientes, contratos OpenAPI ou exportação fiscal. Valores originais continuam separados dos tributos recalculados; dados fiscais privados, configurações locais, logs e relatórios gerados permanecem excluídos da publicação.

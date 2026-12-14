@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## [0.4.1] — 2026-12-14
+
+- Datas dos parâmetros de Classificações tributárias em dd-mm-yyyy, com validação de calendário e conversão ISO apenas no envio às APIs.
+- Botões Consultar fonte oficial e Atualizar cache separados; seletor identificado como API do catálogo com explicação de que não altera o regime da simulação.
+- Tabela mais compacta, com redução do padding horizontal e das larguras reservadas para IBS + CBS, Status e Ações.
+- Removida a coluna Valor Total da Nota das linhas da tabela. Total original mantido no card e no rodapé, alinhado à coluna Produto; IBS + CBS mantém seu alinhamento e colunas fixas.
+
+Validação: 141 verificações PHP, testes dos clientes oficiais, oito suítes JavaScript e sintaxe PHP/JS aprovados. Testadas as datas dos 29 parâmetros dos contratos e duas consultas reais dos catálogos via Apache/XAMPP, Regular e Simples. Cálculos reais e grupos XML passaram pelos motores locais e XSD; cenários simulados seguem identificados.
+
+Pré-release: inspeção visual completa em desktop/mobile e execução real com axe-core permanecem pendentes. O total original da nota não é recalculado após edição. Mantidos os limites fiscais e de exportação descritos em docs/AUDITORIA.md.
+
 ## [0.4.0] — 2026-12-14
 
 - Valores do rodapé da tabela acompanham os temas, incluindo amarelo no alto contraste e verde claro no escuro.

@@ -128,14 +128,15 @@ function summary(){
  $('#summary-cards').innerHTML=commercial+card('Base de cálculo',money(t.base),t.complete?'Itens processados':'Consolidado incompleto')+card('CBS',money(t.cbs),'Valor retornado pelo motor')+card('IBS total',money(t.ibs),'Regular: estadual + municipal')+card('IBS + CBS',money(t.ibsCbs),'Sem tributos anteriores')+card('IBS estadual',money(t.ibsState),'Ausente quando não aplicável ou não retornado')+card('IBS municipal',money(t.ibsCity),'Ausente quando não aplicável ou não retornado')+card('IS',money(t.is),'Não informado não significa zero')+card('Total de tributos',money(t.total),t.complete?'Valores dos itens calculados':'PARCIAL: existem itens pendentes');
 }
 function calculatedItem(n){return state.calculation?.document.items.find(i=>String(i.number)===String(n));}
-const columns=[['number','Item'],['code','Código'],['description','Descrição'],['ncm','NCM'],['cfop','CFOP'],['quantity','Quantidade'],['productValue','Produto'],['cst','CST'],['cClassTrib','cClassTrib'],['base','Base'],['cbsRate','CBS (%)'],['cbs','CBS'],['stateRate','IBS UF (%)'],['ibsState','IBS UF'],['cityRate','IBS Mun (%)'],['ibsCity','IBS Mun'],['ibs','IBS total'],['is','IS'],['invoiceTotal','Valor Total da Nota'],['ibsCbs','IBS + CBS']];
+const columns=[['number','Item'],['code','Código'],['description','Descrição'],['ncm','NCM'],['cfop','CFOP'],['quantity','Quantidade'],['productValue','Produto'],['cst','CST'],['cClassTrib','cClassTrib'],['base','Base'],['cbsRate','CBS (%)'],['cbs','CBS'],['stateRate','IBS UF (%)'],['ibsState','IBS UF'],['cityRate','IBS Mun (%)'],['ibsCity','IBS Mun'],['ibs','IBS total'],['is','IS'],['ibsCbs','IBS + CBS']];
 function productsTotal(calculation,itemCount){
  const totals=calculation?.totals;
  return {value:totals?.ibsCbs??null,complete:!!totals?.complete&&String(totals?.items)===String(itemCount)};
 }
 function renderProductsTotal(){
  const total=productsTotal(state.calculation,state.doc.items.length),source=importedTotals(state.doc);
- $('#products-totals').innerHTML=`<tr><th colspan="${columns.findIndex(([key])=>key==='invoiceTotal')+1}" scope="row">Valor total dos impostos (IBS + CBS)<small>Soma da operação inteira, independente da busca e da paginação.</small></th><td title="Total original da nota inteira; não é uma soma das linhas."><small>Valor Total da Nota · original</small><strong>${esc(money(source.invoiceTotal))}</strong></td><td class="fixed-tax-total" title="${esc(money(total.value))}"><small>${total.complete?'Total IBS + CBS':'Subtotal parcial'}</small><strong>${esc(money(total.value))}</strong></td><td class="fixed-status"><small>${total.complete?'Todos os itens':'Cálculo pendente ou incompleto'}</small></td><td class="fixed-actions"></td></tr>`;
+ const productColumn=columns.findIndex(([key])=>key==='productValue')+1,taxColumn=columns.findIndex(([key])=>key==='ibsCbs')+1;
+ $('#products-totals').innerHTML=`<tr><th colspan="${productColumn}" scope="row">Totais da operação<small>Valores da operação inteira, independentes da busca e da paginação.</small></th><td title="Total original da nota inteira; não é uma soma das linhas."><small>Valor Total da Nota · original</small><strong>${esc(money(source.invoiceTotal))}</strong></td><td colspan="${taxColumn-productColumn-1}" aria-hidden="true"></td><td class="fixed-tax-total" title="${esc(money(total.value))}"><small>${total.complete?'Total IBS + CBS':'Subtotal parcial'}</small><strong>${esc(money(total.value))}</strong></td><td class="fixed-status"><small>${total.complete?'Todos os itens':'Cálculo pendente ou incompleto'}</small></td><td class="fixed-actions"></td></tr>`;
 }
 function rows(){
  renderProductsTotal();
@@ -143,12 +144,12 @@ function rows(){
  let items=state.doc.items.filter(i=>[i.code,i.description,i.ncm,i.cClassTrib].join(' ').toLocaleLowerCase('pt-BR').includes(query)&&(!statusFilter||(calculatedItem(i.number)?.status||'PENDENTE')===statusFilter));
  items.sort((a,b)=>String(a[state.sort]??calculatedItem(a.number)?.values?.[state.sort]??'').localeCompare(String(b[state.sort]??calculatedItem(b.number)?.values?.[state.sort]??''),'pt-BR',{numeric:true})*state.direction);
  const total=items.length,pages=Math.max(1,Math.ceil(total/20));state.page=Math.min(state.page,pages);items=items.slice((state.page-1)*20,state.page*20);
- $('#products-head').innerHTML='<tr><th><input id="select-all" type="checkbox" aria-label="Selecionar itens desta página"></th>'+columns.map(([k,l])=>`<th class="${k==='ibsCbs'?'fixed-tax-total':''}" ${k==='invoiceTotal'?'title="Total original da nota inteira, repetido como referência; não é o valor deste produto."':`data-sort="${k}" aria-sort="${state.sort===k?(state.direction===1?'ascending':'descending'):'none'}"`}>${esc(l)}${k==='invoiceTotal'?'<small class="column-note">Nota inteira · original</small>':state.sort===k?`<span class="rtc-icon rtc-icon--sort-${state.direction===1?'asc':'desc'}" aria-hidden="true"></span>`:''}</th>`).join('')+'<th class="fixed-status">Status</th><th class="fixed-actions">Ações</th></tr>';
+ $('#products-head').innerHTML='<tr><th><input id="select-all" type="checkbox" aria-label="Selecionar itens desta página"></th>'+columns.map(([k,l])=>`<th class="${k==='ibsCbs'?'fixed-tax-total':''}" data-sort="${k}" aria-sort="${state.sort===k?(state.direction===1?'ascending':'descending'):'none'}">${esc(l)}${state.sort===k?`<span class="rtc-icon rtc-icon--sort-${state.direction===1?'asc':'desc'}" aria-hidden="true"></span>`:''}</th>`).join('')+'<th class="fixed-status">Status</th><th class="fixed-actions">Ações</th></tr>';
  $('#products-body').innerHTML=items.length?items.map(i=>{
   const r=calculatedItem(i.number),v=r?.values||{},status=r?.status||'PENDENTE';
   const cells=columns.map(([k])=>{
-   const value=k==='quantity'?formatQuantity(i[k]):k==='invoiceTotal'?money(importedTotals(state.doc).invoiceTotal):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(k)?money(k==='productValue'?i[k]:v[k]):k.endsWith('Rate')?rate(v[k]):i[k]??'—';
-   return `<td class="${k==='ibsCbs'?'fixed-tax-total':k==='description'?'description':''}" title="${esc(k==='invoiceTotal'?'Total original da nota inteira; não é o valor deste produto.':k==='ibsCbs'?value:i[k]??'')}">${esc(value)}</td>`;
+   const value=k==='quantity'?formatQuantity(i[k]):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(k)?money(k==='productValue'?i[k]:v[k]):k.endsWith('Rate')?rate(v[k]):i[k]??'—';
+   return `<td class="${k==='ibsCbs'?'fixed-tax-total':k==='description'?'description':''}" title="${esc(k==='ibsCbs'?value:i[k]??'')}">${esc(value)}</td>`;
   }).join('');
   const actions=[['edit','Editar'],['duplicate','Duplicar'],['calculate','Calcular item'],['detail','Memória de cálculo'],['delete','Excluir']].map(([action,label])=>`<button class="icon-button" data-item-action="${action}" data-id="${esc(i.number)}" title="${label}" aria-label="${label}"><span class="rtc-icon rtc-icon--${action}" aria-hidden="true"></span></button>`).join('');
   return `<tr><td><input class="select-item" data-id="${esc(i.number)}" type="checkbox" aria-label="Selecionar item ${esc(i.number)}"></td>${cells}<td class="fixed-status" title="${esc(status)}"><span class="badge ${['CALCULADO','CALCULO_SIMULADO'].includes(status)?'positive':status==='PENDENTE'?'':'negative'}">${esc(status)}</span></td><td class="fixed-actions">${actions}</td></tr>`;
@@ -244,9 +245,36 @@ async function status(){
  }
 }
 async function settings(){const s=await api('settings');$('#settings-fields').innerHTML=field('set-regular_url','URL do Regime Regular',s.regular_url)+field('set-simples_url','URL do Simples Nacional',s.simples_url)+field('set-timeout','Timeout · segundos (2–120)',s.timeout,null,'number')+field('set-max_upload_mb','Upload · MB (1–20)',s.max_upload_mb,null,'number')+field('set-max_items','Limite técnico de itens (1–10000)',s.max_items,null,'number');$('#swagger-regular').href=s.regular_url+'/swagger-ui/index.html';$('#swagger-simples').href=s.simples_url+'/swagger-ui/index.html';}
-async function catalogSetup(){const reg=$('#catalog-regime').value,c=await contract(reg);$('#catalog-path').innerHTML=Object.entries(c.paths).filter(([p,v])=>v.get&&(p.startsWith('/calculadora/dados-abertos/')||p.startsWith('/calculadora/simples-nacional/atividades'))).map(([p,v])=>`<option value="${esc(p)}">${esc(v.get.summary||p)}</option>`).join('');catalogParams();}
-function catalogParams(){const c=state.contracts[$('#catalog-regime').value],p=c.paths[$('#catalog-path').value]?.get;$('#catalog-parameters').innerHTML=(p?.parameters||[]).filter(p=>['query','path'].includes(p.in)).map(p=>field('cat-'+p.name,p.name+(p.required?' *':'')+' · '+(p.description||''),p.schema?.format==='date'?String(state.doc.operation.factDate||'').slice(0,10):p.name==='siglaDfe'?'NFE':'')).join('');}
-async function catalogQuery(refresh=false){const parameters={};let path=$('#catalog-path').value;$$('[id^=cat-]').forEach(el=>{const k=el.id.slice(4);if(path.includes('{'+k+'}'))path=path.replace('{'+k+'}',encodeURIComponent(el.value));else if(el.value!=='')parameters[k]=el.value;});const r=await api('catalog',{regime:$('#catalog-regime').value,path,parameters,refresh});state.catalog=r;catalogRender();}
+function catalogDateToInput(value){const parts=String(value||'').slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);return parts?`${parts[3]}-${parts[2]}-${parts[1]}`:'';}
+function catalogDateToIso(value){
+ const parts=String(value).trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
+ if(!parts)throw Error('Data inválida. Use dd-mm-yyyy, por exemplo 14-12-2026.');
+ const day=Number(parts[1]),month=Number(parts[2]),year=Number(parts[3]);
+ const leap=year%4===0&&(year%100!==0||year%400===0),days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+ if(year<1||month<1||month>12||day<1||day>days[month-1])throw Error('Data inválida. Confira o dia, o mês e o ano.');
+ return `${parts[3]}-${parts[2]}-${parts[1]}`;
+}
+async function catalogSetup(){const reg=$('#catalog-regime').value,c=await contract(reg);if($('#catalog-regime').value!==reg)return;$('#catalog-path').innerHTML=Object.entries(c.paths).filter(([p,v])=>v.get&&(p.startsWith('/calculadora/dados-abertos/')||p.startsWith('/calculadora/simples-nacional/atividades'))).map(([p,v])=>`<option value="${esc(p)}">${esc(v.get.summary||p)}</option>`).join('');catalogParams();}
+function catalogParams(){
+ const c=state.contracts[$('#catalog-regime').value],p=c.paths[$('#catalog-path').value]?.get,parameters=(p?.parameters||[]).filter(p=>['query','path'].includes(p.in));
+ state.catalog=null;$('#catalog-output').innerHTML='';$('#catalog-search').value='';
+ $('#catalog-parameters').innerHTML=parameters.map(p=>field('cat-'+p.name,p.name+' · '+(p.description||''),p.schema?.format==='date'?catalogDateToInput(state.doc.operation.factDate):p.name==='siglaDfe'?'NFE':'',null,'text',!!p.required)).join('');
+ for(const parameter of parameters.filter(p=>p.schema?.format==='date')){
+  const input=$('#cat-'+parameter.name);input.placeholder='dd-mm-yyyy';input.pattern='[0-9]{2}-[0-9]{2}-[0-9]{4}';input.maxLength=10;input.inputMode='numeric';input.title='Data no formato dd-mm-yyyy (dia-mês-ano)';
+ }
+}
+async function catalogQuery(refresh=false){
+ const regime=$('#catalog-regime').value,selectedPath=$('#catalog-path').value,definition=state.contracts[regime].paths[selectedPath]?.get,parameters={};let path=selectedPath;
+ for(const parameter of (definition?.parameters||[]).filter(p=>['query','path'].includes(p.in))){
+  const input=$('#cat-'+parameter.name);if(!input.reportValidity())return;if(input.value==='')continue;
+  let value=input.value;
+  if(parameter.schema?.format==='date'){try{value=catalogDateToIso(value);}catch(error){RtcUI.validation(error.message,input);return;}}
+  if(parameter.in==='path')path=path.replace('{'+parameter.name+'}',encodeURIComponent(value));else parameters[parameter.name]=value;
+ }
+ const result=await api('catalog',{regime,path,parameters,refresh});
+ if($('#catalog-regime').value!==regime||$('#catalog-path').value!==selectedPath)return;
+ state.catalog=result;catalogRender();
+}
 function catalogRender(){const r=state.catalog;if(!r)return;const q=$('#catalog-search').value.toLocaleLowerCase('pt-BR'),values=Array.isArray(r.data)?r.data:[r.data];$('#catalog-output').innerHTML=`<p class="muted">Fonte: ${esc(r.engine.versaoApp)} · ${esc(r.engine.versaoDb)} · ${esc(r.retrievedAt)} · ${r.cached?'Cache da mesma versão e parâmetros':'Consulta atualizada'}</p>`+values.filter(v=>pretty(v).toLocaleLowerCase('pt-BR').includes(q)).map(v=>`<div class="catalog-row">${esc(pretty(v))}</div>`).join('');}
 function historyMarkup(records){
  if(!records.length)return '<p role="status">Nenhum cálculo nesta sessão.</p>';
