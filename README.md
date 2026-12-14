@@ -3,9 +3,9 @@
 [![Sintaxe e interface](https://github.com/RaphaelTW/calculadora-rtc/actions/workflows/checks.yml/badge.svg)](https://github.com/RaphaelTW/calculadora-rtc/actions/workflows/checks.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
 
-**IBS, CBS e IS por item, com importação de NF-e e integração aos motores oficiais offline.**
+**IBS, CBS e IS por item, com importação de NF-e e NFS-e nacional e integração aos motores oficiais offline.**
 
-Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.4.2 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
+Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.4.3 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
 
 ## Abrir
 
@@ -41,15 +41,18 @@ Expand-Archive schemas/xsd/PL010g.zip -DestinationPath schemas/xsd/PL010g
 
 O caminho esperado é `schemas/xsd/PL010g/PL_010g_v1.03/NFe/nfe_v4.00.xsd`. Sem esse pacote, a interface e as importações continuam disponíveis, mas validações e exportações que dependem de XSD não podem ser concluídas. Não apague uma instalação existente para contornar divergência de hash; revise a atualização.
 
+Para os XSD nacionais de NFS-e, execute `& .\scripts\instalar-xsd-nfse.ps1`. O script confere os hashes do manifesto e preserva arquivos oficiais existentes. Detalhes em [NFS-e nacional](docs/NFSE.md).
+
 ## Utilizar
 
-- Importe XML modelo 55 (`NFe` ou `nfeProc`), importe/cole JSON, ou adicione produtos manualmente.
+- Importe XML de NF-e modelo 55 (`NFe` ou `nfeProc`) ou NFS-e nacional (`NFSe`), importe/cole JSON, ou adicione produtos manualmente.
+- **NFS-e nacional** usa documento 91, NBS e indicador da operação, com validação pelo motor oficial antes do cálculo. Confirme regime IBS/CBS, fato gerador, competência, classificação e incidência. A base IBS/CBS não é a base ISS nem a receita do Simples. Leia os [formatos, testes e limites da NFS-e](docs/NFSE.md). Grupos e minuta fiscal de NFS-e permanecem bloqueados; simulação e dados de auditoria podem ser exportados.
 - Ao clicar em Calcular todos com pendências, a tela de revisão permite copiar um endereço do XML para conferência e confirmar as classificações preenchidas em lote, mantendo os códigos de cada item. Também há o botão Revisar antes de calcular.
 - Confira fato gerador, regime, local de incidência e classificação. Informações ausentes continuam ausentes. CRT não escolhe o regime automaticamente.
 - Cada item permite edição, duplicação, exclusão e cálculo individual. Para consolidar a operação inteira, use Calcular todos.
-- Informe base manual ou componentes da base. Na modalidade detalhada, todos os componentes devem ser conferidos explicitamente, inclusive os zeros aplicáveis; o motor determina a base.
+- Informe base manual ou componentes da base. Componentes detalhados se aplicam à NF-e. Na modalidade detalhada, todos os componentes devem ser conferidos explicitamente, inclusive os zeros aplicáveis; o motor determina a base.
 - Parâmetros condicionais do contrato ficam nos campos JSON. A consulta contextual do cClassTrib mostra os indicadores oficiais e habilita grupos exigidos. O NCM não atribui classificação automaticamente.
-- No Simples, informe CRT, atividade, IS já apurado e a linha `aliquotasEfetivas` da operação nos termos do contrato. Consulte os schemas em Documentação; o exemplo oficial está no OpenAPI. As alíquotas efetivas do contribuinte não são calculadas com fórmula própria.
+- No Simples de NF-e, informe CRT, atividade, IS já apurado e a linha `aliquotasEfetivas` da operação nos termos do contrato. Consulte os schemas em Documentação; o exemplo oficial está no OpenAPI. As alíquotas efetivas do contribuinte não são calculadas com fórmula própria.
 - O detalhe do item mostra retorno integral, memória de cálculo, grupos especiais, classificação original e divergências monetárias/percentuais. Não se presume tolerância fiscal.
 - Exporte XML de simulação, JSON completo reimportável, CSV, payload, resposta ou rastreio. Grupos XML do Regular passam pela validação local de tipos oficiais e pela API oficial.
 
@@ -75,6 +78,7 @@ A GitHub Actions executa lint PHP e testes JavaScript. Ela não instala motores 
 
 - [Plano e estado de validação](docs/PLANO_IMPLEMENTACAO.md)
 - [Auditoria e limites](docs/AUDITORIA.md)
+- [NFS-e nacional: mapeamento e limites](docs/NFSE.md)
 - [Integração e endpoints](docs/INTEGRACAO.md)
 - [Instalação e atualização do motor](docs/integracao/MOTOR_OFFLINE.md)
 - [Contratos completos, parâmetros e respostas](docs/ENDPOINTS_CONTRATOS.md)

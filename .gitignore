@@ -7,6 +7,8 @@
 /tools/
 /schemas/xsd/PL010g/
 /schemas/xsd/*.zip
+/schemas/xsd/nfse/1.01/
+/schemas/xsd/nfse/1.02/
 /tests/resultado-integracao.json
 /tests/tratamentos-reais.json
 /tests/is-real-simulado.json

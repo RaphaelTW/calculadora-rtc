@@ -14,9 +14,11 @@ final class Document {
         $out=self::blank();
         foreach(['operation','issuer','recipient','sourceTotals'] as $key){if(isset($d[$key])&&!is_array($d[$key]))throw new \InvalidArgumentException($key.': objeto esperado.');$out[$key]=array_replace($out[$key],$d[$key]??[]);}
         if(!in_array($out['operation']['regime'],['regular','simples'],true)) throw new \InvalidArgumentException('Regime inválido.');
-        if((string)$out['operation']['model']!=='55') throw new \InvalidArgumentException('A versão atual importa NF-e modelo 55.');
+        if(!in_array((string)$out['operation']['model'],['55','91'],true)) throw new \InvalidArgumentException('Tipos suportados: NF-e modelo 55 e NFS-e nacional (91).');
+        if(isset($out['operation']['nfse'])&&!is_array($out['operation']['nfse']))throw new \InvalidArgumentException('Contexto NFS-e deve ser objeto.');
         $items=$d['items']??[];
         if(!is_array($items)||!array_is_list($items)||count($items)>Settings::get()['max_items'])throw new \InvalidArgumentException('Lista de itens inválida ou excede limite configurado.');
+        if((string)$out['operation']['model']==='91'&&count($items)>1)throw new \InvalidArgumentException('NFS-e nacional permite somente um serviço agregado da DPS.');
         $ids=[];
         foreach($items as $index=>$item){
             if(!is_array($item))throw new \InvalidArgumentException('Item inválido.');
@@ -26,7 +28,7 @@ final class Document {
             foreach(['quantity','unitPrice','productValue','freight','insurance','discount','other','base','selectiveValue'] as $key) if(isset($item[$key])&&$item[$key]!==''){
                 $item[$key]=Decimal::valid($item[$key]); if(bccomp($item[$key],'0',16)<0)throw new \InvalidArgumentException('Item '.$n.': valor negativo em '.$key);
             }
-            foreach(['apiExtra','components'] as $k) if(isset($item[$k])&&!is_array($item[$k])) throw new \InvalidArgumentException('Item '.$n.': '.$k.' deve ser objeto.');
+            foreach(['apiExtra','components','nfse'] as $k) if(isset($item[$k])&&!is_array($item[$k])) throw new \InvalidArgumentException('Item '.$n.': '.$k.' deve ser objeto.');
             unset($item['result'],$item['comparison'],$item['error'],$item['trace'],$item['status'],$item['values'],$item['executionId']);
             $item['classificationState']=$item['classificationState']??'pendente';
             $out['items'][]=$item;

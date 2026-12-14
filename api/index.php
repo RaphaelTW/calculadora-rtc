@@ -56,7 +56,7 @@ try {
         $_SESSION['history']??=[];$id=bin2hex(random_bytes(8));$_SESSION['history'][$id]=['id'=>$id,'calculation'=>$r];
         if(count($_SESSION['history'])>20)array_shift($_SESSION['history']);respond($r);
     }
-    if($action==='history'){respond(array_values(array_map(fn($h)=>['id'=>$h['id'],'date'=>$h['calculation']['processedAt'],'number'=>$h['calculation']['document']['operation']['number'],'totals'=>$h['calculation']['totals'],'engine'=>$h['calculation']['engine']],$_SESSION['history']??[])));}
+    if($action==='history'){respond(array_values(array_map(fn($h)=>['id'=>$h['id'],'date'=>$h['calculation']['processedAt'],'model'=>$h['calculation']['document']['operation']['model']??'55','number'=>$h['calculation']['document']['operation']['number'],'totals'=>$h['calculation']['totals'],'engine'=>$h['calculation']['engine']],$_SESSION['history']??[])));}
     if($action==='history-load'){$h=$_SESSION['history'][$input['id']??'']??throw new InvalidArgumentException('Histórico inexistente.');$_SESSION['document']=Document::normalize($h['calculation']['document']);unset($_SESSION['calculation'],$_SESSION['original'],$_SESSION['sourceDocument'],$_SESSION['sourceType'],$_SESSION['sourceHash']);respond(['document'=>$_SESSION['document']]);}
     if($action==='history-delete'){
         $ids=array_key_exists('ids',$input)?$input['ids']:[$input['id']??''];
@@ -73,13 +73,14 @@ try {
     if($action==='export'){
         $d=documentInput($input);$r=$_SESSION['calculation']??null;
         if($r&&Document::fingerprint($d)!==$r['fingerprint']){$r=null;unset($_SESSION['calculation']);}
-        $format=$input['format']??'json';$name='NFE_'.preg_replace('/[^0-9A-Za-z_-]/','',substr((string)$d['operation']['number'],0,40)).'_'.date('Ymd_His');$svc=new XmlExportService();
+        $format=$input['format']??'json';$name=((string)$d['operation']['model']==='91'?'NFSE_':'NFE_').preg_replace('/[^0-9A-Za-z_-]/','',substr((string)$d['operation']['number'],0,40)).'_'.date('Ymd_His');$svc=new XmlExportService();
         if($format==='json')download(Json::encode(Document::export($d)+['calculation'=>$r]),'application/json; charset=utf-8',$name.'_SIMULACAO.json');
         if($format==='xml')download($svc->simulation($d,$r),'application/xml; charset=utf-8',$name.'_SIMULACAO_SEM_VALIDADE.xml');
         if($format==='csv'){
-            $stream=fopen('php://temp','r+');fwrite($stream,"\xEF\xBB\xBF");fputcsv($stream,['Item','Código','Descrição','NCM','CFOP','CST','cClassTrib','Produto','Base','CBS','IBS UF','IBS Município','IBS','IS','Total tributos','Status'],';');
+            $nfse=(string)$d['operation']['model']==='91';
+            $stream=fopen('php://temp','r+');fwrite($stream,"\xEF\xBB\xBF");fputcsv($stream,['Item','Código','Descrição',$nfse?'NBS':'NCM','CFOP','CST','cClassTrib',$nfse?'Serviço':'Produto','Base','CBS','IBS UF','IBS Município','IBS','IS','Total tributos','Status'],';');
             $idx=[];foreach($r['document']['items']??[] as $it)$idx[$it['number']]=$it;
-            foreach($d['items'] as $it){$res=$idx[$it['number']]??[];$row=[$it['number'],$it['code']??'',$it['description']??'',$it['ncm']??'',$it['cfop']??'',$it['cst']??'',$it['cClassTrib']??'',$it['productValue']??''];foreach(['base','cbs','ibsState','ibsCity','ibs','is','total'] as $k)$row[]=$res['values'][$k]??'';$row[]=$res['status']??'PENDENTE';$row=array_map([Rtc\Helpers\Csv::class,'safeCell'],$row);fputcsv($stream,$row,';');}rewind($stream);download(stream_get_contents($stream),'text/csv; charset=utf-8',$name.'_TRIBUTOS.csv');
+            foreach($d['items'] as $it){$res=$idx[$it['number']]??[];$row=[$it['number'],$it['code']??'',$it['description']??'',$it[$nfse?'nbs':'ncm']??'',$it['cfop']??'',$it['cst']??'',$it['cClassTrib']??'',$it['productValue']??''];foreach(['base','cbs','ibsState','ibsCity','ibs','is','total'] as $k)$row[]=$res['values'][$k]??'';$row[]=$res['status']??'PENDENTE';$row=array_map([Rtc\Helpers\Csv::class,'safeCell'],$row);fputcsv($stream,$row,';');}rewind($stream);download(stream_get_contents($stream),'text/csv; charset=utf-8',$name.'_TRIBUTOS.csv');
         }
         if(!$r)throw new RuntimeException('Calcule os dados atuais antes de exportar resultados oficiais.');
         if($format==='groups')download($svc->groups($r),'application/xml; charset=utf-8',$name.'_GRUPOS_SEM_AUTORIZACAO.xml');
@@ -89,7 +90,8 @@ try {
         }
         if(in_array($format,['payload','response','trace','results'],true)){
             $output=$r[$format==='results'?'document':$format];
-            if(!empty($r['combinedIndividualResults'])&&$format!=='results')$output=['aviso'=>'Execuções individuais originais; não representam uma resposta consolidada do motor.','executions'=>array_map(fn($execution)=>$execution[$format]??null,$r['executions'])];
+            if($format==='trace'&&isset($r['nfseValidation']))$output=['calculation'=>$r['trace'],'nfseValidation'=>$r['nfseValidation']];
+            if(!empty($r['combinedIndividualResults'])&&$format!=='results')$output=['aviso'=>'Execuções individuais originais; não representam uma resposta consolidada do motor.','executions'=>array_map(fn($execution)=>$format==='trace'&&isset($execution['nfseValidation'])?['calculation'=>$execution['trace'],'nfseValidation'=>$execution['nfseValidation']]:($execution[$format]??null),$r['executions'])];
             download(Json::encode($output),'application/json; charset=utf-8',$name.'_'.strtoupper($format).'.json');
         }
         throw new InvalidArgumentException('Formato desconhecido.');

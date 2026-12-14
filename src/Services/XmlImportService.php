@@ -20,7 +20,8 @@ final class XmlImportService {
     }
     public function import(string $xml): array {
         $dom=self::parse($xml);$root=$dom->documentElement;
-        if(!in_array($root->localName,['NFe','nfeProc'],true)||$root->namespaceURI!==self::NS)throw new \InvalidArgumentException('Esperado NFe ou nfeProc no namespace oficial.');
+        if($root->localName==='NFSe'&&$root->namespaceURI===NfseImportService::NS)return (new NfseImportService())->import($dom);
+        if(!in_array($root->localName,['NFe','nfeProc'],true)||$root->namespaceURI!==self::NS)throw new \InvalidArgumentException('Esperado NFe ou nfeProc (NF-e modelo 55), ou NFSe nacional, no namespace oficial.');
         $xp=new \DOMXPath($dom);$xp->registerNamespace('n',self::NS);
         $inf=$xp->query('/n:NFe/n:infNFe|/n:nfeProc/n:NFe/n:infNFe');
         if($inf->length!==1)throw new \InvalidArgumentException('Exatamente uma NF-e é exigida.');$inf=$inf->item(0);

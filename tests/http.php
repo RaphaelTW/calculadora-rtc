@@ -18,6 +18,10 @@ try{
  [$s,$b]=req('api/index.php?action=import-json',['content'=>Json::encode($d)],$csrf);ok($s===200&&count(Json::decode($b)['document']['items'])===2,'Importação JSON via Fetch/HTTP');
  ok(Json::decode($b)['document']['operation']['factDate']===$d['operation']['factDate'],'Data e fuso do JSON importado não são substituídos pelo horário atual');
  [$s,$b]=req('api/index.php?action=calculate',['document'=>$d],$csrf);$r=Json::decode($b);ok($s===200&&$r['totals']['complete'],'Cálculo REAL via Apache e sessão');
+ $beforeServiceImport=Json::decode(req('api/index.php?action=init')[1]);
+ [$nfseStatus,$nfseBody]=req('api/index.php?action=import-xml',['content'=>'<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00"><infNFSe/></NFSe>'],$csrf);
+ ok($nfseStatus===422&&str_contains(Json::decode($nfseBody)['error'],'DPS'),'HTTP identifica NFS-e incompleta com erro de entrada claro');
+ $afterServiceImport=Json::decode(req('api/index.php?action=init')[1]);ok($afterServiceImport['document']===$beforeServiceImport['document']&&$afterServiceImport['calculation']===$beforeServiceImport['calculation'],'Rejeição de NFS-e incompleta preserva documento e cálculo atuais');
  foreach(['xml','json','csv','groups','payload','response','trace'] as $fmt){[$s,$body]=req('api/index.php?action=export',['document'=>$d,'format'=>$fmt],$csrf);ok($s===200&&strlen($body)>10,'Exportação HTTP '.$fmt);if($fmt==='json')$export=$body;}
  [$s,$b]=req('api/index.php?action=import-json',['content'=>$export],$csrf);if($s!==200)echo "IMPORT ERROR $s $b\n";ok($s===200,'Reimportação de exportação HTTP');
  [$s,$b]=req('api/index.php?action=calculate',['document'=>$d],$csrf);$d['items'][0]['base']='300.00';
@@ -79,5 +83,20 @@ try{
  ok($s===200&&Json::decode($b)['document']['operation']['factDate']==='','Importação sem data continua pendente, sem data atual presumida');
  [$s,$b]=req('api/index.php?action=clear',[],$csrf);$cleared=Json::decode($b)['document'];
  ok($s===200&&$cleared['items']===[]&&abs((new DateTimeImmutable($cleared['operation']['factDate']))->getTimestamp()-time())<=10,'Limpar simulação cria novo contexto com data/hora atual');
+ [$s,$b]=req('api/index.php?action=import-xml',null,$csrf,new CURLFile(ROOT.'/samples/exemplo-nfse.xml','application/xml','servico.xml'));$service=Json::decode($b)['document'];
+ ok($s===200&&$service['operation']['model']==='91'&&$service['items'][0]['nbs']==='115013000','HTTP multipart importa NFS-e nacional como serviço, preservando NBS');
+ [$s,$b]=req('api/index.php?action=validate',['document'=>$service],$csrf);$validation=Json::decode($b);
+ ok($s===200&&$validation['xsd']['schema']==='NFS-e nacional v1.01'&&!$validation['xsd']['valid']&&count($validation['issues'])>0,'Apache valida original no XSD NFS-e e mantém pendências explícitas');
+ $service['operation']=array_replace($service['operation'],['incidenceUf'=>'SP','incidenceMunicipality'=>'3554102','incidenceConfirmed'=>true,'nfseContextConfirmed'=>true]);$service['items'][0]['classificationState']='confirmada';
+ $incompatible=$service;$incompatible['items'][0]['cClassTrib']='999999';
+ [$s,$b]=req('api/index.php?action=calculate',['document'=>$incompatible],$csrf);
+ ok($s===422&&str_contains(Json::decode($b)['error'],'não validou'),'HTTP recusa combinação NFS-e incompatível, sem imposto inventado');
+ [$s,$b]=req('api/index.php?action=calculate',['document'=>$service],$csrf);$serviceResult=Json::decode($b);
+ ok($s===200&&$serviceResult['totals']['complete']&&$serviceResult['payload']['tpDoc']==='91'&&$serviceResult['nfseValidation']['items'][0]['response']['valido'],'HTTP calcula NFS-e 91 no motor REAL após confirmações e validação de códigos');
+ ok($serviceResult['document']['items'][0]['cTribNac']==='010701'&&$serviceResult['nfseValidation']['items'][0]['scope']==='subitem-lc116'&&count($serviceResult['nfseValidation']['items'][0]['attempts'])===2&&count($serviceResult['warnings'])>0,'HTTP mantém código completo e evidencia consulta ao subitem com ambas as respostas oficiais');
+ foreach(['json','xml','csv','payload','response','trace'] as $format){[$s,$b]=req('api/index.php?action=export',['document'=>$service,'format'=>$format],$csrf);ok($s===200&&strlen($b)>10,'Exportação NFS-e HTTP '.$format);if($format==='csv')ok(str_contains($b,'NBS')&&str_contains($b,'115013000'),'CSV NFS-e contém NBS do serviço em vez de coluna NCM vazia');if($format==='trace')ok(isset(Json::decode($b)['nfseValidation']),'Memória HTTP inclui validação oficial de NBS/indicador');}
+ foreach(['groups','draft'] as $format){[$s,$b]=req('api/index.php?action=export',['document'=>$service,'format'=>$format],$csrf);ok($s===503&&str_contains(Json::decode($b)['error'],'NFS-e'),'XML fiscal NFS-e bloqueado via HTTP: '.$format);}
+ [$s,$b]=req('api/index.php?action=history');ok(array_slice(Json::decode($b),-1)[0]['model']==='91','Histórico identifica NFS-e sem rotular como NF-e');
+ [$s,$b]=req('api/index.php?action=import-xml',['content'=>file_get_contents(ROOT.'/samples/exemplo-nfe.xml')],$csrf);ok($s===200&&Json::decode($b)['document']['operation']['model']==='55','Voltar de NFS-e para NF-e modelo 55 funciona na mesma sessão');
  echo "$count testes HTTP passaram.\n";
 }finally{unlink($cookie);}

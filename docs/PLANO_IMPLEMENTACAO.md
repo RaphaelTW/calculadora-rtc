@@ -1,6 +1,6 @@
 # Plano e andamento real — 11/12/2026
 
-Especificação vigente: PHP/XAMPP, HTML/CSS/JS puro, sem frameworks. Pasta: C:/xampp/htdocs/calculadora-tributaria.
+Especificação vigente: PHP/XAMPP, HTML/CSS/JS próprios, sem build, com as bibliotecas locais solicitadas pelo usuário. Pasta: C:/xampp/htdocs/calculadora-tributaria.
 
 | Etapa | Estado | Evidência |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ Especificação vigente: PHP/XAMPP, HTML/CSS/JS puro, sem frameworks. Pasta: C:/
 | Cálculo e consolidação | Cenários enumerados validados | Motor real Regular/Simples; base detalhada; IS com parâmetros exemplo identificado como simulado; pendências e erros isolados |
 | Interface e comparação | Implementadas/testadas | Edge/XAMPP; tabela, cadastro, cálculo, detalhes e divergências decimais |
 | Exportações e XSD | Simulação/JSON/CSV/grupos validados; minuta bloqueada | XSD oficial e validador da API confirmam grupos; NF-e completa sem assinatura falha e não é exportada |
+| NFS-e nacional (documento 91) | Importação e cenários de cálculo validados; impedimentos explícitos | Importador próprio, NBS/cIndOp, bases separadas, confirmações, validação prévia no motor; XML fiscal bloqueado; combinação original calculada com validação oficial por subitem e alcance explícito. Ver NFSE.md |
 | Auditoria, correções e documentação | Executadas no alcance descrito | Relatórios de testes, comparação efetiva com simulador, artefatos oficiais atualizados |
 
 A auditoria encontrou banco preexistente com vigências antecipadas e a mesma versão nominal V0074 do download atual. O novo download oficial, com outro hash, resolveu a divergência com o simulador. O pacote antigo foi preservado e nenhuma alíquota foi alterada.
@@ -50,3 +51,10 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - 14/12/2026: preparada a pré-release v0.4.1 com todas as melhorias de tabela e catálogos. Revisão do diff, 141 verificações PHP, clientes oficiais, oito suítes JS, sintaxe e consultas reais dos dois catálogos aprovados no XAMPP. Changelog, README, auditoria e notas de versão atualizados; pendências visuais/axe e limites fiscais explícitos.
 - 14/12/2026: navbar mobile em uma linha, círculo de tema e status compactos, com desktop preservado. Oito suítes JS e sintaxe aprovadas. Edge headless conferiu 45 combinações entre 320 e 760 px; capturas nos três temas inspecionadas. Axe real do cabeçalho mobile sem violações/incompletos nos três temas. Avaliação completa da aplicação e outros navegadores seguem pendentes. Ajuste ainda não publicado.
 - 14/12/2026: preparada a pré-release v0.4.2. Revisão integral do diff, 141 verificações PHP, clientes oficiais, oito suítes JS e sintaxe aprovados. Evidências das 45 combinações no Edge e axe real do cabeçalho revisadas; limites de escopo e da aplicação preservados nas notas de versão, changelog e auditoria.
+- 14/12/2026: diagnosticados os dois XMLs do usuário: NF-e 55 suportada e NFS-e nacional não suportada. Implementado alerta específico, sem conversão indevida. Upload real de ambos, preservação da sessão/originais e 146 verificações PHP, mais clientes oficiais, aprovados no XAMPP. Suporte funcional à NFS-e permanece pendente de implementação própria e validação; não é tratado como concluído. Sem nova publicação.
+
+- 14/12/2026: aplicada ampliação autorizada para NFS-e nacional, preservando NF-e modelo 55. Testes por etapa, revisão de segurança/precisão, XSD nacionais por versão e instalação conferida. 198 verificações PHP mais clientes oficiais, nove suítes JS e sintaxe aprovados; Edge/axe do modal nos três temas verificados. Ambos os XMLs privados importados via multipart sem alterar originais. A combinação original NFS-e continua recusada pelo motor e duas divergências XSD permanecem registradas; XML fiscal NFS-e não liberado. Escopo e impedimentos em NFSE.md e AUDITORIA.md. Sem commit, tag ou release nesta etapa.
+
+- 14/12/2026: esclarecida a recusa literal de cTribNac com seis dígitos no código-fonte/banco oficiais. Obtido Anexo B oficial com hash; implementada consulta ao subitem apenas para códigos nacionais catalogados, mantendo original, NBS, classificação, indicador e data. Ambas as respostas e o alcance ficam no rastro/aviso. XML privado calculado via Apache no motor real, sem alterar os campos originais; códigos desconhecidos e combinações incompatíveis permanecem bloqueados. Grupos/minuta fiscal e divergências XSD continuam com os limites anteriores. Evidências em integracao/NFSE_VALIDACAO_SUBITEM.md.
+
+- 14/12/2026: preparada a pré-release v0.4.3 com revisão das mudanças NFS-e, 204 verificações PHP mais clientes oficiais, nove suítes JS e lint aprovados. Fontes, hashes, alcance da validação por subitem e bloqueios fiscais documentados; dados privados, binários e schemas baixados excluídos do commit.

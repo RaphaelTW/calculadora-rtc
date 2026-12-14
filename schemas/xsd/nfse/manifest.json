@@ -1,0 +1,18 @@
+{
+  "obtainedAt": "2026-12-14",
+  "officialPage": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual",
+  "packages": [
+    {
+      "version": "1.01",
+      "source": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.01-20260209.zip",
+      "sha256": "e7935cbd9470527c6cc32984c1b2263e614183bf0139ce2733eaaed2de9a8072",
+      "bytes": 65640
+    },
+    {
+      "version": "1.02",
+      "source": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.02-20261208.zip",
+      "sha256": "1674752917cda3f7d7ba318c4550e2dd9a1c5af93009680f24f42616db4529e3",
+      "bytes": 40174
+    }
+  ]
+}

@@ -32,3 +32,4 @@ jobs:
           node tests/history.cjs
           node tests/header.cjs
           node tests/catalog.cjs
+          node tests/nfse.cjs

@@ -1,0 +1,65 @@
+<?php
+require __DIR__.'/../src/bootstrap.php';
+use Rtc\Services\{XmlImportService,JsonImportService,Document,CalculationService,XmlValidationService,XmlExportService,TaxClassificationService};
+use Rtc\Api\RtcClient;
+use Rtc\Helpers\Json;
+$count=0;
+function ok(bool $condition,string $message):void {global $count;if(!$condition)throw new RuntimeException($message);echo "OK $message\n";$count++;}
+function rejects(callable $fn,string $contains,string $message):void {try{$fn();}catch(Throwable $e){ok(str_contains($e->getMessage(),$contains),$message);return;}throw new RuntimeException($message);}
+$xml=file_get_contents(ROOT.'/samples/exemplo-nfse.xml');$svc=new XmlImportService();$d=$svc->import($xml);
+ok($d['operation']['model']==='91'&&count($d['items'])===1,'Fixture sintética NFS-e nacional reconhecida, com serviço agregado');
+ok($d['operation']['regime']==='regular'&&!$d['operation']['nfseContextConfirmed']&&!$d['operation']['incidenceConfirmed']&&$d['operation']['incidenceMunicipality']==='','Nenhum regime IBS/CBS ou local de incidência é confirmado pelo XML');
+ok($d['operation']['competenceDate']==='2026-12-01'&&$d['operation']['factDate']==='2026-12-01T10:00:00-03:00','Competência e emissão da DPS preservadas separadamente');
+$it=$d['items'][0];
+ok($it['base']==='300.00'&&$it['productValue']==='375.00'&&$it['baseKind']==='regular'&&!isset($it['ncm']),'Base IBS/CBS difere da base ISS e do valor do serviço, sem NCM presumido');
+ok($it['nbs']==='115013000'&&$it['cIndOp']==='050101'&&$it['cTribNac']==='010701'&&$it['cClassTrib']==='000001','NBS, indicador e classificação importados sem remapeamento');
+ok($d['sourceTotals']['NFSe']['IBSCBS']['totCIBS']['vTotNF']==='350.00'&&!isset($d['sourceTotals']['ICMSTot']),'Total NFS-e nativo, sem criar ICMSTot artificial');
+ok(!isset($d['operation']['nfse']['regApIBSCBSSN'])&&$d['operation']['nfse']['regApTribSN']==='1','Regime ISS do Simples não determina regime IBS/CBS');
+ok((new JsonImportService())->import(Json::encode(Document::export($d)))===Document::normalize($d),'Reimportação JSON NFS-e preserva strings e contexto');
+$dom=XmlImportService::parse($xml);$tree=XmlImportService::tree($dom->documentElement);$tree['@attributes']=['versao'=>'1.01'];
+ok((new JsonImportService())->import(Json::encode(['NFSe'=>$tree]))['items'][0]['base']==='300.00','Adaptador JSON NFSe usa namespace nacional');
+$prefix=preg_replace('/<(\/)?([A-Za-z][A-Za-z0-9]*)(?=[\s>\/])/', '<$1s:$2',str_replace('xmlns=','xmlns:s=',$xml));
+ok($svc->import($prefix)['items']===$d['items'],'Namespace nacional com prefixo aceita os mesmos dados');
+rejects(fn()=>$svc->import(str_replace('versao="1.01"','versao="9.99"',$xml)),'Versão','Versão desconhecida bloqueada');
+rejects(fn()=>$svc->import(str_replace('http://www.sped.fazenda.gov.br/nfse','urn:municipal',$xml)),'namespace','Layout municipal desconhecido permanece bloqueado');
+rejects(fn()=>$svc->import(str_replace('<vBC>300.00</vBC>','<vBC>300.00</vBC><vBC>999.00</vBC>',$xml)),'duplicado','Base duplicada bloqueada');
+rejects(fn()=>$svc->import('<!DOCTYPE NFSe [<!ENTITY x SYSTEM "file:///C:/Windows/win.ini">]>'.$xml),'DTD','DTD/XXE bloqueado antes do adaptador');
+$more=$d;$more['items'][]=array_replace($it,['number'=>'2']);rejects(fn()=>Document::normalize($more),'um serviço','DPS não é artificialmente dividida em produtos');
+$empty=$d;$empty['items']=[];ok(count(CalculationService::issues(Document::normalize($empty)))>0,'Excluir item é permitido, mas serviço vazio não calcula');
+$issues=CalculationService::issues($d);ok(count($issues)>=5,'Contexto, local e classificação exigem confirmação antes do cálculo');
+$d['operation']=array_replace($d['operation'],['nfseContextConfirmed'=>true,'incidenceUf'=>'SP','incidenceMunicipality'=>'3554102','incidenceConfirmed'=>true]);$d['items'][0]['classificationState']='confirmada';
+$calc=new CalculationService();$regular=new RtcClient('regular');
+$fullResult=$calc->calculate($d);$validation=$fullResult['nfseValidation']['items'][0];
+ok($fullResult['totals']['complete']&&$validation['scope']==='subitem-lc116'&&$fullResult['document']['items'][0]['cTribNac']==='010701','Integração REAL: código completo preservado, subitem oficial validado e cálculo executado');
+ok(count($validation['attempts'])===2&&$validation['attempts'][0]['response']['valido']===false&&$validation['attempts'][1]['response']['valido']===true&&$validation['originalInput']['cTribNac']==='010701'&&$validation['input']['cTribNac']==='0107','Rastro distingue recusa do desdobro e aceitação do subitem sem alegar validação integral');
+ok(isset($validation['catalog']['source']['sha256'])&&count($fullResult['warnings'])>0,'Catálogo oficial com integridade e alcance limitado da validação acompanham o resultado');
+$badCode=$d;$badCode['items'][0]['cTribNac']='010799';rejects(fn()=>$calc->calculate($badCode),'não validou','Desdobro nacional desconhecido não é truncado para um subitem válido');
+$badCombination=$d;$badCombination['items'][0]['cClassTrib']='999999';rejects(fn()=>$calc->calculate($badCombination),'não validou','Classificação incompatível continua bloqueada, inclusive pelo subitem');
+$directCode=$d;$directCode['items'][0]['cTribNac']='0107';$directResult=$calc->calculate($directCode);
+ok($directResult['nfseValidation']['items'][0]['scope']==='codigo-informado'&&count($directResult['nfseValidation']['items'][0]['attempts'])===1,'Código informado de quatro dígitos continua validado diretamente');
+$payload=$calc->payload($d);
+ok($payload['tpDoc']===91&&$payload['itens'][0]['baseCalculo']==='300.00'&&!isset($payload['itens'][0]['ncm'],$payload['itens'][0]['cIndOp']),'Payload Regular 91 respeita contrato; indicador validado em endpoint próprio');
+$r=$calc->calculate($d);$direct=$regular->request('POST','/calculadora/observabilidade/regime-geral',$r['payload']);
+ok($r['totals']['complete']&&$r['response']===$direct,'Integração REAL Regular 91: resposta coincide com chamada direta do mesmo payload');
+ok($r['nfseValidation']['items'][0]['response']['valido']===true&&$r['document']['items'][0]['comparison']['cbs']['original']==='2.70','Validação oficial e comparação nativa da NFS-e ficam rastreáveis');
+$retained=CalculationService::retainIndividualResults($d,$calc->calculate($d,'1'),null);ok(isset(array_values($retained['executions'])[0]['nfseValidation'])&&in_array(Rtc\Services\NfseValidationService::SUBITEM_WARNING,$retained['warnings'],true),'Cálculo individual preserva a validação e o aviso de subitem no rastro da execução');
+$sn=$d;$sn['operation']['regime']='simples';$sn['operation']['factDate']='2027-03-15T10:00:00-03:00';
+$sn['operation']['nfse']=['opSimpNac'=>'3','regApIBSCBSSN'=>'1','regApTribSN'=>'1'];
+$spec=Json::decode(file_get_contents(ROOT.'/docs/openapi/local-simples.json'));
+foreach($spec['paths']['/calculadora/observabilidade/simples-nacional/nao-assistido']['post']['requestBody']['content']['application/json']['examples'] as $example)if(($example['value']['tpDoc']??null)==='91'){$sn['operation']['apiExtra']['aliquotasEfetivas']=$example['value']['aliquotasEfetivas'];break;}
+ok(count(CalculationService::issues($sn))>0,'Trocar para Simples não reaproveita a base IBS/CBS como receita bruta');
+$sn['items'][0]['baseKind']='simples';$sn['items'][0]['base']='10000.00';$sn['items'][0]['activity']='07';unset($sn['items'][0]['nfse']['tpBM']);
+$sr=$calc->calculate($sn);$simpleClient=new RtcClient('simples');$directSn=$simpleClient->request('POST','/calculadora/observabilidade/simples-nacional/nao-assistido',$sr['payload']);
+ok($sr['totals']['complete']&&$sr['response']===$directSn,'Integração REAL Simples 91, alíquotas da fixture oficial explícitas: resposta igual à chamada direta');
+ok(!isset($sr['payload']['CRT'],$sr['payload']['tpRegimeIBSCBS'],$sr['payload']['itens'][0]['valorImpostoSeletivo'])&&$sr['payload']['itens'][0]['baseCalculo']==='10000.00','Simples NFS-e sem CRT fictício ou IS inventado; receita bruta explícita');
+$bad=$d;$bad['items'][0]['baseMode']='components';ok(count(CalculationService::issues($bad))>0,'Componentes exclusivos da NF-e não calculam base NFS-e');
+$bad=$d;$bad['items'][0]['apiExtra']['gComponentesBC']=[];rejects(fn()=>$calc->payload($bad),'componentes','Extra JSON não contorna a base específica NFS-e');
+$catalog=(new TaxClassificationService())->query('regular','/calculadora/nfse/indicador-operacao',['nbs'=>'115013000','dataOcorrenciaFatoGerador'=>'2026-12-01']);
+ok(in_array('050101',array_column($catalog['data'],'cIndOp'),true),'Catálogo REAL de indicadores NFS-e disponível para conferência');
+rejects(fn()=>(new TaxClassificationService())->query('regular','/calculadora/nfse/base-calculo',[]),'fora','Catálogo não libera POSTs nem cálculo arbitrário');
+$offline=Rtc\Services\Settings::get();$offline['regular_url']='http://127.0.0.1:19999/api';rejects(fn()=>(new CalculationService(new RtcClient('regular',$offline)))->calculate($d),'indisponível','Validador NFS-e indisponível bloqueia envio e não produz imposto');
+foreach(['1.00','1.02'] as $version){$report=(new XmlValidationService())->validate(str_replace('versao="1.01"','versao="'.$version.'"',$xml));ok(!$report['valid']&&$report['schema']==='NFS-e nacional v'.$version,'Versão '.$version.' seleciona seu próprio schema oficial');}
+$xsd=(new XmlValidationService())->validate($xml);ok(!$xsd['valid']&&$xsd['schema']==='NFS-e nacional v1.01','XSD nacional detecta fixture deliberadamente incompleta, sem validar como NF-e');
+foreach(['groups','draft'] as $format)rejects(fn()=>$format==='groups'?(new XmlExportService())->groups($r):(new XmlExportService())->draft($xml,$r),'NFS-e','XML fiscal NFS-e bloqueado: '.$format);
+ok(str_contains((new XmlExportService())->simulation($d,$r),'validadeFiscal="nenhuma"'),'XML de simulação permanece explicitamente sem validade fiscal');
+echo "$count verificações NFS-e passaram. Fixtures sintéticas; cálculos e catálogos consultam motores reais.\n";

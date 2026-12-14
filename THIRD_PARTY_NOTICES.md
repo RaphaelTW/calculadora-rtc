@@ -36,3 +36,8 @@ A documentação do [Puppertino](https://puppertino.com/docs/icons/) recomenda P
 | Bootstrap Icons, arquivos JSON/XML | 1.13.2 | MIT; SVGs selecionados e `assets/vendor/icons/bootstrap-icons.LICENSE.txt` |
 
 Fontes exatas e hashes SHA-384 de cada SVG estão em `assets/vendor/icons/manifest.json`. Os arquivos originais são preservados; a aplicação usa máscaras CSS com currentColor, sem fontes ou requisições externas durante o uso.
+
+
+Schemas nacionais de NFS-e: pacotes oficiais públicos 1.01 e 1.02, obtidos separadamente da documentação de produção do Portal NFS-e. Origem, data e SHA-256 em `schemas/xsd/nfse/manifest.json`; arquivos mantidos sem modificações e sob seus termos originais. O instalador não transfere documentos fiscais.
+
+Catálogo de serviços nacionais de NFS-e: dados de hierarquia/descrição extraídos do Anexo B oficial v1.01 (22/01/2026), aba LISTA.SERV.NAC., com origem e hash do XLSX em `schemas/catalogos/nfse-servicos-nacionais-v1.01.json`. Proveniência e transformação documentadas em `docs/integracao/NFSE_VALIDACAO_SUBITEM.md`. Não contém alíquotas.

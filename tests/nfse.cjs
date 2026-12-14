@@ -1,0 +1,22 @@
+// Funções de apresentação com DOM simulado; integração real está em tests/nfse.php.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const fields={};for(const id of ['search-items','filter-status','products-head','products-body','products-totals','item-count','table-info','page-number','previous-page','next-page','select-all','add-item','summary-cards','dashboard-cards'])fields['#'+id]={value:'',innerHTML:'',textContent:''};
+const sandbox={document:{querySelector:s=>fields[s],querySelectorAll:()=>[]}};vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync('assets/js/app.js','utf8').split('work(async()=>{const init=await api')[0],sandbox);
+vm.runInContext(`state.doc={operation:{model:'91',regime:'regular'},sourceTotals:{NFSe:{valores:{vBC:'350.00',vLiq:'350.00'},IBSCBS:{valores:{vBC:'300.00'},totCIBS:{vTotNF:'350.00'}},DPSValores:{vServPrest:{vServ:'375.00'},vDescCondIncond:{vDescIncond:'25.00'}}}},items:[{number:'1',nbs:'115013000',description:'Serviço fictício',productValue:'375.00',base:'300.00'}]};state.calculation=null;rows();summary();`,sandbox);
+assert(fields['#products-head'].innerHTML.includes('NBS'));assert(!fields['#products-head'].innerHTML.includes('>NCM<'));assert(fields['#products-body'].innerHTML.includes('115013000'));
+assert(!fields['#products-body'].innerHTML.includes('data-item-action="duplicate"'));assert(fields['#add-item'].disabled);
+assert(fields['#summary-cards'].innerHTML.includes('Valor Total dos serviços'));assert(fields['#summary-cards'].innerHTML.includes('R$ 375,00'));assert(fields['#products-totals'].innerHTML.includes('R$ 350,00'));
+assert.equal(vm.runInContext('importedTotals(state.doc).discount',sandbox),'25.00');assert.equal(vm.runInContext('importedTotals(state.doc).freight',sandbox),null);
+console.log('OK NFS-e: NBS/serviço, total original nativo, um serviço agregado e ausência de frete preservada');
+vm.runInContext(`delete state.doc.sourceTotals.NFSe.IBSCBS.totCIBS;`,sandbox);
+assert.equal(vm.runInContext('importedTotals(state.doc).invoiceTotal',sandbox),null);
+assert.equal(vm.runInContext('importedTotals({operation:{model:"91"},sourceTotals:{NFSe:{IBSCBS:{totCIBS:{vTotNF:"0.00"}}}}}).invoiceTotal',sandbox),'0.00');
+assert.equal(vm.runInContext('importedTotals({operation:{model:"91"},sourceTotals:{NFSe:{IBSCBS:{totCIBS:{vTotNF:"10000000000000000.01"}}}}}).invoiceTotal',sandbox),'10000000000000000.01');
+console.log('OK valor líquido/base ISS não substituem vTotNF ausente; zero e precisão preservados');
+const history=vm.runInContext(`historyMarkup([{id:'fixture',model:'91',number:'123',date:'teste',totals:{calculated:1,items:1}}])`,sandbox);
+assert(history.includes('<h3>NFS-e 123</h3>'));assert(!history.includes('<h3>NF-e 123</h3>'));
+console.log('OK histórico distingue serviço de NF-e sem alterar registros legados');
+vm.runInContext(`state.doc={operation:{model:'55'},sourceTotals:{ICMSTot:{vProd:'200.00',vNF:'215.00'}},items:[{number:'1',ncm:'39269090',productValue:'200.00'}]};rows();summary();`,sandbox);
+assert(fields['#products-head'].innerHTML.includes('>NCM<'));assert(fields['#products-body'].innerHTML.includes('39269090'));assert(fields['#products-body'].innerHTML.includes('data-item-action="duplicate"'));assert(!fields['#add-item'].disabled);assert(fields['#summary-cards'].innerHTML.includes('Valor Total dos produtos'));
+console.log('OK retornar à NF-e mantém NCM, produtos, duplicação e totais originais');

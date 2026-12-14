@@ -1,14 +1,197 @@
 {
- "$schema":"https://json-schema.org/draft/2020-12/schema",
- "$id":"urn:calculadora-rtc:document:1.0",
- "title":"Simulação RTC sem validade fiscal",
- "type":"object",
- "required":["schemaVersion","operation","items"],
- "properties":{
-  "schemaVersion":{"const":"1.0"},
-  "operation":{"type":"object","required":["regime","model"],"properties":{"regime":{"enum":["regular","simples"]},"model":{"const":"55"},"factDate":{"type":"string"},"incidenceUf":{"type":"string"},"incidenceMunicipality":{"type":"string"},"incidenceConfirmed":{"type":"boolean"},"apiExtra":{"type":"object"}}},
-  "issuer":{"type":"object"},"recipient":{"type":"object"},"sourceTotals":{"type":"object"},
-  "items":{"type":"array","items":{"type":"object","required":["number"],"properties":{"number":{"type":"string","pattern":"^[1-9][0-9]*$"},"base":{"type":["string","null"],"pattern":"^[0-9]+(\\.[0-9]+)?$"},"classificationState":{"enum":["importada","sugerida","confirmada","pendente"]},"components":{"type":"object"},"apiExtra":{"type":"object"}}}},
-  "calculation":{"type":["object","null"],"description":"Somente arquivo de auditoria. Resultados importados não são aceitos como cálculos executados nesta sessão."}
- }
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:calculadora-rtc:document:1.0",
+  "title": "Simulação RTC sem validade fiscal",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "operation",
+    "items"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "operation": {
+      "type": "object",
+      "required": [
+        "regime",
+        "model"
+      ],
+      "properties": {
+        "regime": {
+          "enum": [
+            "regular",
+            "simples"
+          ]
+        },
+        "model": {
+          "enum": [
+            "55",
+            "91"
+          ]
+        },
+        "factDate": {
+          "type": "string"
+        },
+        "incidenceUf": {
+          "type": "string"
+        },
+        "incidenceMunicipality": {
+          "type": "string"
+        },
+        "incidenceConfirmed": {
+          "type": "boolean"
+        },
+        "apiExtra": {
+          "type": "object"
+        },
+        "documentVersion": {
+          "type": "string"
+        },
+        "competenceDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "nfseContextConfirmed": {
+          "type": "boolean"
+        },
+        "nfse": {
+          "type": "object",
+          "properties": {
+            "opSimpNac": {
+              "type": "string"
+            },
+            "regApTribSN": {
+              "type": "string"
+            },
+            "regApIBSCBSSN": {
+              "type": "string"
+            },
+            "originalIncidenceMunicipality": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "issuer": {
+      "type": "object"
+    },
+    "recipient": {
+      "type": "object"
+    },
+    "sourceTotals": {
+      "type": "object"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "number"
+        ],
+        "properties": {
+          "number": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "base": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "classificationState": {
+            "enum": [
+              "importada",
+              "sugerida",
+              "confirmada",
+              "pendente"
+            ]
+          },
+          "components": {
+            "type": "object"
+          },
+          "apiExtra": {
+            "type": "object"
+          },
+          "nbs": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:[0-9]{9})?$"
+          },
+          "cIndOp": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:[0-9]{6})?$"
+          },
+          "cTribNac": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?:[0-9]{4}|[0-9]{6})?$"
+          },
+          "baseKind": {
+            "enum": [
+              "regular",
+              "simples"
+            ]
+          },
+          "nfse": {
+            "type": "object",
+            "properties": {
+              "tribISSQN": {
+                "type": "string"
+              },
+              "tpRetISSQN": {
+                "type": "string"
+              },
+              "tpBM": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "calculation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Somente arquivo de auditoria. Resultados importados não são aceitos como cálculos executados nesta sessão."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "properties": {
+              "model": {
+                "const": "91"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "items": {
+            "maxItems": 1
+          }
+        }
+      }
+    }
+  ]
 }

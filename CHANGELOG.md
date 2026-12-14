@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## [0.4.3] — 2026-12-14
+
+- Importação de NFS-e nacional com serviço agregado e contexto próprio, preservando NF-e modelo 55. NBS, indicador, valores e totais nativos em strings decimais, sem converter serviço em produto ou base ISS em base IBS/CBS.
+- Cálculo documento 91 nos motores locais Regular/Simples, precedido de validação oficial dos códigos. Confirmações explícitas; mudança de regime limpa a base, sem reutilizar base IBS/CBS como receita do Simples.
+- Interface distingue NFS-e, NBS, serviços e regimes; CSV/JSON/simulação e rastreio compatíveis. XML fiscal NFS-e permanece bloqueado enquanto geração e validação não forem homologadas.
+- XSD nacionais versionados por manifesto e instalador com SHA-256; testes de segurança, regressão NF-e e integração NFS-e real. Compatibilidade com o catálogo do motor no nível do subitem LC 116, com relação obtida do Anexo B oficial, código completo preservado e rastro das duas validações. O XML privado importa e calcula nesse alcance; o XSD ainda reporta duas divergências. Nenhuma correção automática ou certificação fiscal. Detalhes: [NFS-e](docs/NFSE.md).
+
 ## [0.4.2] — 2026-12-14
 
 - Navbar mobile em uma linha: menu, botão circular de tema, status compactos Regular/Simples e atualização das conexões; controles desktop preservados.

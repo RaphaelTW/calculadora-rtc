@@ -23,6 +23,10 @@ ok(count($svc->import($auth)['items'])===2,'nfeProc com protocolo fictício de t
 rejects(fn()=>$svc->import('<NFe>'),'XML inválido');
 rejects(fn()=>$svc->import('<!DOCTYPE NFe [<!ENTITY a SYSTEM "file:///C:/Windows/win.ini">]><NFe>&a;</NFe>'),'XXE e DTD bloqueados');
 rejects(fn()=>$svc->import(str_replace(XmlImportService::NS,'urn:outro',$xml)),'Namespace incorreto bloqueado');
+foreach(['<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00"><infNFSe/></NFSe>','<s:NFSe xmlns:s="http://www.sped.fazenda.gov.br/nfse" versao="1.00"><s:infNFSe/></s:NFSe>'] as $serviceXml){
+    try{$svc->import($serviceXml);ok(false,'NFS-e incompleta deve ser rejeitada');}catch(InvalidArgumentException $e){ok(str_contains($e->getMessage(),'DPS'),'NFS-e nacional incompleta exige DPS, com ou sem prefixo');}
+}
+try{$svc->import('<!DOCTYPE NFSe [<!ENTITY x "teste">]><NFSe xmlns="http://www.sped.fazenda.gov.br/nfse">&x;</NFSe>');ok(false,'DTD deve ser rejeitado antes da identificação de tipo');}catch(InvalidArgumentException $e){ok(str_contains($e->getMessage(),'DTD'),'Proteção DTD permanece anterior à identificação de NFS-e');}
 rejects(fn()=>$svc->import(str_replace('nItem="2"','nItem="1"',$xml)),'Numeração duplicada bloqueada');
 $j=new JsonImportService();$own=$j->import(file_get_contents(ROOT.'/samples/exemplo-nfe.json'));
 ok(count($own['items'])===2,'JSON próprio');ok($j->import(Json::encode($own))===$own,'Reimportação JSON exata');
