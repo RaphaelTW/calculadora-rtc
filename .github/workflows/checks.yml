@@ -30,3 +30,4 @@ jobs:
           node tests/localities.cjs
           node tests/icons.cjs
           node tests/history.cjs
+          node tests/header.cjs

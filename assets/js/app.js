@@ -18,9 +18,23 @@ function field(id,label,value='',options=null,type='text',required=false){return
 const brazilUfs=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 function ufOptions(current=''){return [['','Selecione a UF'],...brazilUfs.map(uf=>[uf,uf]),...(current&&!brazilUfs.includes(current)?[[current,current+' · conferir UF']]:[])];}
 function initialMunicipalities(current=''){return [['','Selecione primeiro a UF e depois o município'],...(current?[[current,'IBGE '+current+' · carregando nome']]:[])];}
+function municipalityCatalog(rows){
+ if(!Array.isArray(rows)||!rows.length)throw Error('Catálogo de municípios incompatível.');
+ const municipalities=[],excluded=[],codes=new Set();
+ for(const row of rows){
+  if(!row||typeof row!=='object'||Array.isArray(row)||typeof row.nome!=='string'||!row.nome.trim())throw Error('Catálogo de municípios incompatível.');
+  const code=String(row.codigo);
+  // O catálogo local de SP também contém um distrito (9 dígitos). Não cortar ou remapear seu código.
+  if(/^\d{9}$/.test(code)){excluded.push(row);continue;}
+  if(!/^\d{7}$/.test(code)||codes.has(code))throw Error('Catálogo de municípios incompatível.');
+  codes.add(code);municipalities.push(row);
+ }
+ if(!municipalities.length)throw Error('O catálogo não retornou municípios com código IBGE de 7 dígitos.');
+ return {municipalities,excluded};
+}
 function municipalityOptions(rows,current=''){
- if(!Array.isArray(rows)||!rows.length||rows.some(row=>!/^\d{7}$/.test(String(row.codigo))||typeof row.nome!=='string'))throw Error('Catálogo de municípios incompatível.');
- const options=rows.map(row=>[String(row.codigo),row.nome+' · '+row.codigo]).sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'));
+ const {municipalities}=municipalityCatalog(rows);
+ const options=municipalities.map(row=>[String(row.codigo),row.nome+' · '+row.codigo]).sort((a,b)=>a[1].localeCompare(b[1],'pt-BR'));
  if(current&&!options.some(([code])=>code===current))options.push([current,'IBGE '+current+' · não localizado nesta UF; confira']);
  return [['','Selecione o município'],...options];
 }
@@ -33,8 +47,9 @@ async function loadIncidenceMunicipalities(uf,city){
  try{
   const response=await api('catalog',{regime:'regular',path:'/calculadora/dados-abertos/ufs/municipios',parameters:{siglaUf:selectedUf}});
   if(city.localityRequest!==request||!city.isConnected||uf.value!==selectedUf)return;
-  setSelectOptions(city,municipalityOptions(response.data,selectedCity),selectedCity);
-  hint.textContent='Escolha a cidade; o valor selecionado é seu código IBGE de 7 dígitos.';
+  const catalog=municipalityCatalog(response.data);
+  setSelectOptions(city,municipalityOptions(catalog.municipalities,selectedCity),selectedCity);
+  hint.textContent='Escolha a cidade; o valor selecionado é seu código IBGE de 7 dígitos.'+(catalog.excluded.length?` ${catalog.excluded.length} registro(s) com código não municipal foram omitidos.`:'');
  }catch(error){if(city.localityRequest===request)hint.textContent='Não foi possível carregar as cidades: '+error.message+' Use Testar conexões (↻) para tentar carregar novamente quando o motor Regular estiver disponível.';}
  finally{if(city.localityRequest===request){city.disabled=false;city.removeAttribute('aria-busy');}}
 }
@@ -248,7 +263,7 @@ function bindHistory(){
 }
 async function docs(){const reg=$('#docs-regime').value,c=await contract(reg);$('#docs-schema').innerHTML=Object.keys(c.components.schemas).sort().map(k=>`<option>${esc(k)}</option>`).join('');$('#docs-schema').value=reg==='regular'?'OperacaoInput':'OperacaoSimplesNaoAssistidaInput';schemaRender();}
 function schemaRender(){$('#schema-output').textContent=pretty(state.contracts[$('#docs-regime').value]?.components.schemas[$('#docs-schema').value]);}
-async function route(){const page=location.hash.slice(1)||'dashboard';const known=['dashboard','calculator','catalog','history','settings','documentation'];if(!known.includes(page)){location.hash='dashboard';return;}$$('.page').forEach(s=>s.hidden=s.id!=='page-'+page);$$('nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===page));$('#page-title').textContent=$(`nav a[data-page="${page}"]`).textContent.trim().slice(1).trim();if(page==='catalog')await catalogSetup();if(page==='history')await history();if(page==='settings')await settings();if(page==='documentation')await docs();}
+async function route(){const page=location.hash.slice(1)||'dashboard';const known=['dashboard','calculator','catalog','history','settings','documentation'];if(!known.includes(page)){location.hash='dashboard';return;}$$('.page').forEach(s=>s.hidden=s.id!=='page-'+page);$$('nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===page));$('#page-title').textContent=$(`nav a[data-page="${page}"]`).textContent.trim();if(page==='catalog')await catalogSetup();if(page==='history')await history();if(page==='settings')await settings();if(page==='documentation')await docs();}
 function bindSidebar(){
  const mobile=window.matchMedia('(max-width: 760px)'),toggle=$('#toggle-menu'),sidebar=$('#sidebar'),backdrop=$('#sidebar-backdrop');
  function update(){

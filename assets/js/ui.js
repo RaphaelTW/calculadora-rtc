@@ -31,8 +31,13 @@ globalThis.RtcUI=(()=>{
   }});return result.isConfirmed?result.value:null;
  }
  function initialize(){
-  const selector=document.getElementById('appearance-select');selector.value=document.documentElement.dataset.appearance||'light';
-  selector.addEventListener('change',()=>applyAppearance(selector.value));
+  const themeButtons=[...document.querySelectorAll('[data-appearance-option]')];
+  const chooseTheme=value=>{
+   const selected=applyAppearance(value);
+   themeButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.appearanceOption===selected)));
+  };
+  chooseTheme(document.documentElement.dataset.appearance||'light');
+  themeButtons.forEach(button=>button.addEventListener('click',()=>chooseTheme(button.dataset.appearanceOption)));
   document.addEventListener('invalid',event=>{event.preventDefault();const field=event.target;validation(field.validationMessage||'Confira este campo.',field);},true);
   document.addEventListener('input',event=>event.target.removeAttribute?.('aria-invalid'));
   document.getElementById('check-accessibility').onclick=async()=>{
@@ -41,7 +46,7 @@ globalThis.RtcUI=(()=>{
     const report=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});
     const lines=report.violations.map(v=>`${v.help} (${v.nodes.length} ocorrência(s))`);
     await popup({icon:lines.length?'warning':'success',title:'Verificação de acessibilidade',text:lines.length?lines.join('\n'):'Nenhuma violação automática encontrada nesta tela. A avaliação manual de teclado, leitura e contraste continua necessária.',footer:'axe-core executado localmente. A verificação automática não certifica conformidade completa.'});
-    document.getElementById('accessibility-report').textContent=JSON.stringify({checkedAt:new Date().toISOString(),theme:selector.value,violations:report.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,helpUrl:v.helpUrl,targets:v.nodes.map(n=>n.target)})),incomplete:report.incomplete.map(v=>({id:v.id,help:v.help}))},null,2);
+    document.getElementById('accessibility-report').textContent=JSON.stringify({checkedAt:new Date().toISOString(),theme:document.documentElement.dataset.appearance,violations:report.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,helpUrl:v.helpUrl,targets:v.nodes.map(n=>n.target)})),incomplete:report.incomplete.map(v=>({id:v.id,help:v.help}))},null,2);
    }catch(e){await alert('Não foi possível verificar a acessibilidade: '+e.message,true);}finally{busy(false);}
   };
  }

@@ -1,5 +1,24 @@
 # Histórico de versões
 
+## [0.3.1] — 2026-12-14
+
+### Correções e interface
+
+- Corrigido o carregamento dos municípios de SP: o distrito de Ibitiúva retornado pelo catálogo oficial não bloqueia mais a lista dos 645 municípios. Entradas de nove dígitos são omitidas com aviso, sem truncar ou remapear códigos.
+- Corrigido o corte da primeira letra nos títulos de todas as telas e removido o prefixo Reforma Tributária do cabeçalho.
+- Seletor de aparência substituído por botões Claro, Escuro e Contraste, com ícones locais, estado acessível e preferência persistida. Cabeçalho permite quebra de linha em telas menores.
+- Barras de rolagem da aplicação padronizadas em #087D75; cores forçadas do sistema preservadas.
+
+### Documentação e validação
+
+- Registrado plano para um possível estudo futuro de reimplementação do motor em PHP, sem alteração da fonte oficial dos cálculos.
+- Acrescentados testes de títulos/temas ao CI, regressão do catálogo de SP e teste opcional dos seletores com dados reais das 27 UFs.
+- Aprovadas 137 verificações PHP, testes dos clientes oficiais, sete suítes JavaScript e sintaxe PHP/JS. Integrações reais executadas no Apache/XAMPP com os dois motores locais e validação XSD dos grupos tributários.
+
+Importações continuam por XML, JSON ou preenchimento manual. Não foi implementada consulta ou importação pela chave de acesso.
+
+Pré-release: inspeção visual completa em desktop/mobile e avaliação real com axe-core permanecem pendentes. Menus e controles nativos podem não aceitar a cor de rolagem definida por CSS. Permanecem os limites fiscais e de exportação registrados em docs/AUDITORIA.md; esta versão não representa homologação tributária ou certificação de acessibilidade.
+
 ## [0.3.0] — 2026-12-11
 
 ### Funcionalidades e interface

@@ -113,3 +113,34 @@ Identificado conflito determinístico: Bootstrap 6 define `.check` com largura/a
 ### Verificação para publicação v0.3.0 — 11/12/2026
 
 137 verificações PHP (22 importação, 24 cálculo, 71 HTTP, 20 tratamentos), clientes oficiais e seis suítes JavaScript aprovados novamente no estado preparado para publicação. Sintaxe PHP/JS e diff sem erros. Ambos os motores ativos nas versões registradas. Revisão do lote do histórico, preservação de execuções individuais e restrição de XML concluída no código e nos testes. Mantidos os limites visuais e de acessibilidade já documentados; distribuição como pré-release.
+
+### Recuperação operacional após indisponibilidade — 14/12/2026
+
+- Status pelo Apache confirmou Regular e Simples desconectados. Executado o script existente scripts/iniciar-motores.ps1, sem alteração de configurações globais ou de código tributário.
+- Após inicialização, ambos responderam conectados: Regular 1.7.3-a286b4b3, Simples 1.0.2-89b6e559, banco V0074. tests/clients.php aprovado (JSON exato, BCMath e versões reais).
+- O diagnóstico confirma a indisponibilidade dos processos; a causa de sua parada não foi determinada. O iniciar.bat atual abre a aplicação e orienta iniciar os motores separadamente. Nenhum documento do usuário foi importado, alterado ou calculado nesta recuperação.
+
+### Cabeçalho e registro de migração futura — 14/12/2026
+
+- Registrado docs/PLANO_MIGRACAO_MOTOR_PHP.md como possibilidade futura. Contém motivação, escopo tributário, precisão monetária, equivalência, manutenção, critérios de hospedagem e limites. Não implementa port nem altera a fonte oficial dos cálculos.
+- Corrigido o corte da primeira letra de todas as telas: route ainda descartava um caractere do texto do link, remanescente dos antigos ícones Unicode. O título usa agora o texto completo da navegação. Removido o prefixo Reforma Tributária do cabeçalho.
+- Substituído o label/select por grupo de botões Claro, Escuro e Contraste, com ícones Phosphor locais, indicação aria-pressed, foco de teclado e preferência persistida. Cabeçalho reorganizado em linha com quebra responsiva; nomes longos podem quebrar linha sem perda de texto. O relatório axe consulta o tema ativo, preservando a integração após a remoção do select.
+- Adicionados sun, moon e circle-half do Phosphor Core 2.1.1, com hashes SHA-384 e licença existente. CSS/JS próprios continuam locais; ui.js recebe versão por filemtime para evitar cache de código que procurava o select removido.
+- tests/header.cjs aprovado (4 grupos): seis rotas com título completo, markup dos controles, troca dos três temas/estado ativo, persistência e integração do relatório axe (axe simulado neste teste). Regressões frontend, sidebar, UI, histórico, localidades e ícones aprovadas; sintaxe PHP/JS válida. Conferência visual desktop/mobile e avaliação real com axe nesta alteração permanecem pendentes.
+
+### Correção do catálogo SP e barras de rolagem — 14/12/2026
+
+- Reproduzido o erro de SP na validação do cliente. A resposta real do motor contém 646 entradas: 645 códigos municipais de sete dígitos e Ibitiúva, código 353950910 de nove dígitos. A Prefeitura de Pitangueiras identifica Ibitiúva como distrito: https://pitangueiras.sp.gov.br/dados-da-cidade%E2%80%8B/ . O mapa do IBGE também registra esse geocódigo como distrital: https://geoftp.ibge.gov.br/cartas_e_mapas/mapas_para_fins_de_levantamentos_estatisticos/censo_demografico_2010/mapas_municipais_estatisticos/sp/pitangueiras_v2.pdf .
+- A normalização do cliente separa as entradas de nove dígitos, preserva o catálogo original e permite selecionar os municípios de sete dígitos. Não corta códigos, não converte distrito para município e não presume outro local de incidência. A interface informa a omissão. Catálogo vazio, código malformado, nome ausente e códigos municipais duplicados continuam bloqueados.
+- A verificação anterior de SP no teste HTTP comprovava a existência de um município, sem passar o conjunto completo pela validação do cliente. Acrescentada regressão para a mistura município/distrito e teste real opcional tests/localities-real.cjs, que consulta o PHP com sessão própria e aplica o normalizador às 27 UFs.
+- Validação: teste real das 27 UFs aprovado; SP resultou em 645 opções municipais e uma exclusão distrital. Regressões frontend, UI, sidebar, localidades, ícones, histórico e cabeçalho aprovadas. Sintaxe JS e serviço HTTP dos recursos atualizados verificados.
+- Barras de rolagem do documento e contêineres usam polegar #193a3d, trilho claro e regras padrão scrollbar-color e WebKit para ambos os eixos. O modo de cores forçadas do sistema mantém suas cores nativas. Menus/painéis nativos controlados pelo sistema operacional podem não aceitar o CSS da página. Aparência visual dos scrolls em diferentes navegadores permanece pendente de inspeção manual.
+- 14/12/2026: a pedido do usuário, a variável global dos scrolls foi alterada de #193a3d para #087D75. CSS atualizado confirmado por HTTP no Apache; trilho e comportamento de cores forçadas preservados.
+
+### Validação para publicação v0.3.1 — 14/12/2026
+
+- Revisado o diff de produção: alterações restritas ao cabeçalho, temas, ícones, barras de rolagem e normalização do catálogo de municípios. Nenhuma mudança nos serviços PHP de cálculo, precisão monetária, clientes oficiais ou exportação fiscal. Não foi implementada consulta/importação pela chave de acesso; a funcionalidade foi descartada pelo usuário.
+- Executado testar.bat no Apache/XAMPP: 22 verificações de importação/segurança, 24 de cálculo, 71 HTTP e 20 de tratamentos (137), além dos testes dos clientes/JSON exato/BCMath. Aprovados com motores oficiais Regular 1.7.3-a286b4b3 e Simples 1.0.2-89b6e559. Grupos tributários passaram por XSD local e validador oficial; minuta completa sem assinatura continuou bloqueada. Cenários simulados permanecem identificados nos testes.
+- Sete suítes JavaScript aprovadas: frontend, sidebar, UI, localidades, ícones, histórico e cabeçalho. Sintaxe PHP/JS e integridade dos SVGs/bibliotecas locais aprovadas. O teste de acessibilidade do cabeçalho utiliza axe simulado e não equivale a uma avaliação real da tela.
+- Executado tests/localities-real.cjs com sessão de teste própria e catálogo real das 27 UFs: todas aprovadas. SP ofereceu 645 códigos municipais e omitiu o registro distrital de nove dígitos, preservando a resposta de origem.
+- Preparados changelog e notas da pré-release. Inspeção visual completa nos navegadores/desktop/mobile e execução real do axe-core continuam pendentes; não se declara homologação fiscal ou certificação de acessibilidade. A migração para PHP está apenas documentada como possibilidade futura, sem substituição dos motores oficiais.

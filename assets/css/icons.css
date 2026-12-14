@@ -35,3 +35,6 @@
 .rtc-icon--external,.rtc-icon--sort-asc,.rtc-icon--sort-desc{--rtc-icon:url("../vendor/icons/arrow-right.svg")}
 .rtc-icon--external{transform:rotate(-45deg)}.rtc-icon--sort-asc{transform:rotate(-90deg)}.rtc-icon--sort-desc{transform:rotate(90deg)}
 th>.rtc-icon,footer .rtc-icon{width:12px;height:12px;margin-left:4px}
+.rtc-icon--theme-light{--rtc-icon:url("../vendor/icons/theme-light.svg")}
+.rtc-icon--theme-dark{--rtc-icon:url("../vendor/icons/theme-dark.svg")}
+.rtc-icon--theme-contrast{--rtc-icon:url("../vendor/icons/theme-contrast.svg")}

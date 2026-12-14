@@ -11,6 +11,14 @@ assert.equal(vm.runInContext('municipalityOptions([{codigo:"4314902",nome:"Porto
 assert.equal(vm.runInContext('municipalityOptions([{codigo:"4314902",nome:"Porto Alegre"}],"3554102").at(-1)[0]',sandbox),'3554102');
 assert.throws(()=>vm.runInContext('municipalityOptions([{codigo:"123",nome:"Incompleto"}])',sandbox));
 console.log('OK não presume capital; código importado ausente fica explícito e dados inválidos são rejeitados');
+sandbox.spFixture=[{codigo:'3550308',nome:'São Paulo'},{codigo:'353950910',nome:'Ibitiúva'},{codigo:'3539509',nome:'Pitangueiras'}];
+const spOptions=vm.runInContext('municipalityOptions(spFixture)',sandbox);
+assert.deepEqual(Array.from(spOptions.slice(1),option=>option[0]).sort(),['3539509','3550308']);
+assert.equal(vm.runInContext('municipalityCatalog(spFixture).excluded[0].codigo',sandbox),'353950910');
+assert.equal(sandbox.spFixture[1].codigo,'353950910');
+assert.throws(()=>vm.runInContext('municipalityOptions([{codigo:"353950910",nome:"Ibitiúva"}])',sandbox));
+assert.throws(()=>vm.runInContext('municipalityOptions([{codigo:"3550308",nome:"São Paulo"},{codigo:"3550308",nome:"Duplicado"}])',sandbox));
+console.log('OK regressão SP: distrito não bloqueia municípios, não vira código municipal e origem permanece intacta');
 const requests=[];sandbox.api=(_action,body)=>new Promise((resolve,reject)=>requests.push({body,resolve,reject}));
 const hint={textContent:''};const city={value:'',isConnected:true,parentElement:{querySelector:()=>hint},setAttribute(){},removeAttribute(){}};
 const uf={value:'RS'};
@@ -22,6 +30,9 @@ console.log('OK troca rápida de UF ignora resposta antiga e exige seleção de 
 city.value='3554102';const failure=sandbox.loadIncidenceMunicipalities(uf,city);requests[2].reject(Error('Motor indisponível'));await failure;
 assert.equal(city.value,'3554102');assert.equal(city.disabled,false);assert(hint.textContent.includes('Motor indisponível'));
 console.log('OK falha de catálogo preserva IBGE informado e apresenta motivo');
+const spLoad=sandbox.loadIncidenceMunicipalities(uf,city);requests[3].resolve({data:sandbox.spFixture});await spLoad;
+assert(city.innerHTML.includes('São Paulo'));assert(city.innerHTML.includes('Pitangueiras'));assert(!city.innerHTML.includes('Ibitiúva'));assert(hint.textContent.includes('1 registro(s)'));assert.equal(city.value,'3554102');assert.equal(city.disabled,false);
+console.log('OK seletor SP carrega cidades e informa exclusão distrital sem modificar município informado');
 const statusFields={'#status-regular':{},'#status-simples':{},'#connections-output':{},'#op-incidenceUf':uf,'#op-incidenceMunicipality':city};
 sandbox.document.querySelector=selector=>statusFields[selector];const retried=[];
 sandbox.api=async(action,body)=>{retried.push(action);return action==='status'?{regular:{connected:true,version:{versaoApp:'teste',versaoDb:'teste'}},simples:{connected:false,error:'Simulado: indisponível'}}:{data:[{codigo:'3554102',nome:'Taubaté'}]}};
