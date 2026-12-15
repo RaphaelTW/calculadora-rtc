@@ -14,8 +14,9 @@ final class Document {
         $out=self::blank();
         foreach(['operation','issuer','recipient','sourceTotals'] as $key){if(isset($d[$key])&&!is_array($d[$key]))throw new \InvalidArgumentException($key.': objeto esperado.');$out[$key]=array_replace($out[$key],$d[$key]??[]);}
         if(!in_array($out['operation']['regime'],['regular','simples'],true)) throw new \InvalidArgumentException('Regime inválido.');
-        if(!in_array((string)$out['operation']['model'],['55','57','91'],true)) throw new \InvalidArgumentException('Tipos suportados: NF-e 55, CT-e 57 e NFS-e nacional (91).');
+        if(!in_array((string)$out['operation']['model'],['55','57','66','91'],true)) throw new \InvalidArgumentException('Tipos suportados: NF-e 55, CT-e 57, NF3e 66 e NFS-e nacional (91).');
         if(isset($out['operation']['nfse'])&&!is_array($out['operation']['nfse']))throw new \InvalidArgumentException('Contexto NFS-e deve ser objeto.');
+        if((string)$out['operation']['model']==='66'&&$out['operation']['regime']!=='regular')throw new \InvalidArgumentException('NF3e: motor Simples atual não suporta documento 66 (VSN-015). Use o contexto Regular quando fiscalmente aplicável.');
         $items=$d['items']??[];
         if(!is_array($items)||!array_is_list($items)||count($items)>Settings::get()['max_items'])throw new \InvalidArgumentException('Lista de itens inválida ou excede limite configurado.');
         if(in_array((string)$out['operation']['model'],['57','91'],true)&&count($items)>1)throw new \InvalidArgumentException('Documento de serviço permite somente um serviço agregado.');

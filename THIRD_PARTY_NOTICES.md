@@ -43,3 +43,7 @@ Schemas nacionais de NFS-e: pacotes oficiais públicos 1.01 e 1.02, obtidos sepa
 Catálogo de serviços nacionais de NFS-e: dados de hierarquia/descrição extraídos do Anexo B oficial v1.01 (22/01/2026), aba LISTA.SERV.NAC., com origem e hash do XLSX em `schemas/catalogos/nfse-servicos-nacionais-v1.01.json`. Proveniência e transformação documentadas em `docs/integracao/NFSE_VALIDACAO_SUBITEM.md`. Não contém alíquotas.
 
 Schemas CT-e 4.00: pacotes oficiais NT 2026.004 RTC 1.01 e NT 2026.005 RTC SN 1.00, obtidos separadamente do Portal CT-e. Origem e SHA-256 em schemas/xsd/cte/manifest.json; arquivos preservados sob seus termos originais, sem modificação.
+
+Schemas NF3e 1.00a / NT 2026.004 RTC 1.02: pacote oficial público da SVRS, obtido separadamente. Origem e SHA-256 em schemas/xsd/nf3e/manifest.json; arquivos preservados sem modificações e sob seus termos originais.
+
+Puppertino 2.0.0 — CSS local, licença MIT; fontes e SHA-256 em assets/vendor/puppertino/manifest.json.

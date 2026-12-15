@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "source": "https://cdn.jsdelivr.net/npm/@codedgar/puppertino@2.0.0/dist/css/",
+  "licenseSource": "https://raw.githubusercontent.com/codedgar/Puppertino/v2.0.0/LICENSE",
+  "files": {
+    "puppertino.min.css": "654bb705210833f457e285a8620ff5c6221874567050a636482d196389b24220",
+    "LICENSE.txt": "a82239687742375c71ef1cc05b9351f86db937b0dba8120c1f0a02e2b444508b"
+  }
+}

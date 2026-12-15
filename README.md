@@ -3,7 +3,7 @@
 [![Sintaxe e interface](https://github.com/RaphaelTW/calculadora-rtc/actions/workflows/checks.yml/badge.svg)](https://github.com/RaphaelTW/calculadora-rtc/actions/workflows/checks.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
 
-**IBS, CBS e IS por item, com importação de NF-e, CT-e e NFS-e nacional e integração aos motores oficiais offline.**
+**IBS, CBS e IS por item, com importação de NF-e, CT-e, NF3e e NFS-e nacional e integração aos motores oficiais offline.**
 
 Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.4.4 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
 
@@ -19,12 +19,12 @@ cd calculadora-rtc
 
 Endereço da instalação padrão: **http://localhost/calculadora-rtc/**. Se a pasta tiver outro nome, a URL acompanha esse nome. A instalação original de desenvolvimento usa `calculadora-tributaria`; os recursos da interface são relativos e `iniciar.bat` identifica o nome da pasta.
 
-1. Instale ou utilize XAMPP com PHP 8.2+ e extensões curl, dom, libxml, simplexml, xmlreader, mbstring, openssl e bcmath. Inicie o Apache. Não é necessário configurar MySQL.
+1. Instale ou utilize XAMPP com PHP 8.2+ e extensões curl, dom, libxml, simplexml, xmlreader, mbstring, openssl e bcmath. Inicie o Apache. Para o histórico permanente, inicie o MySQL do XAMPP e instale o banco conforme docs/HISTORICO.md.
 2. Instale separadamente os motores oficiais e obtenha os XSD conforme as instruções abaixo e o [guia do motor offline](docs/integracao/MOTOR_OFFLINE.md). O helper `scripts/iniciar-motores.ps1` é opcional e específico da distribuição WSL descrita nesse guia; ele não instala WSL ou Java.
 3. Abra `iniciar.bat` ou o endereço acima.
 4. Em Configurações, teste as duas APIs. Defaults: Regular `http://127.0.0.1:8080/api`, Simples `http://127.0.0.1:8082/api`.
 
-Não há Composer, npm ou banco de dados obrigatório para a aplicação. Node é usado somente em testes de funções JavaScript, se disponível. O SQLite presente nos pacotes oficiais é utilizado internamente pelo motor Java, não pela aplicação PHP.
+Não há Composer ou npm obrigatório; o histórico permanente utiliza MySQL/MariaDB local. Node é usado somente em testes de funções JavaScript, se disponível. O SQLite presente nos pacotes oficiais é utilizado internamente pelo motor Java, não pela aplicação PHP.
 
 ## Obter os schemas oficiais
 
@@ -45,9 +45,11 @@ Para os XSD nacionais de NFS-e, execute `& .\scripts\instalar-xsd-nfse.ps1`. O s
 
 Para XSD de CT-e 4.00, execute `& .\scripts\instalar-xsd-cte.ps1`. São instalados uma vez e permanecem no disco. Veja [CT-e: mapeamento, testes e limites](docs/CTE.md).
 
+Para NF3e, execute `& .\scripts\instalar-xsd-nf3e.ps1` uma vez. Leitura/cálculo no Regular, limites e avaliação do exemplo em [NF3e](docs/NF3E.md). O motor Simples atual recusa o documento 66.
+
 ## Utilizar
 
-- Importe XML de NF-e modelo 55 (`NFe` ou `nfeProc`), CT-e modelo 57 (`CTe` ou `cteProc`) ou NFS-e nacional (`NFSe`), importe/cole JSON, ou adicione produtos manualmente.
+- Importe XML de NF-e modelo 55 (`NFe` ou `nfeProc`), CT-e modelo 57 (`CTe` ou `cteProc`), NF3e normal modelo 66 (`NF3e` ou `nf3eProc`) ou NFS-e nacional (`NFSe`), importe/cole JSON, ou adicione produtos manualmente.
 - **NFS-e nacional** usa documento 91, NBS e indicador da operação, com validação pelo motor oficial antes do cálculo. Confirme regime IBS/CBS, fato gerador, competência, classificação e incidência. A base IBS/CBS não é a base ISS nem a receita do Simples. Leia os [formatos, testes e limites da NFS-e](docs/NFSE.md). Grupos e minuta fiscal de NFS-e permanecem bloqueados; simulação e dados de auditoria podem ser exportados.
 - Ao clicar em Calcular todos com pendências, a tela de revisão permite copiar um endereço do XML para conferência e confirmar as classificações preenchidas em lote, mantendo os códigos de cada item. Também há o botão Revisar antes de calcular.
 - Confira fato gerador, regime, local de incidência e classificação. Informações ausentes continuam ausentes. CRT não escolhe o regime automaticamente.
@@ -70,7 +72,7 @@ Ausência de valor não equivale a zero. Itens com erro e cálculos individuais 
 
 Acesso PHP restrito a loopback e Host local; CSRF nas mutações; sessões HttpOnly/SameSite Strict; CSP e escaping; XML sem DTD, entidades externas ou rede; URLs de motores restritas a loopback, sem redirects e com TLS validado. Diretrizes internas, configurações, logs, contratos e artefatos são bloqueados por `.htaccess`.
 
-Originais ficam integralmente na sessão PHP (fora de htdocs, no diretório de sessões do XAMPP), sem sobrescrita. O histórico conserva até 20 cálculos nesta sessão; ele não é persistência definitiva. Use exportações para conservar o trabalho. O PHP pode expirar sessões segundo sua configuração. Logs técnicos guardam somente método, endpoint, status, tamanho e horário. Payload e resposta completos ficam no rastreio da sessão e são exportados por ação explícita.
+Originais ficam integralmente na sessão PHP (fora de htdocs, no diretório de sessões do XAMPP), sem sobrescrita. Cálculos da sessão conserva até 20 registros temporários; Histórico de cálculos guarda snapshots no MySQL local. Use exportações para conservar o trabalho. O PHP pode expirar sessões segundo sua configuração. Logs técnicos guardam somente método, endpoint, status, tamanho e horário. Payload e resposta completos ficam no rastreio da sessão e são exportados por ação explícita.
 
 ## Testes e documentação
 
@@ -78,8 +80,10 @@ Com Apache, motores e schemas oficiais instalados, execute `testar.bat`. Para os
 
 A GitHub Actions executa lint PHP e testes JavaScript. Ela não instala motores oficiais nem declara testes tributários reais como aprovados. Relatórios locais com os cenários efetivamente executados estão em `docs/`.
 
+- [Histórico permanente e MySQL](docs/HISTORICO.md)
 - [Plano e estado de validação](docs/PLANO_IMPLEMENTACAO.md)
 - [Auditoria e limites](docs/AUDITORIA.md)
+- [NF3e modelo 66: mapeamento e limites](docs/NF3E.md)
 - [CT-e modelo 57: mapeamento e limites](docs/CTE.md)
 - [NFS-e nacional: mapeamento e limites](docs/NFSE.md)
 - [Integração e endpoints](docs/INTEGRACAO.md)

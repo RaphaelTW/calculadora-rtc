@@ -72,3 +72,71 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:var(--scrollbar-track)}
 *::-webkit-scrollbar-thumb{background-color:var(--scrollbar-thumb);border:3px solid var(--scrollbar-track);border-radius:10px}
 @media(forced-colors:active){html,*{scrollbar-color:auto}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:Canvas}*::-webkit-scrollbar-thumb{background-color:ButtonText;border-color:Canvas}.back-to-top{background:ButtonFace;color:ButtonText!important;border-color:ButtonText}}
+
+/* Puppertino touch sidebar, com as cores dos temas da aplicação. */
+#sidebar .p-sidebar-touch{width:100%;min-height:0;height:auto;padding:0;background:transparent;flex:0 1 auto}
+#sidebar .p-sidebar-row{min-height:44px;width:100%;margin:4px 0;padding:10px 14px;border-radius:22px;color:#d4e6e9;gap:13px;font-size:12px;box-shadow:none}
+#sidebar .p-sidebar-row:hover,#sidebar .p-sidebar-row[aria-current="page"]{background:var(--nav-soft);color:#fff}
+#sidebar .p-sidebar-icon{position:static;width:20px;height:20px;margin:0;flex:0 0 20px;color:#8cd5c8}
+#sidebar .p-sidebar-row:focus-visible{outline:3px solid #65c7b9;outline-offset:-3px}
+:root[data-appearance="contrast"] #sidebar .p-sidebar-row{color:#fff}
+:root[data-appearance="contrast"] #sidebar .p-sidebar-row[aria-current="page"]{outline:2px solid #ffe600}
+:root[data-appearance="contrast"] #sidebar .p-sidebar-icon{color:#ffe600}
+
+/* Histórico: cartões inspirados em listas agrupadas do iOS. */
+#page-calchistory #persistent-history-output{background:transparent;border:0;box-shadow:none;padding:0}
+.persistent-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.persistent-record{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:21px;box-shadow:0 8px 28px #102c3a0d}
+.persistent-record-head,.persistent-record-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.persistent-record-head h2{font-size:19px;line-height:1.25;margin:4px 0 0;color:var(--ink)}
+.persistent-overline{font-size:9px;font-weight:700;letter-spacing:1.1px;color:var(--muted)}
+.persistent-state{flex:none;padding:5px 11px;border-radius:999px;font-size:10px;font-weight:700;background:var(--surface-accent);color:var(--teal)}
+.persistent-state.is-partial{color:var(--ink);border:1px solid var(--border)}
+.persistent-key,.persistent-issuer{margin-top:16px;padding:13px 15px;border-radius:14px;background:var(--surface-soft)}
+.persistent-head-right{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;flex:1}
+.persistent-head-right .persistent-key{margin-top:0}
+.persistent-key{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.persistent-key>div,.persistent-issuer{min-width:0;display:flex;flex-direction:column;gap:4px}
+.persistent-key span,.persistent-meta small,.persistent-issuer small{font-size:10px;font-weight:600;color:var(--muted)}
+.persistent-key code{font:11px/1.45 ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere;user-select:text}
+.persistent-copy{border:0;border-radius:11px;display:inline-flex;align-items:center;gap:5px;padding:9px;background:var(--surface);color:var(--teal);font-size:10px;font-weight:700}
+.persistent-copy .rtc-icon{width:15px;height:15px}.persistent-copy span:last-child{color:inherit}
+.persistent-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.persistent-meta>span,.persistent-values>span{display:flex;flex-direction:column;gap:4px;color:var(--ink);font-size:11px}
+.persistent-issuer strong{font-size:13px;color:var(--ink);overflow-wrap:anywhere}.persistent-issuer>span{font-size:11px;color:var(--muted)}
+.persistent-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:17px 0}
+.persistent-values>span{color:var(--muted);font-size:10px}.persistent-values strong{color:var(--ink);font-size:15px}
+.persistent-record-foot{border-top:1px solid var(--border);padding-top:14px}.persistent-record-foot>span{color:var(--muted);font-size:10px}
+.persistent-actions{display:flex;gap:8px}.persistent-actions .button{border-radius:11px;min-height:38px}
+.persistent-copy:focus-visible,.persistent-actions .button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.persistent-empty{border:1px solid var(--border);border-radius:22px;background:var(--surface);padding:32px;text-align:center;color:var(--ink)}.persistent-empty p{margin:7px 0 0}
+#persistent-history-dialog{width:1100px}
+@media(max-width:760px){.persistent-record-head{align-items:flex-start;flex-direction:column}.persistent-head-right{width:100%;justify-content:flex-start}.persistent-head-right .persistent-key{flex:1}}
+@media(max-width:480px){.persistent-record{padding:17px;border-radius:20px}.persistent-record-foot{align-items:flex-start;flex-direction:column}.persistent-actions{width:100%}.persistent-actions .button{flex:1}.persistent-copy span:last-child{display:none}}
+:root[data-appearance="contrast"] .persistent-state{border:1px solid var(--teal)}
+
+/* Histórico compacto e filtros responsivos. */
+.persistent-filters{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding:12px}
+.persistent-filters label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);min-width:130px}
+.persistent-filters label:first-child{flex:2;min-width:220px}.persistent-filters input,.persistent-filters select{min-height:38px;width:100%}
+.persistent-filters .button{min-height:38px}.persistent-filters #persistent-filter-count{font-size:11px;color:var(--muted);align-self:center}
+.persistent-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:10px}
+.persistent-record{padding:12px;border-radius:15px}.persistent-record-head{align-items:flex-start;flex-direction:column;gap:6px}
+.persistent-record-head h2{font-size:15px;margin:0}.persistent-overline{display:none}.persistent-head-right{width:100%;justify-content:flex-start;gap:7px}
+.persistent-state{padding:4px 8px}.persistent-head-right .persistent-key{flex:1;padding:4px 7px;border-radius:9px;gap:4px}
+.persistent-key>div{gap:0}.persistent-key code{font-size:10px}.persistent-copy{padding:5px}.persistent-copy span:last-child{display:none}
+.persistent-meta{margin-top:8px;gap:6px}.persistent-meta>span,.persistent-values>span{gap:2px}
+.persistent-issuer{margin-top:8px;padding:6px 8px;border-radius:9px;gap:1px}.persistent-issuer strong{font-size:12px}
+.persistent-values{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0}.persistent-values strong{font-size:12px;overflow-wrap:anywhere}
+.persistent-record-foot{padding-top:7px;flex-direction:row;align-items:center}.persistent-actions{width:auto;gap:5px}.persistent-actions .button{min-height:30px;padding:5px 9px}
+#persistent-history-detail .table-wrap{overflow:auto}#persistent-history-detail table{min-width:1500px}
+@media(max-width:480px){.persistent-filters label:first-child{flex-basis:100%}.persistent-filters label{flex:1}.persistent-record{padding:10px}.persistent-values{grid-template-columns:repeat(2,minmax(0,1fr))}.persistent-actions{width:auto}}
+
+/* Identidade visual do projeto, com fundo claro para preservar a leitura do logo. */
+.brand{padding:8px;background:#fff;border-radius:12px;justify-content:center}
+.brand-logo{display:block;width:100%;max-width:190px;height:auto}
+.brand-logo{max-width:150px}
+.sidebar-bottom{padding-top:16px}.sidebar-environment{display:flex;align-items:center;gap:7px;font-size:11px}.sidebar-environment .local-dot{margin:0}.sidebar-bottom small{margin:5px 0 12px}.sidebar-versions{margin:0;display:grid;gap:5px;font-size:10px}.sidebar-versions>div{display:flex;justify-content:space-between;gap:8px}.sidebar-versions dt{font-weight:400;color:#a8c2cc}.sidebar-versions dd{margin:0;text-align:right;color:#e5f1f3;overflow-wrap:anywhere}.sidebar-versions dd span{color:#a8c2cc}
+/* Aproxima a marca e a navegação do topo da barra lateral. */
+#sidebar{padding-top:20px}
+#sidebar nav{margin-top:18px}

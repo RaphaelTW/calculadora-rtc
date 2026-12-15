@@ -4,6 +4,16 @@ namespace Rtc\Services;
 final class XmlValidationService {
     public function validate(string $xml,bool $groups=false): array {
         $dom=XmlImportService::parse($xml);
+        if(!$groups&&$dom->documentElement->namespaceURI===Nf3eImportService::NS){
+            $name=$dom->documentElement->localName;
+            if(!in_array($name,['NF3e','nf3eProc'],true))throw new \InvalidArgumentException('Raiz NF3e não reconhecida.');
+            $xp=new \DOMXPath($dom);$xp->registerNamespace('e',Nf3eImportService::NS);$infos=$xp->query('/e:NF3e/e:infNF3e|/e:nf3eProc/e:NF3e/e:infNF3e');
+            if($infos->length!==1||$infos->item(0)->getAttribute('versao')!=='1.00')throw new \InvalidArgumentException('Validação NF3e exige infNF3e versão 1.00.');
+            $schema=ROOT.'/schemas/xsd/nf3e/nt2026004-1.02/'.($name==='nf3eProc'?'procNF3e':'nf3e').'_v1.00.xsd';
+            if(!is_file($schema))throw new \RuntimeException('XSD NF3e não instalado; execute scripts/instalar-xsd-nf3e.ps1.');
+            $previous=libxml_use_internal_errors(true);libxml_clear_errors();$valid=$dom->schemaValidate($schema,LIBXML_NONET);$errors=array_map(fn($e)=>['line'=>$e->line,'message'=>trim($e->message)],libxml_get_errors());libxml_clear_errors();libxml_use_internal_errors($previous);
+            return ['valid'=>$valid,'errors'=>$errors,'schema'=>'NF3e 1.00a / NT 2026.004 RTC 1.02','scope'=>'Estrutura original; não verifica assinatura criptográfica nem autorização.'];
+        }
         if(!$groups&&$dom->documentElement->namespaceURI===CteImportService::NS){
             $name=$dom->documentElement->localName;
             if(!in_array($name,['CTe','cteProc'],true)||$dom->documentElement->getAttribute('versao')!=='4.00')throw new \InvalidArgumentException('Validação CT-e requer CTe ou cteProc versão 4.00.');

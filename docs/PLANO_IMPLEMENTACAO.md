@@ -62,3 +62,19 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - 14/12/2026: CT-e modelo 57 versão 4.00 implementado e testado em Regular/Simples, com tomador e serviço agregado, base exclusiva IBS/CBS, JSON e UI próprios. XML privado passou no XSD original e no fluxo real da tela; 241 verificações PHP mais clientes oficiais, dez suítes JS e lint aprovados. Instalador XSD CT-e executado. Grupos/minuta fiscal permanecem bloqueados e outros modelos/versões não foram liberados. Sem commit/tag/release nesta etapa. Ver CTE.md.
 
 - 14/12/2026: preparada a pré-release v0.4.4 com revisão das mudanças CT-e e repetição de 241 verificações PHP mais clientes oficiais, dez suítes JS e sintaxe PHP/JS. Manifesto e instalador XSD incluídos; documentos privados, schemas baixados, binários e relatórios locais excluídos do commit. Notas registram o alcance do cálculo e o bloqueio da geração fiscal CT-e.
+
+- 15/12/2026: NF3e 66 normal v1.00 implementada no Regular com schemas oficiais instalados, valores/tipos conferidos e confirmação do contexto. Motor Simples recusa 66 (VSN-015), bloqueado explicitamente. Fixture separada válida no XSD e em cálculo real; exemplo enviado rejeitado com explicação e preservação da simulação. 286 verificações PHP mais clientes oficiais, 11 suítes JS e lint aprovados; conferência visual pendente por indisponibilidade do host de navegador. Casos especiais e saída XML fiscal não homologados. Ver NF3E.md; sem publicação.
+
+- 15/12/2026: adicionadas à tabela as colunas CNPJ e nome do emitente, provenientes do documento da operação. CNPJ numérico ou alfanumérico formatado apenas na exibição; ausência permanece traço e CPF não é apresentado como CNPJ. Testes de apresentação cobrem os quatro modelos, escaping e alinhamento dos totais; conferência visual permanece pendente.
+
+- 15/12/2026: implantado histórico persistente em MySQL do XAMPP, separado do histórico de sessão, com snapshot auditável, detalhes somente leitura, emissão/cálculo em horário brasileiro, duplicidade por chave de acesso e desativação lógica. Integração e regressões HTTP executadas com banco isolado de teste, testes de banco com tabela temporária; Puppertino 2.0.0 local/integridade e navegação verificados por DOM simulado. Sidebar reordenada, ícones distintos, cópia de chave e cartões inspirados no iOS; registros anteriores reconhecidos sem migração destrutiva. Revisão visual e acessibilidade reais pendentes devido à indisponibilidade do host do navegador. Ver HISTORICO.md.
+
+- 15/12/2026: histórico recebeu filtros locais, cartões compactos, rodapé compartilhado nos detalhes e fechamento pelo fundo do modal. Testes automatizados: `tests/persistent-history.cjs`, `tests/frontend.cjs`, `tests/header.cjs`, sintaxe JS e PHP. Verificação visual em navegador e arquivos originais das imagens para identidade visual pendentes.
+
+- Identidade visual: favicon e logotipo originais instalados; hashes conferidos e arquivos acessíveis no Apache (HTTP 200). Inspeção visual em navegador pendente.
+
+- Sidebar: logo reduzido e identificação do ambiente e versões reorganizada. A última release publicada fica em `config/version.php`, com indicação de desenvolvimento; as versões Regular e Simples vêm da consulta de status dos motores. Atualizar esse arquivo ao publicar uma nova release. Testes de cabeçalho/sidebar e sintaxe PHP/JS passaram; inspeção visual em navegador pendente.
+
+- Sidebar: marca e navegação aproximadas do topo; rótulo “Área de trabalho” removido. Sintaxe PHP e testes automatizados da sidebar passaram; inspeção visual em navegador pendente.
+
+- Release v0.5.0 (15/12/2026): suíte PHP completa aprovada com motores Regular/Simples reais, validações XSD e histórico MySQL/HTTP isolado; todas as suítes JavaScript aprovadas, incluindo os filtros e a sidebar. Testes simulados permanecem identificados. Revisão visual e axe real do histórico permanecem pendentes.

@@ -1,5 +1,6 @@
 <?php
 require __DIR__.'/../src/bootstrap.php';
+if(!getenv('RTC_TEST_BASE_URL'))throw new RuntimeException('Execute tests/persistent-http.php para isolar o banco de histórico.');
 use Rtc\Helpers\Json;
 $count=0;$cookie=tempnam(sys_get_temp_dir(),'rtc-test-');$csrf='';$base=getenv('RTC_TEST_BASE_URL')?:'http://localhost/'.rawurlencode(basename(realpath(ROOT))).'/';
 function req(string $url,?array $data=null,?string $token=null,?CURLFile $upload=null):array{global $cookie,$base;$c=curl_init($base.$url);curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEJAR=>$cookie,CURLOPT_COOKIEFILE=>$cookie,CURLOPT_TIMEOUT=>45]);if($upload)curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>['file'=>$upload],CURLOPT_HTTPHEADER=>['X-CSRF-Token: '.($token??'')]]);elseif($data!==null)curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>Json::encode($data),CURLOPT_HTTPHEADER=>['Content-Type: application/json','X-CSRF-Token: '.($token??'')]]);$body=curl_exec($c);$status=curl_getinfo($c,CURLINFO_RESPONSE_CODE);if($body===false)throw new RuntimeException(curl_error($c));curl_close($c);return [$status,$body];}
@@ -105,5 +106,16 @@ try{
  foreach(['json','csv','xml','payload','response','trace'] as $format)ok(req('api/index.php?action=export',['document'=>$cte,'format'=>$format],$csrf)[0]===200,'Exportação de simulação CT-e: '.$format);
  foreach(['groups','draft'] as $format){[$s,$b]=req('api/index.php?action=export',['document'=>$cte,'format'=>$format],$csrf);ok($s===503&&str_contains(Json::decode($b)['error'],'CT-e'),'Exportação fiscal CT-e bloqueada: '.$format);}
  [$s,$b]=req('api/index.php?action=import-xml',['content'=>file_get_contents(ROOT.'/samples/exemplo-nfe.xml')],$csrf);ok($s===200&&Json::decode($b)['document']['operation']['model']==='55','Retorno de CT-e para NF-e preserva importação');
+ [$s,$b]=req('api/index.php?action=import-xml',null,$csrf,new CURLFile(ROOT.'/samples/exemplo-nf3e.xml','application/xml','energia.xml'));$energy=Json::decode($b)['document'];ok($s===200&&$energy['operation']['model']==='66','HTTP importa NF3e multipart como documento 66');
+ [$s,$b]=req('api/index.php?action=validate',['document'=>$energy],$csrf);ok($s===200&&Json::decode($b)['xsd']['valid']&&str_contains(Json::decode($b)['xsd']['schema'],'NF3e'),'HTTP valida fixture NF3e no XSD oficial específico');
+ $energy['operation']=array_replace($energy['operation'],['nf3eContextConfirmed'=>true,'incidenceConfirmed'=>true,'incidenceUf'=>'SP','incidenceMunicipality'=>'3550308']);$energy['items'][0]['classificationState']='confirmada';
+ [$s,$b]=req('api/index.php?action=calculate',['document'=>$energy],$csrf);$energyResult=Json::decode($b);ok($s===200&&$energyResult['totals']['complete']&&$energyResult['payload']['tpDoc']==='66','HTTP calcula NF3e no motor REAL com tipo 66');
+ $beforeBadEnergy=Json::decode(req('api/index.php?action=init')[1]);
+ [$s,$b]=req('api/index.php?action=import-xml',['content'=>'<NF3e xmlns="http://www.portalfiscal.inf.br/nf3e"><infNF3e versao="1.00"><ide><mod>66</mod><finNF3e>1</finNF3e></ide><det nItem="1"><prod><vItem>200.00</vItem></prod></det></infNF3e></NF3e>'],$csrf);ok($s===422&&str_contains(Json::decode($b)['error'],'NFdet'),'XML NF3e simplificado fora do leiaute tem erro específico');
+ $afterBadEnergy=Json::decode(req('api/index.php?action=init')[1]);ok($afterBadEnergy['document']===$beforeBadEnergy['document']&&$afterBadEnergy['calculation']===$beforeBadEnergy['calculation'],'Rejeição NF3e malformada preserva cálculo e documento anteriores');
+ $badEnergy=$energy;$badEnergy['operation']['regime']='simples';ok(req('api/index.php?action=calculate',['document'=>$badEnergy],$csrf)[0]===422,'HTTP bloqueia NF3e Simples conforme motor VSN-015');
+ foreach(['json','csv','xml','payload','response','trace'] as $format)ok(req('api/index.php?action=export',['document'=>$energy,'format'=>$format],$csrf)[0]===200,'Exportação de simulação NF3e: '.$format);
+ foreach(['groups','draft'] as $format){[$s,$b]=req('api/index.php?action=export',['document'=>$energy,'format'=>$format],$csrf);ok($s===503&&str_contains(Json::decode($b)['error'],'NF3e'),'Exportação fiscal NF3e bloqueada: '.$format);}
+ [$s,$b]=req('api/index.php?action=import-xml',['content'=>file_get_contents(ROOT.'/samples/exemplo-nfse.xml')],$csrf);ok($s===200&&Json::decode($b)['document']['operation']['model']==='91','Retorno de NF3e para NFS-e mantém importação');
  echo "$count testes HTTP passaram.\n";
 }finally{unlink($cookie);}

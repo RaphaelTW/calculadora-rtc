@@ -1,0 +1,40 @@
+<?php
+require __DIR__.'/../src/bootstrap.php';
+use Rtc\Services\{XmlImportService,XmlValidationService,JsonImportService,CalculationService,Document,XmlExportService};
+use Rtc\Api\RtcClient;
+use Rtc\Helpers\Json;
+$count=0;
+function ok(bool $b,string $m):void{global $count;if(!$b)throw new RuntimeException($m);$count++;echo "OK $m\n";}
+function rejects(callable $f,string $m):void{try{$f();}catch(Throwable){ok(true,$m);return;}throw new RuntimeException($m);}
+$xml=file_get_contents(ROOT.'/samples/exemplo-nf3e.xml');$svc=new XmlImportService();$d=$svc->import($xml);$v=new XmlValidationService();
+ok($v->validate($xml)['valid'],'Fixture NF3e sintética aprovada no XSD oficial, sem alegar assinatura/autorização');
+ok($d['operation']['model']==='66'&&count($d['items'])===1,'NF3e 66 normal com NFdet/det/detItem');
+ok($d['items'][0]['unitPrice']==='0.8000000000'&&$d['items'][0]['productValue']==='200.00'&&$d['items'][0]['quantity']==='250.0000','vItem é unitário; vProd é total do item; qFaturada preservada sem float');
+ok($d['items'][0]['unit']==='kWh'&&$d['items'][0]['nf3e']['uMed']==='2','Unidade segue domínio oficial TUMedItem e mantém código original');
+ok($d['items'][0]['nf3e']['cClass']==='0101010'&&$d['items'][0]['cClassTrib']==='000001'&&!isset($d['items'][0]['ncm']),'cClass elétrico separado de cClassTrib, sem NCM atribuído');
+ok(!$d['operation']['nf3eContextConfirmed']&&!$d['operation']['incidenceConfirmed']&&$d['operation']['incidenceMunicipality']==='','Contexto e incidência não presumidos');
+ok((new JsonImportService())->import(Json::encode(Document::export($d)))===Document::normalize($d),'JSON próprio NF3e preserva valores e campos');
+$dom=XmlImportService::parse($xml);$ns='http://www.portalfiscal.inf.br/nf3e';$inf=$dom->getElementsByTagNameNS($ns,'infNF3e')->item(0);$tree=XmlImportService::tree($inf);$tree['@attributes']=['Id'=>$inf->getAttribute('Id'),'versao'=>'1.00'];$tree['NFdet']['det']['@attributes']=['nItem'=>'1'];
+ok((new JsonImportService())->import(Json::encode(['NF3e'=>['infNF3e'=>$tree]]))['items']===$d['items'],'JSON NF3e.infNF3e com atributos aceito');
+rejects(fn()=>$svc->import(str_replace('versao="1.00"','versao="9.00"',$xml)),'Versão desconhecida bloqueada');
+rejects(fn()=>$svc->import(str_replace('<mod>66</mod>','<mod>55</mod>',$xml)),'Modelo adulterado bloqueado');
+rejects(fn()=>$svc->import(str_replace($ns,'urn:falso',$xml)),'Namespace falso bloqueado');
+rejects(fn()=>$svc->import(str_replace('<finNF3e>1</finNF3e>','<finNF3e>3</finNF3e>',$xml)),'Ajustes fora do escopo não são somados como itens normais');
+rejects(fn()=>$svc->import(str_replace('<NFdet>','<NFdet chNF3eAnt="'.str_repeat('0',44).'">',$xml)),'Nota anterior não é recalculada como nota corrente');
+rejects(fn()=>$svc->import(str_replace('<vBC>200.00</vBC>','<vBC>200.00</vBC><vBC>999.00</vBC>',$xml)),'Base duplicada bloqueada');
+rejects(fn()=>$svc->import('<!DOCTYPE NF3e [<!ENTITY x SYSTEM "file:///C:/Windows/win.ini">]>'.$xml),'DTD/XXE bloqueado antes do adaptador');
+$xp=new DOMXPath($dom);$xp->registerNamespace('e',$ns);$b=$xp->query('//e:IBSCBS/e:gIBSCBS/e:vBC')->item(0);$b->parentNode->removeChild($b);$missing=$svc->import($dom->saveXML());ok($missing['items'][0]['base']===null&&count(CalculationService::issues($missing))>0,'Base IBS/CBS ausente não é substituída pelo ICMS ou vProd');
+$calc=new CalculationService();$d['operation']=array_replace($d['operation'],['nf3eContextConfirmed'=>true,'incidenceUf'=>'SP','incidenceMunicipality'=>'3550308','incidenceConfirmed'=>true]);$d['items'][0]['classificationState']='confirmada';
+$r=$calc->calculate($d);$client=new RtcClient('regular');ok($r['totals']['complete']&&$r['payload']['tpDoc']===66,'Integração REAL Regular com documento 66');
+ok($r['response']===$client->request('POST','/calculadora/observabilidade/regime-geral',$r['payload']),'Resposta idêntica à chamada direta do mesmo payload');
+ok(bccomp($r['totals']['cbs'],'1.80',16)===0&&bccomp($r['totals']['ibs'],'0.20',16)===0&&bccomp($r['totals']['ibsCbs'],'2.00',16)===0,'Valores oficiais da fixture, sem fórmula ou alíquota local');
+$two=$d;$two['items'][]=array_replace($two['items'][0],['number'=>'2']);$tr=$calc->calculate($two);ok($tr['totals']['complete']&&bccomp($tr['totals']['ibsCbs'],'4.00',16)===0,'Múltiplos itens NF3e são calculados e somados exatamente');
+$first=$calc->calculate($two,'1');$retained=CalculationService::retainIndividualResults($two,$first,null);$retained=CalculationService::retainIndividualResults($two,$calc->calculate($two,'2'),$retained);ok($retained['totals']['complete']&&bccomp($retained['totals']['ibsCbs'],'4.00',16)===0,'Cálculos individuais NF3e preservam os demais resultados');
+$bad=$d;$bad['items'][0]['baseMode']='components';ok(count(CalculationService::issues($bad))>0,'Componentes NF-e bloqueados para NF3e');
+$bad=$d;$bad['items'][0]['apiExtra']['gComponentesBC']=[];rejects(fn()=>$calc->payload($bad),'Extra JSON não contorna base específica NF3e');
+$bad=$d;$bad['operation']['regime']='simples';rejects(fn()=>Document::normalize($bad),'NF3e Simples bloqueada conforme VSN-015 do motor');
+$types=(new RtcClient('regular'))->request('GET','/calculadora/dados-abertos/dfe/grupos',null,['data'=>'2026-12-15']);$supported=false;foreach($types as $group)foreach($group['tipos'] as $type)if($type['codigo']==='NF3E'&&$type['modelo']==='66'&&$type['suportado']===true)$supported=true;ok($supported,'Catálogo real confirma suporte NF3E 66');
+foreach(['<indDevolucao>1</indDevolucao>','<gPagAntecipado/>'] as $special)rejects(fn()=>$svc->import(str_replace('</prod>',$special.'</prod>',$xml)),'Indicador especial NF3e não pode ser ignorado no cálculo normal');
+rejects(fn()=>$svc->import(str_replace('<CST>000</CST>','<CST>000</CST><indDoacao>1</indDoacao>',$xml)),'Doação fora do escopo é bloqueada');
+foreach(['groups','draft'] as $format)rejects(fn()=>$format==='groups'?(new XmlExportService())->groups($r):(new XmlExportService())->draft($xml,$r),'Geração fiscal NF3e bloqueada: '.$format);
+echo "$count verificações NF3e passaram; fixture sintética e motor real, sem autorização fiscal.\n";

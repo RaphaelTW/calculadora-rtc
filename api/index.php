@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__.'/../src/bootstrap.php';
 use Rtc\Helpers\Json;
-use Rtc\Services\{Document,Settings,XmlImportService,JsonImportService,CalculationService,XmlExportService,XmlValidationService,TaxClassificationService};
+use Rtc\Services\{Document,Settings,XmlImportService,JsonImportService,CalculationService,XmlExportService,XmlValidationService,TaxClassificationService,PersistentHistory};
 use Rtc\Api\{RtcClient,Contract};
 function respond(mixed $v,int $status=200): never {http_response_code($status);header('Content-Type: application/json; charset=utf-8');echo Json::encode($v);exit;}
 function download(string $body,string $type,string $name): never {header('Content-Type: '.$type);header('Content-Disposition: attachment; filename="'.$name.'"');echo $body;exit;}
@@ -16,7 +16,7 @@ function documentInput(array $input): array {
 }
 try {
     $action=$_GET['action']??'init';
-    $safe=['init','status','contract','settings','history'];
+    $safe=['init','status','contract','settings','history','persistent-history'];
     $input=[];
     if(!in_array($action,$safe,true)){
         if($_SERVER['REQUEST_METHOD']!=='POST')respond(['error'=>'Use POST.'],405);
@@ -37,7 +37,7 @@ try {
         if(!is_string($content)||trim($content)==='')throw new InvalidArgumentException('Arquivo ou conteúdo vazio.');
         if(strlen($content)>Settings::get()['max_upload_mb']*1024*1024)throw new InvalidArgumentException('Arquivo excede limite configurado.');
         $doc=$action==='import-xml'?(new XmlImportService())->import($content):(new JsonImportService())->import($content);
-        $_SESSION['original']=$content;$_SESSION['sourceType']=$action==='import-xml'?'xml':'json';$_SESSION['sourceHash']=hash('sha256',$content);$_SESSION['sourceDocument']=$doc;$_SESSION['document']=$doc;unset($_SESSION['calculation']);respond(['document'=>$doc]);
+        $_SESSION['original']=$content;$_SESSION['sourceType']=$action==='import-xml'?'xml':'json';$_SESSION['sourceHash']=hash('sha256',$content);$_SESSION['sourceDocument']=$doc;$_SESSION['document']=$doc;unset($_SESSION['calculation']);$duplicates=[];$historyError=null;try{$duplicates=(new PersistentHistory())->duplicates($doc);}catch(Throwable $e){$historyError='Histórico indisponível: confira o MySQL e a configuração.';}respond(['document'=>$doc,'historyDuplicates'=>$duplicates,'historyError'=>$historyError]);
     }
     if($action==='save'){ $d=documentInput($input);if(isset($_SESSION['calculation'])&&Document::fingerprint($d)!==$_SESSION['calculation']['fingerprint'])unset($_SESSION['calculation']);respond(['document'=>$d]);}
     if($action==='validate'){
@@ -52,10 +52,14 @@ try {
         $only=isset($input['item'])?(string)$input['item']:null;
         $r=(new CalculationService())->calculate($d,$only);
         if($only!==null)$r=CalculationService::retainIndividualResults($d,$r,$previous);
+        try{$saved=(new PersistentHistory())->save($r);if($saved!==null)$r['historyId']=$saved['id'];}catch(Throwable $e){$r['warnings'][]='Histórico permanente indisponível: cálculo não foi salvo no banco. Confira o MySQL do XAMPP.';}
         $_SESSION['calculation']=$r;
         $_SESSION['history']??=[];$id=bin2hex(random_bytes(8));$_SESSION['history'][$id]=['id'=>$id,'calculation'=>$r];
         if(count($_SESSION['history'])>20)array_shift($_SESSION['history']);respond($r);
     }
+    if($action==='persistent-history')respond((new PersistentHistory())->list());
+    if($action==='persistent-history-details')respond(['calculation'=>(new PersistentHistory())->get($input['id']??'')]);
+    if($action==='persistent-history-disable'){ $ids=$input['ids']??[];if(!is_array($ids))throw new InvalidArgumentException('Seleção inválida.');respond(['ok'=>true,'disabled'=>(new PersistentHistory())->deactivate($ids)]); }
     if($action==='history'){respond(array_values(array_map(fn($h)=>['id'=>$h['id'],'date'=>$h['calculation']['processedAt'],'model'=>$h['calculation']['document']['operation']['model']??'55','number'=>$h['calculation']['document']['operation']['number'],'totals'=>$h['calculation']['totals'],'engine'=>$h['calculation']['engine']],$_SESSION['history']??[])));}
     if($action==='history-load'){$h=$_SESSION['history'][$input['id']??'']??throw new InvalidArgumentException('Histórico inexistente.');$_SESSION['document']=Document::normalize($h['calculation']['document']);unset($_SESSION['calculation'],$_SESSION['original'],$_SESSION['sourceDocument'],$_SESSION['sourceType'],$_SESSION['sourceHash']);respond(['document'=>$_SESSION['document']]);}
     if($action==='history-delete'){
@@ -73,14 +77,14 @@ try {
     if($action==='export'){
         $d=documentInput($input);$r=$_SESSION['calculation']??null;
         if($r&&Document::fingerprint($d)!==$r['fingerprint']){$r=null;unset($_SESSION['calculation']);}
-        $format=$input['format']??'json';$name=((string)$d['operation']['model']==='57'?'CTE_':((string)$d['operation']['model']==='91'?'NFSE_':'NFE_')).preg_replace('/[^0-9A-Za-z_-]/','',substr((string)$d['operation']['number'],0,40)).'_'.date('Ymd_His');$svc=new XmlExportService();
+        $format=$input['format']??'json';$name=((string)$d['operation']['model']==='66'?'NF3E_':((string)$d['operation']['model']==='57'?'CTE_':((string)$d['operation']['model']==='91'?'NFSE_':'NFE_'))).preg_replace('/[^0-9A-Za-z_-]/','',substr((string)$d['operation']['number'],0,40)).'_'.date('Ymd_His');$svc=new XmlExportService();
         if($format==='json')download(Json::encode(Document::export($d)+['calculation'=>$r]),'application/json; charset=utf-8',$name.'_SIMULACAO.json');
         if($format==='xml')download($svc->simulation($d,$r),'application/xml; charset=utf-8',$name.'_SIMULACAO_SEM_VALIDADE.xml');
         if($format==='csv'){
             $nfse=(string)$d['operation']['model']==='91';
-            $stream=fopen('php://temp','r+');fwrite($stream,"\xEF\xBB\xBF");fputcsv($stream,['Item','Código','Descrição',(string)$d['operation']['model']==='57'?'NCM/NBS':($nfse?'NBS':'NCM'),'CFOP','CST','cClassTrib',in_array((string)$d['operation']['model'],['57','91'],true)?'Serviço':'Produto','Base','CBS','IBS UF','IBS Município','IBS','IS','Total tributos','Status'],';');
+            $stream=fopen('php://temp','r+');fwrite($stream,"\xEF\xBB\xBF");fputcsv($stream,['Item','Código','Descrição',in_array((string)$d['operation']['model'],['57','66'],true)?'NCM/NBS':($nfse?'NBS':'NCM'),'CFOP','CST','cClassTrib',in_array((string)$d['operation']['model'],['57','91'],true)?'Serviço':'Produto','Base','CBS','IBS UF','IBS Município','IBS','IS','Total tributos','Status'],';');
             $idx=[];foreach($r['document']['items']??[] as $it)$idx[$it['number']]=$it;
-            foreach($d['items'] as $it){$res=$idx[$it['number']]??[];$row=[$it['number'],$it['code']??'',$it['description']??'',((string)$d['operation']['model']==='57'?(($it['nbs']??'')?:($it['ncm']??'')):($it[$nfse?'nbs':'ncm']??'')),$it['cfop']??'',$it['cst']??'',$it['cClassTrib']??'',$it['productValue']??''];foreach(['base','cbs','ibsState','ibsCity','ibs','is','total'] as $k)$row[]=$res['values'][$k]??'';$row[]=$res['status']??'PENDENTE';$row=array_map([Rtc\Helpers\Csv::class,'safeCell'],$row);fputcsv($stream,$row,';');}rewind($stream);download(stream_get_contents($stream),'text/csv; charset=utf-8',$name.'_TRIBUTOS.csv');
+            foreach($d['items'] as $it){$res=$idx[$it['number']]??[];$row=[$it['number'],$it['code']??'',$it['description']??'',(in_array((string)$d['operation']['model'],['57','66'],true)?(($it['nbs']??'')?:($it['ncm']??'')):($it[$nfse?'nbs':'ncm']??'')),$it['cfop']??'',$it['cst']??'',$it['cClassTrib']??'',$it['productValue']??''];foreach(['base','cbs','ibsState','ibsCity','ibs','is','total'] as $k)$row[]=$res['values'][$k]??'';$row[]=$res['status']??'PENDENTE';$row=array_map([Rtc\Helpers\Csv::class,'safeCell'],$row);fputcsv($stream,$row,';');}rewind($stream);download(stream_get_contents($stream),'text/csv; charset=utf-8',$name.'_TRIBUTOS.csv');
         }
         if(!$r)throw new RuntimeException('Calcule os dados atuais antes de exportar resultados oficiais.');
         if($format==='groups')download($svc->groups($r),'application/xml; charset=utf-8',$name.'_GRUPOS_SEM_AUTORIZACAO.xml');
@@ -97,4 +101,4 @@ try {
         throw new InvalidArgumentException('Formato desconhecido.');
     }
     respond(['error'=>'Ação inexistente.'],404);
-}catch(InvalidArgumentException|JsonException $e){respond(['error'=>$e->getMessage()],422);}catch(Throwable $e){respond(['error'=>$e instanceof RuntimeException?$e->getMessage():'Falha interna. Consulte os testes e a configuração local.'],503);}
+}catch(PDOException $e){respond(['error'=>'Não foi possível acessar o banco de histórico local.'],503);}catch(InvalidArgumentException|JsonException $e){respond(['error'=>$e->getMessage()],422);}catch(Throwable $e){respond(['error'=>$e instanceof RuntimeException?$e->getMessage():'Falha interna. Consulte os testes e a configuração local.'],503);}

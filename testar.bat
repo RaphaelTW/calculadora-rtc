@@ -7,12 +7,16 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\calculations.php
 if errorlevel 1 exit /b 1
-"%RTC_PHP%" tests\http.php
-if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\treatments.php
 if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\nfse.php
 if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\cte.php
+if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\nf3e.php
+if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\persistent-history.php
+if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\persistent-http.php
 if errorlevel 1 exit /b 1
 echo Testes PHP concluidos. Os testes reais exigem Apache e motores locais ativos.

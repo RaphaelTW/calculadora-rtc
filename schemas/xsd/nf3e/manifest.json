@@ -1,0 +1,13 @@
+{
+  "obtainedAt": "2026-12-15",
+  "officialPage": "https://dfe-portal.svrs.rs.gov.br/Nf3e/Documentos",
+  "packages": [
+    {
+      "source": "https://dfe-portal.svrs.rs.gov.br/NF3E/DownloadArquivoEstatico/?sistema=NF3E&tipoArquivo=2&nomeArquivo=PL_NF3E_1.00a_NT2026.004+RTC_1.02.zip",
+      "sha256": "a4849898e2b43a8e742afeda752378a9354af334880a4485b50c777e254a0836",
+      "bytes": 47920,
+      "directory": "nt2026004-1.02",
+      "title": "NF3e 1.00a / NT 2026.004 RTC 1.02"
+    }
+  ]
+}

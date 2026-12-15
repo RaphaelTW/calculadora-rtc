@@ -29,6 +29,7 @@
           "enum": [
             "55",
             "57",
+            "66",
             "91"
           ]
         },
@@ -81,6 +82,12 @@
           "type": "boolean"
         },
         "cte": {
+          "type": "object"
+        },
+        "nf3eContextConfirmed": {
+          "type": "boolean"
+        },
+        "nf3e": {
           "type": "object"
         }
       }
@@ -199,6 +206,30 @@
         "properties": {
           "items": {
             "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "properties": {
+              "model": {
+                "const": "66"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "properties": {
+              "regime": {
+                "const": "regular"
+              }
+            }
           }
         }
       }

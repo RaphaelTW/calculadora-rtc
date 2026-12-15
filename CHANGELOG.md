@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## [0.5.0] — 2026-12-15
+
+- Histórico com pesquisa por emitente, documento, chave e período, detalhes com totais, fechamento pelo fundo e cartões compactos.
+- Identidade visual local, favicon e sidebar reorganizada com versões do projeto e dos motores.
+
+- Histórico persistente local em MySQL, com datas, emitente, totais, versão do motor, detalhes somente leitura e exclusão lógica. O histórico da sessão foi mantido.
+- Duplicidade conferida pela chave de acesso, com cópia e identificação visual; registros anteriores só são desativados após confirmação. Biblioteca Puppertino 2.0.0 local aplicada à sidebar; histórico em cartões inspirados no iOS.
+- CNPJ e nome do emitente adicionados às linhas da tabela. Ver docs/HISTORICO.md para instalação, testes e limites.
+
+
+- NF3e normal 66 v1.00: leitura XML/JSON no leiaute oficial NFdet/det/detItem, valores unitário/total separados, unidades oficiais e contexto confirmado.
+- Cálculo exclusivamente no motor Regular com tipo 66; Simples bloqueado conforme rejeição real VSN-015. Catálogo, interface, histórico e exportações de simulação adaptados.
+- Schemas oficiais NT 2026.004 RTC 1.02 baixados e instalados com SHA-256. Fixture fictícia separada aprovada no XSD e em cálculo real. Exemplo da internet avaliado e rejeitado por divergências estruturais, sem correção automática.
+- Ajustes e demais cenários especiais, emissão e XML fiscal NF3e permanecem bloqueados. Conferência visual pendente por indisponibilidade do host do navegador. Detalhes em docs/NF3E.md.
+
 ## [0.4.4] — 2026-12-14
 
 - CT-e modelo 57 versão 4.00: importação XML/JSON, tomador próprio, prestação agregada e base IBS/CBS separada da carga, ICMS e valor recebido.

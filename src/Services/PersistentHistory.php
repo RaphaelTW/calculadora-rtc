@@ -1,0 +1,66 @@
+<?php
+declare(strict_types=1);
+namespace Rtc\Services;
+use Rtc\Helpers\Json;
+
+final class PersistentHistory {
+    private \PDO $db;
+    public function __construct(?\PDO $db=null){
+        if($db!==null){$this->db=$db;return;}
+        $config=is_file(ROOT.'/config/history.local.php')?require ROOT.'/config/history.local.php':[];$host=$config['history_db_host']??'127.0.0.1';
+        if(!in_array($host,['127.0.0.1','localhost'],true))throw new \RuntimeException('Histórico: banco permitido apenas nesta máquina.');
+        $name=$config['history_db_name']??'calculadora_rtc';
+        // Isolated built-in test server only; Apache always uses the configured local database.
+        $testName=getenv('RTC_TEST_HISTORY_DATABASE');
+        if(PHP_SAPI==='cli-server'&&is_string($testName)&&preg_match('/^rtc_test_[a-f0-9]{16}$/D',$testName))$name=$testName;
+        if(!preg_match('/^[A-Za-z0-9_]{1,64}$/D',$name))throw new \RuntimeException('Nome do banco de histórico inválido.');
+        try{$this->db=new \PDO('mysql:host='.$host.';port=3306;dbname='.$name.';charset=utf8mb4',(string)($config['history_db_user']??'root'),(string)($config['history_db_password']??''),[\PDO::ATTR_ERRMODE=>\PDO::ERRMODE_EXCEPTION,\PDO::ATTR_EMULATE_PREPARES=>false]);}
+        catch(\PDOException $e){throw new \RuntimeException('Histórico indisponível. Inicie o MySQL do XAMPP e instale/configure o banco do projeto.',0,$e);}
+    }
+    public static function accessKey(array $document):?string {
+        $key=$document['operation']['accessKey']??null;
+        if(!is_string($key)&&!is_int($key))return null;
+        $key=trim((string)$key);if(strlen($key)<44||strlen($key)>128||!preg_match('/^[A-Za-z0-9]+$/D',$key))return null;
+        return $key;
+    }
+    public static function identity(array $document):?string {
+        $key=self::accessKey($document);return $key===null?null:hash('sha256',strtoupper($key));
+    }
+    public function save(array $result):?array {
+        if((int)($result['totals']['calculated']??0)<1)return null;
+        $id=bin2hex(random_bytes(16));$key=self::identity($result['document']);
+        $stmt=$this->db->prepare('INSERT INTO calculos (id, documento_hash, calculado_em, ativo, resultado_json) VALUES (?, ?, ?, 1, ?)');
+        $stmt->execute([$id,$key,(new \DateTimeImmutable($result['processedAt']))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s.u'),Json::encode($result)]);
+        return ['id'=>$id];
+    }
+    public function duplicates(array $document):array {
+        $key=self::accessKey($document);if($key===null)return [];
+        // Existing rows may carry the previous identity hash. Compare their saved keys
+        // directly, so old records remain searchable without rewriting history.
+        $query=$this->db->query('SELECT id, resultado_json FROM calculos WHERE ativo=1 ORDER BY calculado_em DESC');$matches=[];
+        while($row=$query->fetch(\PDO::FETCH_ASSOC)){$result=Json::decode($row['resultado_json']);if(($savedKey=self::accessKey($result['document']??[]))!==null&&strtoupper($savedKey)===strtoupper($key)){$matches[]=self::summary($row);if(count($matches)>=50)break;}}
+        return $matches;
+    }
+    public function list():array {
+        $query=$this->db->query('SELECT id, resultado_json FROM calculos WHERE ativo=1 ORDER BY calculado_em DESC');
+        return array_map(fn($row)=>self::summary($row),$query->fetchAll(\PDO::FETCH_ASSOC));
+    }
+    private static function summary(array $row):array {
+        $r=Json::decode($row['resultado_json']);$d=$r['document'];$op=$d['operation'];$source=$d['sourceTotals']??[];$model=(string)($op['model']??'55');
+        $original=match($model){'91'=>$source['NFSe']['IBSCBS']['totCIBS']['vTotNF']??null,'57'=>$source['CTe']['vTotDFe']??$source['CTe']['vPrest']['vTPrest']??null,'66'=>$source['NF3e']['vTotDFe']??$source['NF3e']['vNF']??null,default=>$source['vNFTot']??$source['ICMSTot']['vNF']??null};
+        return ['id'=>$row['id'],'model'=>$model,'number'=>$op['number']??'','series'=>$op['series']??'','accessKey'=>self::accessKey($d),'issueDate'=>$op['issueDate']??null,'calculatedAt'=>$r['processedAt']??null,'issuerCnpj'=>$d['issuer']['CNPJ']??null,'issuerName'=>$d['issuer']['xNome']??null,'productValue'=>$r['totals']['productValue']??null,'invoiceTotal'=>$original,'ibsCbs'=>$r['totals']['ibsCbs']??null,'total'=>$r['totals']['total']??null,'complete'=>$r['totals']['complete']??false,'engine'=>$r['engine']['versaoApp']??null];
+    }
+    public function get(string $id):array {
+        self::checkId($id);$stmt=$this->db->prepare('SELECT resultado_json FROM calculos WHERE id=? AND ativo=1');$stmt->execute([$id]);$row=$stmt->fetch(\PDO::FETCH_ASSOC);
+        if(!$row)throw new \InvalidArgumentException('Cálculo não encontrado ou desativado.');return Json::decode($row['resultado_json']);
+    }
+    public function deactivate(array $ids):int {
+        if(!$ids||count($ids)>50||!array_is_list($ids))throw new \InvalidArgumentException('Selecione de 1 a 50 cálculos.');
+        foreach($ids as $id)self::checkId($id);$ids=array_values(array_unique($ids));
+        $this->db->beginTransaction();try{
+            $select=$this->db->prepare('SELECT ativo FROM calculos WHERE id=? FOR UPDATE');foreach($ids as $id){$select->execute([$id]);if((string)$select->fetchColumn()!=='1')throw new \InvalidArgumentException('Cálculo não encontrado ou já desativado. Atualize a lista.');}
+            $update=$this->db->prepare('UPDATE calculos SET ativo=0, desativado_em=UTC_TIMESTAMP(6) WHERE id=? AND ativo=1');foreach($ids as $id)$update->execute([$id]);$this->db->commit();return count($ids);
+        }catch(\Throwable $e){$this->db->rollBack();throw $e;}
+    }
+    private static function checkId(mixed $id):void {if(!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id))throw new \InvalidArgumentException('Identificador inválido.');}
+}

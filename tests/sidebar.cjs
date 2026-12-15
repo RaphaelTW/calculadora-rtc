@@ -16,3 +16,5 @@ toggle.onclick();assert(classes.has('collapsed'));assert.equal(toggle.attributes
 media.matches=true;media.change();toggle.onclick();assert(classes.has('mobile-menu-open'));assert.equal(toggle.attributes['aria-expanded'],'true');
 events.hashchange();assert(!classes.has('mobile-menu-open'));
 console.log('OK menu mobile: botão fechar, fundo, navegação, Escape e troca de largura; recolhimento desktop preservado.');
+
+const crypto=require("node:crypto"),pManifest=JSON.parse(fs.readFileSync("assets/vendor/puppertino/manifest.json","utf8"));for(const [name,sha] of Object.entries(pManifest.files))assert.equal(crypto.createHash("sha256").update(fs.readFileSync("assets/vendor/puppertino/"+name)).digest("hex"),sha);assert(fs.readFileSync("index.php","utf8").includes("p-sidebar p-sidebar-touch"));console.log("OK Puppertino 2.0.0 local e integridade conferida");

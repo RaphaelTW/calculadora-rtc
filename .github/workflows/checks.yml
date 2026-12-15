@@ -34,3 +34,5 @@ jobs:
           node tests/catalog.cjs
           node tests/nfse.cjs
           node tests/cte.cjs
+          node tests/nf3e.cjs
+          node tests/persistent-history.cjs
