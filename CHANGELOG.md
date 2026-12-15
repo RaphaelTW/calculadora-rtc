@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## [0.5.1] — 2026-12-15
+
+- Histórico mais compacto, datas ao lado da chave quando há espaço e botão de exclusão destacado.
+- Logo atualizado; cabeçalho reúne nome e descrição simples de cada tela, com navegação adaptada para celular.
+- Visão geral simplificada e botão de limpar simulação movido para o cartão de importação, com destaque nos temas.
+- Testes de interface, histórico e navegação aprovados; conferência visual e acessibilidade reais permanecem pendentes.
+
 ## [0.5.0] — 2026-12-15
 
 - Histórico com pesquisa por emitente, documento, chave e período, detalhes com totais, fechamento pelo fundo e cartões compactos.

@@ -140,3 +140,58 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 /* Aproxima a marca e a navegação do topo da barra lateral. */
 #sidebar{padding-top:20px}
 #sidebar nav{margin-top:18px}
+
+/* Cartões do histórico com menos espaço entre as informações. */
+.persistent-list{gap:8px}
+.persistent-record{padding:9px 10px;border-radius:12px}
+.persistent-record-head{gap:3px}
+.persistent-record-head h2{font-size:14px}
+.persistent-state{padding:3px 7px}
+.persistent-head-right .persistent-key{padding:2px 6px}
+.persistent-meta{margin-top:5px;gap:5px}
+.persistent-issuer{margin-top:5px;padding:4px 7px}
+.persistent-values{gap:5px;margin:6px 0}
+.persistent-record-foot{padding-top:5px}
+.persistent-actions .button{min-height:28px;padding:4px 8px}
+.persistent-actions [data-persistent-disable]{color:#a52222;border-color:#bc3e3e;background:#fff3f2}
+.persistent-actions [data-persistent-disable]:hover{color:#7f1616;background:#ffe1de}
+:root[data-appearance=dark] .persistent-actions [data-persistent-disable]{color:#ffd3cf;border-color:#ff9d93;background:#512c2a}
+:root[data-appearance=dark] .persistent-actions [data-persistent-disable]:hover{color:#fff;background:#773c37}
+:root[data-appearance=contrast] .persistent-actions [data-persistent-disable]{color:#fff;border-color:#fff;background:#000;border-style:dashed}
+@media(max-width:480px){.persistent-record{padding:8px}.persistent-values{gap:4px;margin:6px 0}}
+
+/* Chave e datas compartilham a mesma linha quando há espaço. */
+.persistent-record-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 12px}
+.persistent-record-head>div:first-child{grid-column:1/-1}
+.persistent-head-right{width:auto;min-width:0}
+.persistent-meta{margin:0;align-self:center}
+@media(max-width:600px){.persistent-record-head{grid-template-columns:minmax(0,1fr)}.persistent-record-head>div:first-child{grid-column:auto}.persistent-head-right{width:100%}.persistent-meta{margin-top:2px}}
+/* A quebra acompanha a largura do cartão, inclusive em grades com várias colunas. */
+.persistent-record{container-type:inline-size}
+@container(max-width:600px){.persistent-record-head{grid-template-columns:minmax(0,1fr)}.persistent-record-head>div:first-child{grid-column:auto}.persistent-head-right{width:100%}.persistent-meta{margin-top:2px}}
+
+/* Marca e contexto da página no cabeçalho. */
+.brand{background:transparent;padding:0;justify-content:center}
+.brand-logo{max-width:125px}
+.header-page-copy{min-width:0}
+.header-page-title{margin:0;font-size:14px;letter-spacing:0;line-height:1.3}
+.header-page-subtitle{margin:3px 0 0;font-size:11px;line-height:1.35;color:var(--muted)}
+.page-heading-actions{justify-content:flex-end;margin-bottom:18px}
+@media(max-width:760px){
+ .app-header{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 8px}
+ .header-location{display:contents}
+ .header-location #toggle-menu{grid-column:1;grid-row:1}
+ .header-tools{grid-column:2;grid-row:1}
+ .header-page-copy{grid-column:1/-1;grid-row:2;padding:3px 4px 2px}
+ .header-page-title{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:normal;border:0;font-size:13px}
+ .header-page-subtitle{font-size:11px}
+}
+
+.import-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.import-heading .tabs{flex:1;min-width:0;margin:0}
+.clear-simulation{flex:none;color:#982b21;background:#fff0ee;border-color:#ce5f55}
+.clear-simulation:hover{color:#751c15;background:#ffe1dd}
+:root[data-appearance=dark] .clear-simulation{color:#ffd3cf;background:#512c2a;border-color:#ff9d93}
+:root[data-appearance=dark] .clear-simulation:hover{color:#fff;background:#773c37}
+:root[data-appearance=contrast] .clear-simulation{color:#fff;background:#000;border:2px dashed #fff}
+@media(max-width:760px){.import-heading{flex-wrap:wrap;gap:10px}.import-heading .tabs{flex:1 1 100%;overflow-x:auto}.clear-simulation{margin-left:auto}}

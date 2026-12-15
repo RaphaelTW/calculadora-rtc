@@ -78,3 +78,17 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - Sidebar: marca e navegação aproximadas do topo; rótulo “Área de trabalho” removido. Sintaxe PHP e testes automatizados da sidebar passaram; inspeção visual em navegador pendente.
 
 - Release v0.5.0 (15/12/2026): suíte PHP completa aprovada com motores Regular/Simples reais, validações XSD e histórico MySQL/HTTP isolado; todas as suítes JavaScript aprovadas, incluindo os filtros e a sidebar. Testes simulados permanecem identificados. Revisão visual e axe real do histórico permanecem pendentes.
+
+- Histórico: espaçamentos dos cartões reduzidos e ação Excluir destacada para os temas claro, escuro e contraste. Logo substituído pelo arquivo fornecido; integridade da cópia e acesso HTTP conferidos. Testes de histórico/sidebar passaram; inspeção visual em navegador pendente.
+
+- Datas do histórico posicionadas ao lado da chave quando a largura do cartão permite, com quebra responsiva em cartões estreitos. Testes de histórico e sintaxe JavaScript passaram; conferência visual pendente.
+
+- Logo atualizado com a versão mais recente fornecida; cópia verificada por SHA-256, Apache retornou HTTP 200 e teste da sidebar passou. Conferência visual pendente.
+
+- Cabeçalho reúne título e descrição de cada tela em linguagem simples; títulos repetidos foram removidos, mantendo os botões de ação. Marca menor e sem fundo branco. Testes de navegação, sidebar, histórico, frontend e sintaxe passaram; Apache confirmou a página. Inspeção visual e acessibilidade reais permanecem pendentes.
+
+- Visão geral: removidos botão duplicado de nova simulação e cartões da simulação atual; acesso pela calculadora mantido. Testes frontend e cabeçalho e sintaxe PHP aprovados; inspeção visual pendente.
+
+- Calculadora: botão Limpar simulação movido para o cartão de importação e destacado nos três temas, preservando a confirmação existente. Teste frontend e sintaxe PHP passaram; conferência visual pendente.
+
+- Preparação da v0.5.1: testes de frontend, cabeçalho, histórico e sidebar, além das verificações de sintaxe PHP e JavaScript, aprovados. Verificação visual e acessibilidade reais continuam pendentes.

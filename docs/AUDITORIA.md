@@ -299,3 +299,17 @@ Identificado conflito determinístico: Bootstrap 6 define `.check` com largura/a
 - Ajuste de espaçamento e remoção de rótulo da sidebar: lint PHP e testes da sidebar passaram; inspeção visual em navegador pendente.
 
 - Preparação da v0.5.0: `testar.bat` e todas as suítes `tests/*.cjs` passaram, incluindo motores reais, XSD e MySQL/HTTP isolado. Não houve validação visual ou de acessibilidade real nesta sessão; limites dos documentos e exportação permanecem conforme acima.
+
+- Ajuste visual dos cartões e troca do logo: testes automatizados de histórico e sidebar passaram; imagem conferida por SHA-256 e Apache (HTTP 200). Revisão visual dos três temas permanece pendente.
+
+- Histórico: ajuste responsivo de posição das datas; testes de histórico e sintaxe JavaScript passaram, sem inspeção visual em navegador nesta sessão.
+
+- Substituição do logo: integridade da cópia e disponibilidade no Apache conferidas; teste automatizado da sidebar aprovado. Conferência visual pendente.
+
+- Ajuste visual de cabeçalho e marca: testes de rotas, sidebar, frontend e histórico passaram e página foi servida pelo Apache. Conferência visual e avaliação de acessibilidade reais ainda pendentes.
+
+- Visão geral simplificada sem alterar cálculo ou histórico; testes de apresentação e sintaxe PHP passaram. Revisão visual pendente.
+
+- Ajuste visual do botão de limpeza: teste frontend e sintaxe PHP passaram; verificação visual em navegador pendente.
+
+- Release v0.5.1: testes de frontend, cabeçalho, histórico e sidebar e sintaxe PHP/JavaScript passaram. Nenhuma nova validação visual ou de acessibilidade real foi realizada nesta etapa.
