@@ -20,17 +20,19 @@ final class XmlImportService {
     }
     public function import(string $xml): array {
         $dom=self::parse($xml);$root=$dom->documentElement;
+        if(in_array($root->localName,['BPe','bpeProc'],true)&&$root->namespaceURI===BpeImportService::NS)return (new BpeImportService())->import($dom);
         if(in_array($root->localName,['NF3e','nf3eProc'],true)&&$root->namespaceURI===Nf3eImportService::NS)return (new Nf3eImportService())->import($dom);
         if(in_array($root->localName,['CTe','cteProc'],true)&&$root->namespaceURI===CteImportService::NS)return (new CteImportService())->import($dom);
         if($root->localName==='NFSe'&&$root->namespaceURI===NfseImportService::NS)return (new NfseImportService())->import($dom);
-        if(!in_array($root->localName,['NFe','nfeProc'],true)||$root->namespaceURI!==self::NS)throw new \InvalidArgumentException('Esperado NFe ou nfeProc (NF-e modelo 55), CTe ou cteProc (CT-e 57), NF3e ou nf3eProc (66), ou NFSe nacional, no namespace oficial.');
+        if(!in_array($root->localName,['NFe','nfeProc'],true)||$root->namespaceURI!==self::NS)throw new \InvalidArgumentException('Esperado NFe ou nfeProc (NF-e 55 ou NFC-e 65), BPe ou bpeProc (63), CTe ou cteProc (CT-e 57), NF3e ou nf3eProc (66), ou NFSe nacional, no namespace oficial.');
         $xp=new \DOMXPath($dom);$xp->registerNamespace('n',self::NS);
         $inf=$xp->query('/n:NFe/n:infNFe|/n:nfeProc/n:NFe/n:infNFe');
         if($inf->length!==1)throw new \InvalidArgumentException('Exatamente uma NF-e é exigida.');$inf=$inf->item(0);
-        $get=fn(string $path,?\DOMNode $ctx=null)=>($v=$xp->query($path,$ctx??$inf))->length?$v->item(0)->textContent:null;
-        if($get('n:ide/n:mod')!=='55')throw new \InvalidArgumentException('Somente NF-e modelo 55 é aceita.');
+        $get=static function(string $path,?\DOMNode $ctx=null)use($xp,$inf):?string{$v=$xp->query($path,$ctx??$inf);if($v->length>1)throw new \InvalidArgumentException('Campo NF-e/NFC-e duplicado: '.$path);return $v->length?$v->item(0)->textContent:null;};
+        $model=$get('n:ide/n:mod');if(!in_array($model,['55','65'],true))throw new \InvalidArgumentException('Suportadas NF-e 55 e NFC-e 65.');
+        if($model==='65'&&$inf->getAttribute('versao')!=='4.00')throw new \InvalidArgumentException('NFC-e exige leiaute 4.00.');
         $d=Document::blank();
-        $d['operation']=array_replace($d['operation'],['number'=>$get('n:ide/n:nNF'),'series'=>$get('n:ide/n:serie'),'accessKey'=>preg_replace('/^NFe/','',$inf->getAttribute('Id')),'issueDate'=>$get('n:ide/n:dhEmi'),'factDate'=>$get('n:ide/n:dhEmi'),'nature'=>$get('n:ide/n:natOp'),'type'=>$get('n:ide/n:tpNF'),'purpose'=>$get('n:ide/n:finNFe'),'crt'=>$get('n:emit/n:CRT'),'delivery'=>$get('n:entrega/n:xLgr')]);
+        $d['operation']=array_replace($d['operation'],['model'=>$model,'number'=>$get('n:ide/n:nNF'),'series'=>$get('n:ide/n:serie'),'accessKey'=>preg_replace('/^NFe/','',$inf->getAttribute('Id')),'issueDate'=>$get('n:ide/n:dhEmi'),'factDate'=>$get('n:ide/n:dhEmi'),'nature'=>$get('n:ide/n:natOp'),'type'=>$get('n:ide/n:tpNF'),'purpose'=>$get('n:ide/n:finNFe'),'crt'=>$get('n:emit/n:CRT'),'delivery'=>$get('n:entrega/n:xLgr')]);
         foreach(['issuer'=>'emit','recipient'=>'dest'] as $key=>$tag){$el=$xp->query('n:'.$tag,$inf)->item(0);$d[$key]=$el?self::tree($el):[];}
         $map=['code'=>'cProd','description'=>'xProd','ncm'=>'NCM','cest'=>'CEST','cfop'=>'CFOP','gtin'=>'cEAN','unit'=>'uCom','quantity'=>'qCom','unitPrice'=>'vUnCom','productValue'=>'vProd','freight'=>'vFrete','insurance'=>'vSeg','discount'=>'vDesc','other'=>'vOutro','taxGtin'=>'cEANTrib','taxUnit'=>'uTrib','taxQuantity'=>'qTrib','taxUnitPrice'=>'vUnTrib'];
         foreach($xp->query('n:det',$inf) as $det){

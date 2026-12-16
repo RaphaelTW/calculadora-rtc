@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- FIXTURE SINTETICA, SEM ASSINATURA VALIDA OU AUTORIZACAO. -->
+<BPe xmlns="http://www.portalfiscal.inf.br/bpe"><infBPe versao="1.00" Id="BPe00000000000000000000000000000000000000000000">
+<ide><cUF>35</cUF><tpAmb>2</tpAmb><mod>63</mod><serie>1</serie><nBP>123</nBP><cBP>00000001</cBP><cDV>0</cDV><modal>1</modal><dhEmi>2026-12-11T10:00:00-03:00</dhEmi><tpEmis>1</tpEmis><verProc>FIXTURE</verProc><tpBPe>0</tpBPe><indPres>1</indPres><UFIni>SP</UFIni><cMunIni>3550308</cMunIni><UFFim>SP</UFFim><cMunFim>3509502</cMunFim></ide>
+<emit><CNPJ>00000000000000</CNPJ><IE>123456789</IE><xNome>EMITENTE FICTICIO</xNome><CRT>3</CRT><enderEmit><xLgr>RUA TESTE</xLgr><nro>1</nro><xBairro>CENTRO</xBairro><cMun>3550308</cMun><xMun>SAO PAULO</xMun><CEP>01001000</CEP><UF>SP</UF></enderEmit></emit>
+<infPassagem><cLocOrig>001</cLocOrig><xLocOrig>SAO PAULO</xLocOrig><cLocDest>002</cLocDest><xLocDest>CAMPINAS</xLocDest><dhEmb>2026-12-12T10:00:00-03:00</dhEmb><dhValidade>2026-12-13T10:00:00-03:00</dhValidade></infPassagem>
+<infViagem><cPercurso>1</cPercurso><xPercurso>TRAJETO FICTICIO</xPercurso><tpViagem>00</tpViagem><tpServ>1</tpServ><tpAcomodacao>1</tpAcomodacao><tpTrecho>1</tpTrecho><dhViagem>2026-12-12T10:00:00-03:00</dhViagem></infViagem>
+<infValorBPe><vBP>220.00</vBP><vBPLiq>200.00</vBPLiq><vDesconto>0.00</vDesconto><vPgto>220.00</vPgto><vTroco>0.00</vTroco><Comp><tpComp>01</tpComp><vComp>220.00</vComp></Comp></infValorBPe>
+<imp><ICMS><ICMS00><CST>00</CST><vBC>220.00</vBC><pICMS>0.00</pICMS><vICMS>0.00</vICMS></ICMS00></ICMS><IBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib><gIBSCBS><vBC>200.00</vBC><gIBSUF><pIBSUF>0.10</pIBSUF><vIBSUF>0.20</vIBSUF></gIBSUF><gIBSMun><pIBSMun>0.00</pIBSMun><vIBSMun>0.00</vIBSMun></gIBSMun><vIBS>0.20</vIBS><gCBS><pCBS>0.90</pCBS><vCBS>1.80</vCBS></gCBS></gIBSCBS></IBSCBS><vTotDFe>222.00</vTotDFe></imp><pag><tPag>01</tPag><vPag>220.00</vPag></pag></infBPe>
+<infBPeSupl><qrCodBPe>https://example.invalid/?chBPe=00000000000000000000000000000000000000000000&amp;tpAmb=2</qrCodBPe></infBPeSupl><ns0:Signature xmlns:ns0="http://www.w3.org/2000/09/xmldsig#">
+    <ns0:SignedInfo>
+      <ns0:CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" />
+      <ns0:SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" />
+      <ns0:Reference URI="#NF3e00000000000000000000000000000000000000000000">
+        <ns0:Transforms>
+          <ns0:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" />
+          <ns0:Transform Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" />
+        </ns0:Transforms>
+        <ns0:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1" />
+        <ns0:DigestValue>AA==</ns0:DigestValue>
+      </ns0:Reference>
+    </ns0:SignedInfo>
+    <ns0:SignatureValue>AA==</ns0:SignatureValue>
+    <ns0:KeyInfo>
+      <ns0:X509Data>
+        <ns0:X509Certificate>AA==</ns0:X509Certificate>
+      </ns0:X509Data>
+    </ns0:KeyInfo>
+  </ns0:Signature>
+</BPe>

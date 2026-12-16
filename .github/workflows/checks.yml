@@ -35,4 +35,5 @@ jobs:
           node tests/nfse.cjs
           node tests/cte.cjs
           node tests/nf3e.cjs
+          node tests/consumer-tickets.cjs
           node tests/persistent-history.cjs

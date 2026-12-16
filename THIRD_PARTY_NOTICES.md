@@ -47,3 +47,5 @@ Schemas CT-e 4.00: pacotes oficiais NT 2026.004 RTC 1.01 e NT 2026.005 RTC SN 1.
 Schemas NF3e 1.00a / NT 2026.004 RTC 1.02: pacote oficial público da SVRS, obtido separadamente. Origem e SHA-256 em schemas/xsd/nf3e/manifest.json; arquivos preservados sem modificações e sob seus termos originais.
 
 Puppertino 2.0.0 — CSS local, licença MIT; fontes e SHA-256 em assets/vendor/puppertino/manifest.json.
+
+Schemas BP-e: pacote oficial SVRS NT 2026.004 RTC 1.02, preservado sem alteração, com manifesto e instalador em schemas/xsd/bpe e scripts/instalar-xsd-bpe.ps1. Mantém os termos do publicador; não é código próprio sob MIT.

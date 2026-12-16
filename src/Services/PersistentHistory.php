@@ -47,7 +47,7 @@ final class PersistentHistory {
     }
     private static function summary(array $row):array {
         $r=Json::decode($row['resultado_json']);$d=$r['document'];$op=$d['operation'];$source=$d['sourceTotals']??[];$model=(string)($op['model']??'55');
-        $original=match($model){'91'=>$source['NFSe']['IBSCBS']['totCIBS']['vTotNF']??null,'57'=>$source['CTe']['vTotDFe']??$source['CTe']['vPrest']['vTPrest']??null,'66'=>$source['NF3e']['vTotDFe']??$source['NF3e']['vNF']??null,default=>$source['vNFTot']??$source['ICMSTot']['vNF']??null};
+        $original=match($model){'63'=>$source['BPe']['vTotDFe']??$source['BPe']['infValorBPe']['vBP']??null,'91'=>$source['NFSe']['IBSCBS']['totCIBS']['vTotNF']??null,'57'=>$source['CTe']['vTotDFe']??$source['CTe']['vPrest']['vTPrest']??null,'66'=>$source['NF3e']['vTotDFe']??$source['NF3e']['vNF']??null,default=>$source['vNFTot']??$source['ICMSTot']['vNF']??null};
         return ['id'=>$row['id'],'model'=>$model,'number'=>$op['number']??'','series'=>$op['series']??'','accessKey'=>self::accessKey($d),'issueDate'=>$op['issueDate']??null,'calculatedAt'=>$r['processedAt']??null,'issuerCnpj'=>$d['issuer']['CNPJ']??null,'issuerName'=>$d['issuer']['xNome']??null,'productValue'=>$r['totals']['productValue']??null,'invoiceTotal'=>$original,'ibsCbs'=>$r['totals']['ibsCbs']??null,'total'=>$r['totals']['total']??null,'complete'=>$r['totals']['complete']??false,'engine'=>$r['engine']['versaoApp']??null];
     }
     public function get(string $id):array {

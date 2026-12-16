@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.6.0] — 2026-12-16
+
+- Leitura XML NFC-e 65 v4.00 e BP-e 63 v1.00 normal, preservando modelo e totais nativos; cálculo real nos motores oficiais Regular e Simples testado com fixtures fictícias.
+- XSD BP-e oficial instalado por manifesto/hash, fixtures dos novos modelos aprovadas em XSD e testes de regressão executados. Limites, instalação e pendências em docs/NFCE_BPE.md.
+
 ## [0.5.1] — 2026-12-15
 
 - Histórico mais compacto, datas ao lado da chave quando há espaço e botão de exclusão destacado.

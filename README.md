@@ -140,3 +140,5 @@ Produtos e Nota ficam lado a lado no início do resumo, seguidos por Frete e Des
 Em **Classificações tributárias**, as datas são preenchidas como `dd-mm-yyyy` (ex.: `14-12-2026`) e enviadas à API no formato ISO exigido pelo contrato. O seletor **API do catálogo** escolhe apenas os catálogos consultados; não altera o documento, resultados ou regime da simulação. Para mudar o motor de cálculo, use **Regime de apuração** em Dados da operação, na Calculadora. **Atualizar cache** refaz a consulta ao motor local, sem recalcular a nota.
 
 Teste dos catálogos e datas: `node tests/catalog.cjs`. As verificações normais usam DOM/respostas simulados e contratos locais. A variável de ambiente `RTC_TEST_CATALOG_REAL=1` habilita também duas consultas reais via Apache, exigindo ambos os motores locais; o teste cria sua própria sessão e não calcula tributos.
+
+Leitura de **NFC-e (65)** e **BP-e normal (63)**: instalação dos schemas, testes e limites em [docs/NFCE_BPE.md](docs/NFCE_BPE.md). BP-e aéreo/metropolitano e substituição permanecem fora do escopo. Os novos modelos não oferecem geração de XML fiscal.

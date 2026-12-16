@@ -1,0 +1,9 @@
+{
+  "packages": [
+    {
+      "directory": "nt2026004-1.02",
+      "source": "https://dfe-portal.svrs.rs.gov.br/BPE/DownloadArquivoEstatico/?sistema=BPE&tipoArquivo=2&nomeArquivo=PL_BPe_100b_NT2026.004%20RTC%201.02.zip",
+      "sha256": "F2F464729A2073A936E047E212E13891BFFB151D07CE72AFAA337719A96608AB"
+    }
+  ]
+}

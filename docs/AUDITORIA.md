@@ -313,3 +313,5 @@ Identificado conflito determinístico: Bootstrap 6 define `.check` com largura/a
 - Ajuste visual do botão de limpeza: teste frontend e sintaxe PHP passaram; verificação visual em navegador pendente.
 
 - Release v0.5.1: testes de frontend, cabeçalho, histórico e sidebar e sintaxe PHP/JavaScript passaram. Nenhuma nova validação visual ou de acessibilidade real foi realizada nesta etapa.
+
+- 16/12/2026 — NFC-e/BP-e: revisão dos importadores, validação dos modelos, base/receita, confirmações, exportações e histórico. DTD/XXE/namespace falso bloqueados; valores em strings e XML original preservado pelo fluxo existente. BP-e usa somente a base IBS/CBS explícita; prestações e valores pagos não viram base. Suíte PHP completa e regressões passaram, com 32 verificações específicas e todas as suítes JavaScript. Fixtures fictícias aprovadas em XSD, cálculos reais nos dois motores; não implica assinatura válida ou autorização. Exportações fiscais dos novos modelos bloqueadas. Inspeção visual e validação com XML reais do usuário pendentes. Ver NFCE_BPE.md.

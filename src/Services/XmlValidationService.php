@@ -30,6 +30,13 @@ final class XmlValidationService {
             $errors=array_map(fn($e)=>['line'=>$e->line,'message'=>trim($e->message)],libxml_get_errors());libxml_clear_errors();libxml_use_internal_errors($previous);
             return ['valid'=>$valid,'errors'=>$errors,'schema'=>'NFS-e nacional v'.$version,'scope'=>'Estrutura original NFS-e; não verifica assinatura criptográfica nem autorização.'];
         }
+        if(!$groups&&$dom->documentElement->namespaceURI===BpeImportService::NS){
+            $name=$dom->documentElement->localName;if(!in_array($name,['BPe','bpeProc'],true))throw new \InvalidArgumentException('Raiz BP-e não suportada.');
+            $schema=ROOT.'/schemas/xsd/bpe/nt2026004-1.02/'.($name==='bpeProc'?'procBPe':'bpe').'_v1.00.xsd';
+            if(!is_file($schema))throw new \RuntimeException('XSD BP-e não instalado; execute scripts/instalar-xsd-bpe.ps1.');
+            $prev=libxml_use_internal_errors(true);libxml_clear_errors();$valid=$dom->schemaValidate($schema,LIBXML_NONET);$errors=array_map(fn($e)=>['line'=>$e->line,'message'=>trim($e->message)],libxml_get_errors());libxml_clear_errors();libxml_use_internal_errors($prev);
+            return ['valid'=>$valid,'errors'=>$errors,'schema'=>'BP-e 1.00b / NT 2026.004 RTC 1.02','scope'=>'Estrutura original; não verifica assinatura criptográfica nem autorização.'];
+        }
         if(!$groups&&$dom->documentElement->localName==='nfeProc'){
             $xp=new \DOMXPath($dom);$xp->registerNamespace('n',XmlImportService::NS);$nfe=$xp->query('/n:nfeProc/n:NFe')->item(0);
             if(!$nfe)throw new \InvalidArgumentException('NF-e não encontrada.');$copy=new \DOMDocument();$copy->appendChild($copy->importNode($nfe,true));$dom=$copy;
