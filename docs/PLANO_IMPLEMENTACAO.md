@@ -134,3 +134,5 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - 16/12/2026 — Novos envios acumulam no lote; XML repetido exige escolha explícita (adicionar novamente/substituir/cancelar só arquivo). Identificação por hash ou chave/modelo, independente do nome. Substituição valida alvo e limites antes de gravar, bloqueia conferência aberta e preserva demais documentos/histórico. Testes HTTP reais com banco isolado e JS simulados aprovados; validação visual pendente por indisponibilidade do navegador.
 
 - 0.9.9 — Histórico em lista responsiva; documentos salvos ocultos da lista operacional do lote. Rodapés exibem apenas valores e orientação junto à identificação. Testes automatizados aprovados; inspeção visual pendente pela indisponibilidade da ferramenta de navegador.
+
+- 0.9.10 — Histórico carrega os 10 cálculos mais recentes por página via SQL, com filtros globais e controles Puppertino. Respostas atrasadas são ignoradas. Testes automatizados aprovados; inspeção visual pendente pela indisponibilidade da ferramenta de navegador.

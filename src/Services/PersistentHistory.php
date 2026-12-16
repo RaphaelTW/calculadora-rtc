@@ -41,6 +41,25 @@ final class PersistentHistory {
         while($row=$query->fetch(\PDO::FETCH_ASSOC)){$result=Json::decode($row['resultado_json']);if(($savedKey=self::accessKey($result['document']??[]))!==null&&strtoupper($savedKey)===strtoupper($key)){$matches[]=self::summary($row);if(count($matches)>=50)break;}}
         return $matches;
     }
+    public function page(int $page=1,string $search='',string $start='',string $end='',string $dateType='issueDate'):array {
+        if($page<1||$page>1000000||mb_strlen($search)>200||!in_array($dateType,['issueDate','calculatedAt'],true))throw new \InvalidArgumentException('Filtros de histórico inválidos.');
+        foreach([$start,$end] as $day)if($day!==''&&(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$day)||!checkdate((int)substr($day,5,2),(int)substr($day,8,2),(int)substr($day,0,4))))throw new \InvalidArgumentException('Data inválida.');
+        if($start!==''&&$end!==''&&$start>$end)throw new \InvalidArgumentException('A data inicial deve ser anterior à final.');
+        $j=fn($path)=>"COALESCE(JSON_UNQUOTE(JSON_EXTRACT(resultado_json, '$.".$path."')), '')";
+        $where=['ativo=1'];$params=[];$date=$j($dateType==='issueDate'?'document.operation.issueDate':'processedAt');
+        $local="DATE(CONVERT_TZ(STR_TO_DATE(LEFT($date,19), '%Y-%m-%dT%H:%i:%s'), CASE WHEN RIGHT($date,1)='Z' THEN '+00:00' ELSE SUBSTRING($date,20,6) END, '-03:00'))";
+        if($start!==''){$where[]="$local >= ?";$params[]=$start;}if($end!==''){$where[]="$local <= ?";$params[]=$end;}
+        if(trim($search)!==''){
+            $model=$j('document.operation.model');$number=$j('document.operation.number');
+            $label="CASE $model WHEN '55' THEN 'NF-e' WHEN '65' THEN 'NFC-e' WHEN '91' THEN 'NFS-e' WHEN '57' THEN 'CT-e' WHEN '97' THEN 'CT-e Simplificado' WHEN '63' THEN 'BP-e' WHEN '66' THEN 'NF3e' ELSE $model END";
+            $fields=[$j('document.issuer.xNome'),$j('document.issuer.CNPJ'),"CONCAT($label, ' ', $number)",$j('document.operation.accessKey'),"DATE_FORMAT($local, '%d/%m/%Y')"];
+            $needle=preg_replace('/[^\p{L}\p{N}]/u','',mb_strtolower($search));
+            $or=[];foreach($fields as $field){$or[]="REGEXP_REPLACE(LOWER($field), '[^[:alnum:]]', '') COLLATE utf8mb4_unicode_ci LIKE ?";$params[]='%'.$needle.'%';}$where[]='('.implode(' OR ',$or).')';
+        }
+        $sql=implode(' AND ',$where);$count=$this->db->prepare('SELECT COUNT(*) FROM calculos WHERE '.$sql);$count->execute($params);$total=(int)$count->fetchColumn();$pages=max(1,(int)ceil($total/10));$page=min($page,$pages);$offset=($page-1)*10;
+        $query=$this->db->prepare('SELECT id, resultado_json FROM calculos WHERE '.$sql.' ORDER BY calculado_em DESC, id DESC LIMIT 10 OFFSET '.$offset);$query->execute($params);
+        return ['records'=>array_map(fn($row)=>self::summary($row),$query->fetchAll(\PDO::FETCH_ASSOC)),'page'=>$page,'pages'=>$pages,'total'=>$total,'pageSize'=>10];
+    }
     public function list():array {
         $query=$this->db->query('SELECT id, resultado_json FROM calculos WHERE ativo=1 ORDER BY calculado_em DESC, id DESC');
         return array_map(fn($row)=>self::summary($row),$query->fetchAll(\PDO::FETCH_ASSOC));

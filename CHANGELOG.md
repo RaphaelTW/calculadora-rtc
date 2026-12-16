@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.9.10] — 2026-12-16
+
+- Histórico carrega os 10 cálculos mais recentes por página via SQL, com filtros globais e controles Puppertino. Respostas atrasadas são ignoradas.
+- Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+
 ## [0.9.9] — 2026-12-16
 
 - Histórico em lista responsiva; documentos salvos ocultos da lista operacional do lote. Rodapés exibem apenas valores e orientação junto à identificação.

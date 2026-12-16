@@ -23,4 +23,11 @@ ok($history->deactivate([$id])===1&&$history->list()===[]&&$history->duplicates(
 ok((int)$db->query('SELECT COUNT(*) FROM calculos WHERE ativo=1')->fetchColumn()===0&&(int)$db->query('SELECT COUNT(*) FROM calculos')->fetchColumn()===2,'Registro desativado permanece no MySQL com ativo=0');
 try{$history->get($id);throw new RuntimeException('Detalhe desativado deveria falhar');}catch(InvalidArgumentException){ok(true,'Detalhes de registro desativado não aparecem no histórico ativo');}
 $failed=$result;$failed['totals']['calculated']=0;ok($history->save($failed)===null,'Falha sem itens calculados não gera histórico permanente');
+for($i=1;$i<=23;$i++){$paged=$result;$paged['document']['operation']['number']=(string)$i;$paged['document']['issuer']['xNome']=$i===1?'EMITENTE ÚNICO':'OUTRO EMITENTE';$history->save($paged);}
+$first=$history->page();$second=$history->page(2);$last=$history->page(3);ok($first['total']===23&&count($first['records'])===10&&count($second['records'])===10&&count($last['records'])===3,'Paginação SQL retorna 10, 10 e 3 resultados');
+ok($first['records'][0]['number']==='23'&&$last['records'][2]['number']==='1','Ordenação estável traz últimos registros primeiro');
+ok($history->page(1,'emitente unico')['total']===1,'Busca com acentos consulta registros além da primeira página');
+ok($history->page(99)['page']===3,'Página excedente é ajustada após exclusões');
+ok($history->page(1,'NF-e 23')['total']===1,'Busca por sigla e número usa parâmetros no banco');
+foreach([[-1,'','',''],[1,'','2026-13-01',''],[1,'','2026-12-20','2026-12-01']] as $args){try{$history->page(...$args);throw new RuntimeException('Filtro deveria falhar');}catch(InvalidArgumentException){ok(true,'Paginação rejeita página ou data inválida');}}
 echo "$count verificações MySQL em tabela temporária passaram.\n";

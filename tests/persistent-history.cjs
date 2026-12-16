@@ -18,7 +18,7 @@ assert.equal(search('fictício'),'def');assert.equal(search('NF-e 123'),'abc,def
 assert.equal(sandbox.historyDay('2026-12-16T01:30:00Z'),'2026-12-15');
 vm.runInContext(`persistentDetails({document:{operation:{model:'55'},sourceTotals:{ICMSTot:{vNF:'220.00'}},items:[{number:'1',values:{ibsCbs:'2.00'}}]},totals:{ibsCbs:'2.00',complete:true,items:1}})`,sandbox);
 const detail=fields['#persistent-history-detail'].innerHTML;assert(detail.includes('<tfoot>')&&detail.includes('Valor Total da Nota')&&detail.includes('R$ 220,00')&&detail.includes('Total IBS + CBS')&&detail.includes('R$ 2,00'));
-const handlers={};for(const id of ['persistent-search','persistent-date-start','persistent-date-end','persistent-date-type','persistent-clear-filters','persistent-history-output'])fields['#'+id]={value:'',addEventListener(type,fn){handlers[id+type]=fn}};
+const handlers={};for(const id of ['persistent-search','persistent-date-start','persistent-date-end','persistent-date-type','persistent-clear-filters','persistent-history-output','persistent-pagination'])fields['#'+id]={value:'',addEventListener(type,fn){handlers[id+type]=fn}};
 const dialog=fields['#persistent-history-dialog'];dialog.addEventListener=(type,fn)=>handlers.dialogClick=fn;dialog.getBoundingClientRect=()=>({left:10,right:100,top:10,bottom:100});dialog.close=()=>dialog.closed=true;
 sandbox.bindPersistentHistory();handlers.dialogClick({target:dialog,clientX:50,clientY:50});assert(!dialog.closed);handlers.dialogClick({target:dialog,clientX:5,clientY:50});assert(dialog.closed);
 console.log('OK filtros por documento, emitente, chave e período; rodapé e fechamento externo');
