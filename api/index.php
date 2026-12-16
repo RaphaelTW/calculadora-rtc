@@ -43,6 +43,13 @@ try {
     if($action==='batch-close')respond(Rtc\Services\XmlBatch::restore());
     if($action==='batch-confirm'){Rtc\Services\XmlBatch::confirm($input['id']??'',documentInput($input));respond(Rtc\Services\XmlBatch::restore());}
     if($action==='batch-calculate')respond(Rtc\Services\XmlBatch::calculate($input['id']??''));
+    if($action==='batch-save')respond(Rtc\Services\XmlBatch::saveHistory($input['id']??''));
+    if($action==='batch-item'){if(($input['action']??'')==='calculate')respond(Rtc\Services\XmlBatch::calculate($input['id']??'',(string)($input['item']??'')));respond(Rtc\Services\XmlBatch::changeItem($input['id']??'',(string)($input['item']??''),$input['action']??''));}
+    if($action==='batch-draft'){Rtc\Services\XmlBatch::confirm($input['id']??'',documentInput($input),false);respond(Rtc\Services\XmlBatch::restore());}
+    if(in_array($action,['batch-download-xml','download-original-xml'],true)){
+        $xml=$action==='batch-download-xml'?Rtc\Services\XmlBatch::original($input['id']??''):(($_SESSION['sourceType']??'')==='xml'?($_SESSION['original']??null):null);if(!is_string($xml))throw new InvalidArgumentException('XML original não disponível.');
+        $validation=(new XmlValidationService())->validate($xml);if(!$validation['valid'])throw new InvalidArgumentException('Download bloqueado: o XML original não passou no XSD oficial. Use a visualização do original para conferir.');download($xml,'application/xml; charset=utf-8','documento-original.xml');
+    }
     if($action==='batch-selected'){if(!is_array($input['ids']??null))throw new InvalidArgumentException('Seleção inválida.');respond(['records'=>Rtc\Services\XmlBatch::selected($input['ids'])]);}
     if($action==='batch-xml')respond(['xml'=>Rtc\Services\XmlBatch::original($input['id']??'')]);
     if($action==='original-xml'){if(($_SESSION['sourceType']??'')!=='xml'||!isset($_SESSION['original']))throw new InvalidArgumentException('XML original não disponível nesta simulação.');respond(['xml'=>$_SESSION['original']]);}
@@ -71,6 +78,7 @@ try {
         $only=isset($input['item'])?(string)$input['item']:null;
         $r=(new CalculationService())->calculate($d,$only);
         if($only!==null)$r=CalculationService::retainIndividualResults($d,$r,$previous);
+        if(isset($_SESSION['xmlBatchActive'])){$_SESSION['calculation']=$r;respond($r);}
         try{$saved=(new PersistentHistory())->save($r);if($saved!==null)$r['historyId']=$saved['id'];}catch(Throwable $e){$r['warnings'][]='Histórico permanente indisponível: cálculo não foi salvo no banco. Confira o MySQL do XAMPP.';}
         $_SESSION['calculation']=$r;
         $_SESSION['history']??=[];$id=bin2hex(random_bytes(8));$_SESSION['history'][$id]=['id'=>$id,'calculation'=>$r];

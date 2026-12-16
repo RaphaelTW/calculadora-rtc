@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.9.7] — 2026-12-16
+
+- Editar, duplicar, calcular item, baixar XML validado no XSD e excluir. Histórico do lote gravado somente por Salvar; alterações invalidam cálculos.
+- Testes automatizados aprovados. Inspeção visual pendente por indisponibilidade do navegador.
+
 ## [0.9.6] — 2026-12-16
 
 - Ordenação crescente/decrescente nas colunas de dados, com comparação decimal sem float e preservação de ausências.

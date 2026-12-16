@@ -5,7 +5,7 @@ const sandbox={document:{querySelector:s=>fields[s],querySelectorAll:()=>[]}};vm
 vm.runInContext(fs.readFileSync('assets/js/app.js','utf8').split('work(async()=>{const init=await api')[0],sandbox);
 vm.runInContext(`state.doc={operation:{model:'91',regime:'regular'},sourceTotals:{NFSe:{valores:{vBC:'350.00',vLiq:'350.00'},IBSCBS:{valores:{vBC:'300.00'},totCIBS:{vTotNF:'350.00'}},DPSValores:{vServPrest:{vServ:'375.00'},vDescCondIncond:{vDescIncond:'25.00'}}}},items:[{number:'1',nbs:'115013000',description:'Serviço fictício',productValue:'375.00',base:'300.00'}]};state.calculation=null;rows();summary();`,sandbox);
 assert(fields['#products-head'].innerHTML.includes('NBS'));assert(!fields['#products-head'].innerHTML.includes('>NCM<'));assert(fields['#products-body'].innerHTML.includes('115013000'));
-assert(!fields['#products-body'].innerHTML.includes('data-item-action="duplicate"'));assert(fields['#add-item'].disabled);
+assert(/data-item-action="duplicate"[^>]*disabled/.test(fields['#products-body'].innerHTML));assert(fields['#add-item'].disabled);
 assert(fields['#summary-cards'].innerHTML.includes('Valor Total dos serviços'));assert(fields['#summary-cards'].innerHTML.includes('R$ 375,00'));assert(fields['#products-totals'].innerHTML.includes('R$ 350,00'));
 assert.equal(vm.runInContext('importedTotals(state.doc).discount',sandbox),'25.00');assert.equal(vm.runInContext('importedTotals(state.doc).freight',sandbox),null);
 console.log('OK NFS-e: NBS/serviço, total original nativo, um serviço agregado e ausência de frete preservada');

@@ -60,31 +60,48 @@ final class XmlBatch {
         unset($_SESSION['xmlBatchPrevious'],$_SESSION['xmlBatchActive']);
         return ['document'=>$_SESSION['document']??=Document::newSimulation(),'calculation'=>$_SESSION['calculation']??null,'batchId'=>null];
     }
-    public static function confirm(string $id,array $doc):array {
+    public static function confirm(string $id,array $doc,bool $requireReady=true):array {
         $r=self::record($id);if(($_SESSION['xmlBatchActive']??null)!==$id)throw new \InvalidArgumentException('Abra o documento do lote antes de confirmar.');
         $doc['sourceTotals']=$r['source']['sourceTotals'];$original=[];foreach($r['source']['items'] as $item)$original[(string)$item['number']]=$item['originalTaxes']??[];foreach($doc['items'] as &$item){unset($item['originalTaxes']);if(isset($original[(string)$item['number']]))$item['originalTaxes']=$original[(string)$item['number']];}unset($item);
-        $issues=CalculationService::issues($doc);if($issues)throw new \InvalidArgumentException(implode("\n",$issues));
+        $issues=CalculationService::issues($doc);if($requireReady&&$issues)throw new \InvalidArgumentException(implode("\n",$issues));
         if($doc['operation']['model']!==$r['source']['operation']['model']||($doc['operation']['accessKey']??null)!==($r['source']['operation']['accessKey']??null))throw new \InvalidArgumentException('Tipo e chave do documento devem preservar a origem do XML.');
         $otherBytes=0;$otherItems=0;foreach($_SESSION['xmlBatch'] as $other)if($other['id']!==$id){$otherBytes+=$other['documentBytes'];$otherItems+=count($other['document']['items']);}
         if(count($doc['items'])+$otherItems>self::MAX_ITEMS)throw new \InvalidArgumentException('O lote aceita até 500 itens no total.');
         if(strlen(Json::encode($doc))+$otherBytes>8388608)throw new \InvalidArgumentException('Documento excede o limite do lote.');
-        $r['document']=$doc;$r['reviewed']=Document::fingerprint($doc);$r['documentBytes']=strlen(Json::encode($doc));
+        $r['everCalculated']=($r['everCalculated']??false)||!empty($r['calculation']['totals']['complete']);
+        $r['document']=$doc;$r['reviewed']=$issues?null:Document::fingerprint($doc);$r['documentBytes']=strlen(Json::encode($doc));
         $r['calculation']=isset($_SESSION['calculation'])&&$_SESSION['calculation']['fingerprint']===$r['reviewed']?$_SESSION['calculation']:null;
+        $r['resultBytes']=$r['calculation']?strlen(Json::encode($r['calculation'])):0;
         $_SESSION['xmlBatch'][$id]=$r;return self::summary($r);
     }
-    public static function calculate(string $id):array {
-        $r=self::record($id);if($r['reviewed']!==Document::fingerprint($r['document']))throw new \InvalidArgumentException('Confira e confirme este documento antes de calcular o lote.');
-        if(!empty($r['calculation']['totals']['complete']))return self::summary($r);
-        $result=(new CalculationService())->calculate($r['document']);
+    public static function calculate(string $id,?string $item=null):array {
+        $r=self::record($id);if($item===null&&$r['reviewed']!==Document::fingerprint($r['document']))throw new \InvalidArgumentException('Confira e confirme este documento antes de calcular o lote.');
+        if($item===null&&!empty($r['calculation']['totals']['complete']))return self::summary($r);
+        if($item!==null&&!in_array($item,array_map('strval',array_column($r['document']['items'],'number')),true))throw new \InvalidArgumentException('Item não encontrado.');
+        $result=(new CalculationService())->calculate($r['document'],$item);
+        if($item!==null)$result=CalculationService::retainIndividualResults($r['document'],$result,$r['calculation']);
         $resultBytes=strlen(Json::encode($result));foreach($_SESSION['xmlBatch'] as $other)if($other['id']!==$id)$resultBytes+=$other['resultBytes']??0;if($resultBytes>16777216)throw new \RuntimeException('O resultado do lote excede o limite de memória. Processe menos documentos.');
-        try{$saved=(new PersistentHistory())->save($result);if($saved!==null)$result['historyId']=$saved['id'];}catch(\Throwable){$result['warnings'][]='Histórico permanente indisponível: este cálculo não foi salvo no banco.';}
-        $_SESSION['history']??=[];$historyId=bin2hex(random_bytes(8));$_SESSION['history'][$historyId]=['id'=>$historyId,'calculation'=>$result];if(count($_SESSION['history'])>20)array_shift($_SESSION['history']);
+        $r['everCalculated']=($r['everCalculated']??false)||!empty($result['totals']['complete']);
         $r['calculation']=$result;$r['resultBytes']=strlen(Json::encode($result));$_SESSION['xmlBatch'][$id]=$r;return self::summary($r);
     }
     public static function details(string $id):array {return self::record($id)['calculation']??throw new \InvalidArgumentException('Documento ainda não calculado.');}
     public static function selected(array $ids):array {
         if(!array_is_list($ids)||!$ids||count($ids)>self::MAX_FILES)throw new \InvalidArgumentException('Selecione de 1 a 100 documentos calculados.');
-        $out=[];foreach(array_unique($ids,SORT_REGULAR) as $id){if(!is_string($id))throw new \InvalidArgumentException('Identificador inválido.');$r=self::record($id);if(empty($r['calculation']['totals']['complete']))throw new \InvalidArgumentException('A conferência conjunta aceita somente documentos calculados.');$out[]=['id'=>$id,'name'=>$r['name'],'calculation'=>$r['calculation']];}return $out;
+        $out=[];foreach(array_unique($ids,SORT_REGULAR) as $id){if(!is_string($id))throw new \InvalidArgumentException('Identificador inválido.');$r=self::record($id);if(empty($r['calculation']['totals']['complete'])&&empty($r['everCalculated']))throw new \InvalidArgumentException('A conferência conjunta aceita somente documentos já calculados.');$out[]=['id'=>$id,'name'=>$r['name'],'calculation'=>$r['calculation']??['document'=>$r['document'],'totals'=>['complete'=>false,'items'=>count($r['document']['items']),'calculated'=>0]]];}return $out;
+    }
+    public static function changeItem(string $id,string $number,string $action):array {
+        $r=self::record($id);if(empty($r['everCalculated'])&&empty($r['calculation']['totals']['complete']))throw new \InvalidArgumentException('Calcule o documento antes da conferência conjunta.');
+        if(!in_array($action,['duplicate','delete'],true))throw new \InvalidArgumentException('Ação inválida.');
+        $d=$r['document'];$index=null;foreach($d['items'] as $i=>$it)if((string)$it['number']===$number)$index=$i;if($index===null)throw new \InvalidArgumentException('Item não encontrado.');
+        if($action==='duplicate'){if(in_array($d['operation']['model'],['57','63','91'],true))throw new \InvalidArgumentException('Este documento permite somente uma prestação agregada.');$used=array_map('strval',array_column($d['items'],'number'));$next=1;while(in_array((string)$next,$used,true))$next++;$copy=$d['items'][$index];$copy['number']=(string)$next;$copy['classificationState']='pendente';unset($copy['originalTaxes']);$d['items'][]=$copy;}else array_splice($d['items'],$index,1);
+        $d=Document::normalize($d);$count=count($d['items']);$bytes=strlen(Json::encode($d));foreach($_SESSION['xmlBatch'] as $other)if($other['id']!==$id){$count+=count($other['document']['items']);$bytes+=$other['documentBytes'];}if($count>self::MAX_ITEMS||$bytes>8388608)throw new \InvalidArgumentException('Alteração excede os limites do lote.');
+        $r['everCalculated']=true;$r['document']=$d;$r['documentBytes']=strlen(Json::encode($d));$r['reviewed']=CalculationService::issues($d)?null:Document::fingerprint($d);$r['calculation']=null;$r['resultBytes']=0;$_SESSION['xmlBatch'][$id]=$r;return self::summary($r);
+    }
+    public static function saveHistory(string $id):array {
+        $r=self::record($id);$result=$r['calculation'];if(empty($result['totals']['complete']))throw new \InvalidArgumentException('Calcule todos os itens antes de salvar no histórico.');
+        if(!empty($result['historyId']))return ['id'=>$result['historyId']];
+        $saved=(new PersistentHistory())->save($result);if(!$saved)throw new \RuntimeException('Não foi possível salvar o cálculo.');$result['historyId']=$saved['id'];$r['calculation']=$result;$_SESSION['xmlBatch'][$id]=$r;
+        $_SESSION['history']??=[];$historyId=bin2hex(random_bytes(8));$_SESSION['history'][$historyId]=['id'=>$historyId,'calculation'=>$result];if(count($_SESSION['history'])>20)array_shift($_SESSION['history']);return $saved;
     }
     public static function original(string $id):string {return self::record($id)['original'];}
     public static function remove(string $id):void {self::record($id);if(($_SESSION['xmlBatchActive']??null)===$id)self::restore();unset($_SESSION['xmlBatch'][$id]);}
