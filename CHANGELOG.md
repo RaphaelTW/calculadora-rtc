@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## [0.9.12] — 2026-12-16
+
+- Corrigida a legibilidade dos botões desabilitados da paginação nos temas claro, escuro e contraste.
+
 ## [0.9.11] — 2026-12-16
 
 - Salvar atualiza apenas o cartão existente, preservando a rolagem. Salvar conferência após cálculo também registra o resultado no histórico.
