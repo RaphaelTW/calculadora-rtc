@@ -190,13 +190,13 @@ function recipientName(doc){return typeof doc.recipient?.xNome==='string'?doc.re
 function productsTotalMarkup(calculation,doc){
  const total=productsTotal(calculation,(doc.items||[]).length),source=importedTotals(doc);
  const productColumn=columns.findIndex(([key])=>key==='productValue')+1;
- let cells=`<th colspan="${productColumn}" scope="row">Totais da operação<small>Valores da operação inteira, independentes da busca e da paginação.</small></th>`;
+ let cells=`<th colspan="${productColumn}" scope="row"></th>`;
  for(let index=productColumn-1;index<columns.length;index++){
   const key=columns[index][0];
-  if(key==='productValue'){cells+=`<td><small>${isBpe(doc)?'Valor Total do BP-e':isNf3e(doc)?'Valor Total da NF3e':isCte(doc)?'Valor Total do CT-e':'Valor Total da Nota'} · original</small><strong>${esc(money(source.invoiceTotal))}</strong></td>`;continue;}
-  if(['cbs','ibs','ibsCbs'].includes(key)){const value=calculation?.totals?.[key]??null;cells+=`<td class="${key==='ibsCbs'?'fixed-tax-total':'tax-column-total'}" data-total="${key}"><small>${total.complete?'Total':'Subtotal'} ${key==='cbs'?'CBS':key==='ibs'?'IBS':'IBS + CBS'}</small><strong>${esc(money(value))}</strong></td>`;}else cells+='<td aria-hidden="true"></td>';
+  if(key==='productValue'){cells+=`<td aria-label="${isBpe(doc)?'Valor Total do BP-e':isNf3e(doc)?'Valor Total da NF3e':isCte(doc)?'Valor Total do CT-e':'Valor Total da Nota'} · original"><strong>${esc(money(source.invoiceTotal))}</strong></td>`;continue;}
+  if(['cbs','ibs','ibsCbs'].includes(key)){const value=calculation?.totals?.[key]??null;cells+=`<td class="${key==='ibsCbs'?'fixed-tax-total':'tax-column-total'}" data-total="${key}" aria-label="${total.complete?'Total':'Subtotal'} ${key==='cbs'?'CBS':key==='ibs'?'IBS':'IBS + CBS'}"><strong>${esc(money(value))}</strong></td>`;}else cells+='<td aria-hidden="true"></td>';
  }
- return '<tr>'+cells+`<td class="fixed-status"><small>${total.complete?'Todos os itens':'Cálculo pendente ou incompleto'}</small></td><td class="fixed-actions"></td></tr>`;
+ return '<tr>'+cells+`<td class="fixed-status" aria-label="${total.complete?'Todos os itens':'Cálculo pendente ou incompleto'}"></td><td class="fixed-actions"></td></tr>`;
 }
 function renderProductsTotal(){$('#products-totals').innerHTML=productsTotalMarkup(state.calculation,state.doc);}
 function rows(){
@@ -430,7 +430,7 @@ async function persistentHistory(){persistentHistoryRecords=await api('persisten
 function calculationTableMarkup(result,actions=''){
  const doc=result.document||{},items=doc.items||[],names=columns;
  const body=items.map(item=>{const values=item.values||{};return '<tr><td></td>'+names.map(([key])=>{let value=key==='issuerCnpj'?(formatCnpj(doc.issuer?.CNPJ)||'—'):key==='issuerName'?(doc.issuer?.xNome||'—'):key==='recipientCnpj'?recipientCnpj(doc):key==='recipientName'?recipientName(doc):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(key)?money(key==='productValue'?item[key]:values[key]):key.endsWith('Rate')?rate(values[key]):key==='quantity'?formatQuantity(item[key]):item[key]??'—';return '<td class="'+(['issuerName','recipientName'].includes(key)?'party-name':'')+'" title="'+esc(value)+'">'+(['issuerName','recipientName'].includes(key)?partyNameMarkup(value):esc(value))+'</td>';}).join('')+'<td>'+esc(item.status||'PENDENTE')+'</td><td><div class="batch-row-actions">'+(typeof actions==='function'?actions(item):actions)+'</div></td></tr>';}).join('');
- return '<p>Confira os itens e os totais deste documento.</p><div class="products-panel"><div class="table-wrap"><table><thead><tr><th></th>'+names.map(([key,label])=>'<th class="'+(['issuerName','recipientName'].includes(key)?'party-name':'')+'">'+esc(label)+'</th>').join('')+'<th>Status</th><th>'+(actions?'Ações':'')+'</th></tr></thead><tbody>'+body+'</tbody><tfoot>'+productsTotalMarkup(result,doc)+'</tfoot></table></div></div>';
+ return '<div class="products-panel"><div class="table-wrap"><table><thead><tr><th></th>'+names.map(([key,label])=>'<th class="'+(['issuerName','recipientName'].includes(key)?'party-name':'')+'">'+esc(label)+'</th>').join('')+'<th>Status</th><th>'+(actions?'Ações':'')+'</th></tr></thead><tbody>'+body+'</tbody><tfoot>'+productsTotalMarkup(result,doc)+'</tfoot></table></div></div>';
 }
 function persistentDetails(result){$('#persistent-history-detail').innerHTML=calculationTableMarkup(result);$('#persistent-history-dialog').showModal();}
 function showOriginalXml(xml){$('#original-xml-content').textContent=xml;$('#original-xml-dialog').showModal();}

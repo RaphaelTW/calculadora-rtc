@@ -31,6 +31,7 @@ try{
     [$status,$calc]=requestHistory('batch-calculate',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$calc['complete']&&empty($calc['historyId'])&&(int)$admin->query('SELECT COUNT(*) FROM calculos')->fetchColumn()===0,'Cálculo REAL do lote não grava histórico automaticamente');
     [$status]=requestHistory('batch-save',['id'=>$ids['bpe']],$csrf);checkHistory($status===422,'Salvar bloqueia documento sem cálculo completo');
     [$status,$saved]=requestHistory('batch-save',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&!empty($saved['id']),'Salvar explícito grava no banco isolado');
+    [$status,$visible]=requestHistory('batch-list');checkHistory($status===200&&!in_array($ids['nfce'],array_column($visible['records'],'id'),true)&&count($visible['records'])===5,'Documento salvo sai da lista e demais documentos permanecem');
     [$status,$again]=requestHistory('batch-save',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$saved['id']===$again['id']&&(int)$admin->query('SELECT COUNT(*) FROM calculos')->fetchColumn()===1,'Salvar novamente não duplica histórico');
 
     [$status]=requestHistory('batch-selected',['ids'=>[$ids['bpe']]],$csrf);checkHistory($status===422,'Conferência selecionada rejeita documento não calculado');
@@ -40,7 +41,7 @@ try{
     [$status]=requestHistory('batch-selected',['ids'=>[$ids['nfce']]]);checkHistory($status===403,'Conferência selecionada exige CSRF');
     [$status,$details]=requestHistory('batch-details',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$details['calculation']['totals']['complete'],'Detalhes mantêm resultado individual');
     [$status]=uploadBatch(ROOT.'/samples/exemplo-nfe.json');checkHistory($status===422,'Arquivo não XML não interrompe lote existente');
-    [$status,$list]=requestHistory('batch-list');checkHistory(count($list['records'])===6,'Erro de arquivo preserva documentos aceitos');
+    [$status,$list]=requestHistory('batch-list');checkHistory(count($list['records'])===5,'Erro de arquivo preserva documentos não salvos');
     [$status,$current]=requestHistory('init');checkHistory(Rtc\Services\Document::fingerprint($current['document'])===$fingerprint,'Cálculo em lote preserva simulação individual');
     [$status,$opened]=requestHistory('batch-open',['id'=>$ids['bpe']],$csrf);$doc=$opened['document'];$doc['operation']=array_replace($doc['operation'],['bpeContextConfirmed'=>true,'incidenceUf'=>'SP','incidenceMunicipality'=>'3550308','incidenceConfirmed'=>true]);$doc['items'][0]['classificationState']='confirmada';
     [$status]=requestHistory('batch-confirm',['id'=>$ids['bpe'],'document'=>$doc],$csrf);checkHistory($status===200,'Conferência BP-e mantém contexto separado da NFC-e');

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.9.9] — 2026-12-16
+
+- Histórico em lista responsiva; documentos salvos ocultos da lista operacional do lote. Rodapés exibem apenas valores e orientação junto à identificação.
+- Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+
 ## [0.9.8] — 2026-12-16
 
 - Novos envios acumulam no lote. Repetidos permitem adicionar novamente, substituir ocorrência mais recente ou cancelar apenas o arquivo; histórico preservado.

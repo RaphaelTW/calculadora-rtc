@@ -126,10 +126,12 @@ let position=0;const headers=[...tableFields['#products-head'].innerHTML.matchAl
 for(const cell of allFooter.matchAll(/<(?:td|th)\b([^>]*)>([\s\S]*?)<\/(?:td|th)>/g)){const key=cell[1].match(/data-total="([^"]+)"/)?.[1];if(key)assert(headers[position][1].includes('data-sort="'+key+'"'));position+=Number(cell[1].match(/colspan="(\d+)"/)?.[1]||1);}
 assert(allFooter.includes('R$ 12,34')&&allFooter.includes('R$ 5,67'));assert(tableFields['#products-body'].innerHTML.includes('class="party-name-text">EMPRESA COM NOME COMPLETO</span>'));assert(tableFields['#products-body'].innerHTML.includes('title="EMPRESA COM NOME COMPLETO"'));assert(tableFields['#products-body'].innerHTML.includes('TOMADOR FICTICIO'));assert(tableFields['#products-head'].innerHTML.indexOf('Nome do tomador')>tableFields['#products-head'].innerHTML.indexOf('Nome do emitente'));
 tableFields['#search-items'].value='sem correspondência';vm.runInContext('rows()',sandbox);assert.equal(tableFields['#products-totals'].innerHTML,allFooter);
-vm.runInContext(`state.calculation.totals.cbs='0.00';state.calculation.totals.ibs=null;rows()`,sandbox);assert(tableFields['#products-totals'].innerHTML.includes('data-total="cbs"><small>Total CBS</small><strong>R$ 0,00'));assert(tableFields['#products-totals'].innerHTML.includes('data-total="ibs"><small>Total IBS</small><strong>—'));
+vm.runInContext(`state.calculation.totals.cbs='0.00';state.calculation.totals.ibs=null;rows()`,sandbox);assert(tableFields['#products-totals'].innerHTML.includes('data-total="cbs" aria-label="Total CBS"><strong>R$ 0,00'));assert(tableFields['#products-totals'].innerHTML.includes('data-total="ibs" aria-label="Total IBS"><strong>—'));
 console.log('OK CBS e IBS alinhados, busca/paginação preservam totais; emitente abreviado e tomador');
 
 vm.runInContext(`state.doc.recipient={CNPJ:'AB123456000195',xNome:'TOMADOR FICTICIO'};`,sandbox);tableFields['#search-items'].value='';vm.runInContext('rows()',sandbox);
 assert(tableFields['#products-head'].innerHTML.indexOf('CNPJ do tomador')<tableFields['#products-head'].innerHTML.indexOf('Nome do tomador'));assert(tableFields['#products-body'].innerHTML.includes('AB.123.456/0001-95'));
 vm.runInContext(`state.doc.recipient={CPF:'12345678901'};rows()`,sandbox);assert(!tableFields['#products-body'].innerHTML.includes('12345678901'));assert.equal(vm.runInContext('recipientCnpj(state.doc)',sandbox),'—');
 console.log('OK CNPJ do tomador antes do nome, formato alfanumérico e CPF não convertido');
+
+assert(!tableFields['#products-totals'].innerHTML.replace(/<[^>]*>/g,'').includes('Total'));

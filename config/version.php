@@ -1,3 +1,3 @@
 <?php
 declare(strict_types=1);
-return '0.9.8';
+return '0.9.9';

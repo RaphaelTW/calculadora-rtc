@@ -56,7 +56,7 @@ final class XmlBatch {
         $bytes=strlen(Json::encode($d));$total=$bytes;foreach($_SESSION['xmlBatch'] as $other)if($other['id']!==$id)$total+=$other['documentBytes'];if($total>8388608)throw new \InvalidArgumentException('Os dados do lote excedem o limite de memória.');
         $r['document']=$d;$r['documentBytes']=$bytes;$r['reviewed']=Document::fingerprint($d);$_SESSION['xmlBatch'][$id]=$r;return self::calculate($id);
     }
-    public static function listing():array {return ['records'=>array_values(array_map([self::class,'summary'],$_SESSION['xmlBatch']??[])),'active'=>$_SESSION['xmlBatchActive']??null,'limits'=>['files'=>self::MAX_FILES,'bytes'=>self::MAX_BYTES,'items'=>self::MAX_ITEMS]];}
+    public static function listing():array {return ['records'=>array_values(array_map([self::class,'summary'],array_filter($_SESSION['xmlBatch']??[],fn($r)=>empty($r['calculation']['historyId'])))),'active'=>$_SESSION['xmlBatchActive']??null,'limits'=>['files'=>self::MAX_FILES,'bytes'=>self::MAX_BYTES,'items'=>self::MAX_ITEMS]];}
     public static function open(string $id):array {
         $r=self::record($id);
         if(!isset($_SESSION['xmlBatchPrevious'])){$_SESSION['xmlBatchPrevious']=[];foreach(self::CONTEXT as $key)if(array_key_exists($key,$_SESSION))$_SESSION['xmlBatchPrevious'][$key]=$_SESSION[$key];}
