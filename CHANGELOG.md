@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.9.4] — 2026-12-16
+
+- Revisão, edição e detalhes fecham ao clicar fora, sem salvar ou confirmar dados.
+- Clique interno e arraste iniciado dentro não fecham o diálogo. Carregamento permanece bloqueado durante processamento. Testes de interação e regressão aprovados.
+
 ## [0.9.3] — 2026-12-16
 
 - Calcular todos pré-seleciona os códigos preenchidos no formato aceito na revisão.

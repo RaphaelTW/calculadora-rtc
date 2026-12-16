@@ -325,3 +325,23 @@ Identificado conflito determinístico: Bootstrap 6 define `.check` com largura/a
 - Exibição de nomes ajustada para truncamento visual por CSS, com escaping e nome integral preservado. Testes frontend/histórico e sintaxe passaram; inspeção visual em navegador permanece pendente.
 
 - Consulta de versões: apenas GET de metadados em URLs HTTPS oficiais fixas, sem informações fiscais, cookies ou parâmetros locais. TLS, timeout, tamanho e recusa de redirecionamentos revisados. Nova versão numérica gera aviso; mesma versão com hash distinto não presume ordem. Metadados indisponíveis não viram estado atualizado. Testes PHP/JS simulados e consulta real Apache passaram; fonte online não comprova release offline nem substitui validação de compatibilidade. Conferência visual pendente.
+
+- Importação em lote: limites de quantidade/tamanho/itens e memória, propriedade por sessão, POST/CSRF, original/hash preservados por documento e restauração do contexto individual. Tipo/chave e totais/tributos de origem protegidos na confirmação. Cálculo não aceita resultados do cliente; usa motor e histórico por nota, sem consolidação fiscal entre documentos. Testes HTTP isolados cobriram seis modelos, falhas, confirmação obrigatória, sessão distinta, resultado real e falha de banco. Teste JS de erro isolado/escaping/contexto passou. Visual e axe real pendentes: navegador retornou host indisponível. Detalhes em IMPORTACAO_LOTE.md.
+
+- Aparência das abas restaurada e limpeza com cores destrutivas por tema; testes de navegação/lote e lint PHP aprovados. Nenhuma alteração nos limites ou nas regras de cálculo. Inspeção visual pendente pelo impedimento de navegador já registrado.
+
+- Migração 004 remove legacy_id e seu índice sem tocar em IDs/JSON/estados; preservação local conferida. Ampliação para 100 arquivos mantém limites de bytes/itens e fila sequencial. Alertas silenciam revisões/falhas e só anunciam versão superior; sem afirmar ambiente atualizado quando fonte indisponível. Loader respeita movimento reduzido e tema de contraste. Testes específicos executados; inspeção visual ainda pendente.
+
+- Regressões finais aprovadas: PHP completo, teste HTTP de 100 documentos em banco isolado e testes JavaScript, incluindo limite no cliente e loader. Nenhum documento fiscal foi enviado a serviço remoto; registro local existente preservado na remoção da coluna legada. Verificação visual continua pendente.
+
+- Nome do tomador no resumo do lote: origem no tomador/destinatário preservado, saída escapada e coluna alinhada no estado vazio. Validações de resumo, lote e sintaxe aprovadas; inspeção visual pendente.
+
+- Loader de lote movido para diálogo modal nativo com fundo inerte e descrição acessível. Fechamento garantido em finally, inclusive em falha da atualização da lista; interrupção aguarda a requisição atual. Testes de interface simulados e sintaxe passaram. Sem mudança tributária; verificação visual real pendente.
+
+- Cor do loader vinculada à variável de tema existente, sem alteração de comportamento ou cálculos. Diff CSS verificado; inspeção visual pendente.
+
+- Grupo por endereço: correspondência conferida no servidor contra XML de origem, confirmação explícita de local/regime/fato gerador/base/classificação, sem inventar códigos, valores ou endereços. Validações existentes e motor oficial mantidos; outros documentos não são alterados. Pré-seleção da revisão individual só muda a interface antes da confirmação. Testes de filtro incorreto, confirmação ausente, preservação de outros grupos e cálculo real passaram em banco isolado. Conferência visual pendente.
+
+- Fechamento de diálogos pelo fundo centralizado com proteção contra registro duplicado e arraste interno. Não envia formulários nem confirma parâmetros. Carregamento excluído para evitar encerramento aparente durante requisição ativa. Testes JS de interações/regressão passaram; conferência visual pendente.
+
+- Ajuste de disposição dos filtros e marcadores obrigatórios, sem mudanças de cálculo. Lint PHP e teste JS do lote aprovados; conferência visual pendente.

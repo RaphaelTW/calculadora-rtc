@@ -104,3 +104,23 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - Nomes de emitente/tomador: conteúdo completo preservado nas células e no tooltip; CSS aplica reticências no limite da coluna dimensionada pelo cabeçalho, na calculadora e detalhes do histórico. Testes frontend/histórico e sintaxe JavaScript aprovados; conferência visual pendente.
 
 - 16/12/2026: consulta de versões públicas oficiais, cache e alerta de versão superior; build diferente com número igual é tratado como diferença sem afirmar atualização. Testes de comparação/cache/falha e interface simulados aprovados; consulta real via Apache aprovada. Não instala o motor. Fonte online não atesta versão do pacote offline; inspeção visual pendente. Ver ATUALIZACOES_MOTORES.md.
+
+- 16/12/2026: adicionada tela própria de lote acessível ao lado de Importar XML, com classes Puppertino locais e temas. Fila de até 10 XML/10MB/500 itens, conferência individual reaproveitando calculadora com restauração da simulação anterior e cálculo sequencial nos motores oficiais. Teste HTTP com seis modelos, banco isolado, erros e separação de sessões passou; teste de interface simulado aprovado. Conferência visual e acessibilidade reais pendentes por host de navegador indisponível. Ver IMPORTACAO_LOTE.md.
+
+- Ajuste solicitado: navegação Importar XML/Importar em lote retornou ao estilo de abas com sublinhado, mantendo o destaque vermelho de Limpar simulação. Testes de lote/cabeçalho e sintaxe PHP passaram. Limites iniciais permanecem 10 documentos, 10 MB e 500 itens; conferência visual ainda pendente.
+
+- Ajustes de lote/avisos: capacidade 100 XML com limites totais anteriores, loader circular solicitado e progresso. Alerta de versão restrito a versão numérica superior. Migração 004 aplicada, coluna legada removida e registro existente preservado. Testes de migração, interface e fluxo HTTP com 100 arquivos; conferência visual pendente.
+
+- Validação final destes ajustes: suíte PHP completa aprovada (incluindo migrações, histórico e lote HTTP em banco descartável), todas as suítes JavaScript e lint passaram. Teste de capacidade aceitou 100 XML e rejeitou o 101º; testes de interface verificaram loader durante o processamento e limite no cliente. Nenhuma limpeza adicional do banco foi realizada.
+
+- Coluna Nome do tomador adicionada aos documentos do lote, a partir dos dados importados; ausência permanece traço e tooltip preserva nome completo. Teste de resumo, testes JS do lote e sintaxe PHP/JS aprovados; conferência visual pendente.
+
+- Carregamento em lote centralizado em diálogo modal com fundo fosco, mensagem de aguarde, progresso e interrupção após o documento atual. O diálogo torna o fundo inerte e permanece aberto até finalizar a atualização da fila; Escape não encerra o processamento. Testes JS verificaram abertura/fechamento, bloqueio de cancelamento, processamento de 100 itens e fechamento mesmo quando a atualização da lista falha. Sintaxe PHP/JS aprovada; conferência visual pendente.
+
+- Loader circular passou a usar a cor de destaque do sistema (var(--teal)), acompanhando claro, escuro e contraste. Alteração CSS conferida sem erros de formatação; conferência visual pendente.
+
+- Revisão de Calcular todos pré-seleciona somente classificações com códigos no formato aceito, sem confirmar antes do envio. Lote recebeu filtros por modelo/origem/UF/município e confirmação explícita com parâmetros do grupo; motor calcula cada documento separadamente. Concluídos saem dos filtros; outros grupos e pendências permanecem. Testes de revisão, interface e HTTP com cálculo real em banco isolado aprovados; inspeção visual pendente.
+
+- Diálogos de revisão, edição, memória e histórico agora fecham ao clicar no fundo externo, sem salvar/confirmar. Cliques internos e arraste iniciado dentro não fecham; carregamento do lote permanece protegido. Testes de interação, histórico e revisão e sintaxe JS aprovados; inspeção visual pendente.
+
+- Filtros de grupo: quatro campos com largura igual em uma linha no desktop, duas colunas em telas intermediárias e uma no celular. Asteriscos junto ao texto da label. Sintaxe PHP e testes de lote aprovados; conferência visual pendente.

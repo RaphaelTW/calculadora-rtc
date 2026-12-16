@@ -36,6 +36,7 @@ jobs:
           node --check assets/js/batch.js
           node tests/batch.cjs
           node tests/review-default.cjs
+          node tests/dialogs.cjs
           node tests/catalog.cjs
           node tests/nfse.cjs
           node tests/cte.cjs

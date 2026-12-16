@@ -431,10 +431,18 @@ function persistentDetails(result){
  $('#persistent-history-detail').innerHTML='<p>Resultado guardado no momento do cálculo. A simulação atual permanece aberta.</p><div class="products-panel"><div class="table-wrap"><table><thead><tr><th></th>'+names.map(([key,label])=>'<th class="'+(['issuerName','recipientName'].includes(key)?'party-name':'')+'">'+esc(label)+'</th>').join('')+'<th>Status</th><th></th></tr></thead><tbody>'+body+'</tbody><tfoot>'+productsTotalMarkup(result,doc)+'</tfoot></table></div></div>';
  $('#persistent-history-dialog').showModal();
 }
+const dismissibleDialogs=new WeakSet();
+function bindDialogBackdrop(dialog){
+ if(dialog.id==='batch-processing-dialog'||dismissibleDialogs.has(dialog))return;dismissibleDialogs.add(dialog);
+ let startedOutside=null;
+ const outside=event=>{const r=dialog.getBoundingClientRect();return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;};
+ dialog.addEventListener('pointerdown',event=>{startedOutside=event.target===dialog&&outside(event);});
+ dialog.addEventListener('click',event=>{const shouldClose=event.target===dialog&&outside(event)&&startedOutside!==false;startedOutside=null;if(shouldClose)dialog.close();});
+}
 function bindPersistentHistory(){
  for(const id of ['persistent-search','persistent-date-start','persistent-date-end','persistent-date-type'])$('#'+id).addEventListener('input',renderPersistentHistory);
  $('#persistent-clear-filters').onclick=()=>{for(const id of ['persistent-search','persistent-date-start','persistent-date-end'])$('#'+id).value='';$('#persistent-date-type').value='issueDate';renderPersistentHistory();};
- const dialog=$('#persistent-history-dialog');dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
+ bindDialogBackdrop($('#persistent-history-dialog'));
  $('#persistent-history-output').onclick=event=>{const button=event.target.closest('button');if(!button)return;work(async()=>{if(button.dataset.persistentCopy){await copyHistoryKey(button.dataset.persistentCopy);}else if(button.dataset.persistentDetail){const result=await api('persistent-history-details',{id:button.dataset.persistentDetail});persistentDetails(result.calculation);}else if(button.dataset.persistentDisable&&await RtcUI.confirm('Desativar este cálculo no histórico? O registro permanece no banco.')){await api('persistent-history-disable',{ids:[button.dataset.persistentDisable]});await persistentHistory();}});};}
 async function docs(){const reg=$('#docs-regime').value,c=await contract(reg);$('#docs-schema').innerHTML=Object.keys(c.components.schemas).sort().map(k=>`<option>${esc(k)}</option>`).join('');$('#docs-schema').value=reg==='regular'?'OperacaoInput':'OperacaoSimplesNaoAssistidaInput';schemaRender();}
 function schemaRender(){$('#schema-output').textContent=pretty(state.contracts[$('#docs-regime').value]?.components.schemas[$('#docs-schema').value]);}
@@ -469,7 +477,7 @@ function bindScrollNavigation(){
  if(window.ResizeObserver)new window.ResizeObserver(updateHeader).observe(header);
  updateHeader();updateButton();
 }
-function bind(){if(typeof RtcBatch!=='undefined')RtcBatch.bind();RtcUI.initialize();bindReview();bindSidebar();bindScrollNavigation();
+function bind(){if(typeof RtcBatch!=='undefined')RtcBatch.bind();RtcUI.initialize();$$('dialog').forEach(bindDialogBackdrop);bindReview();bindSidebar();bindScrollNavigation();
  window.addEventListener('hashchange',()=>work(route));
  $$('[data-input]').forEach(b=>b.onclick=()=>{$$('[data-input]').forEach(x=>x.classList.toggle('active',x===b));$$('.input-mode').forEach(x=>x.hidden=x.id!=='input-'+b.dataset.input);});
  $('#xml-file').onchange=e=>e.target.files[0]&&work(()=>importXmlFile(e.target.files[0]));$('#json-file').onchange=e=>{const file=e.target.files[0];$('#remove-json-file').hidden=!file;if(file)work(()=>importContent('json',file));};$('#import-json-text').onclick=()=>work(()=>importContent('json',null,$('#json-text').value));
