@@ -82,6 +82,11 @@ final class XmlBatch {
         $r['calculation']=$result;$r['resultBytes']=strlen(Json::encode($result));$_SESSION['xmlBatch'][$id]=$r;return self::summary($r);
     }
     public static function details(string $id):array {return self::record($id)['calculation']??throw new \InvalidArgumentException('Documento ainda não calculado.');}
+    public static function selected(array $ids):array {
+        if(!array_is_list($ids)||!$ids||count($ids)>self::MAX_FILES)throw new \InvalidArgumentException('Selecione de 1 a 100 documentos calculados.');
+        $out=[];foreach(array_unique($ids,SORT_REGULAR) as $id){if(!is_string($id))throw new \InvalidArgumentException('Identificador inválido.');$r=self::record($id);if(empty($r['calculation']['totals']['complete']))throw new \InvalidArgumentException('A conferência conjunta aceita somente documentos calculados.');$out[]=['id'=>$id,'name'=>$r['name'],'calculation'=>$r['calculation']];}return $out;
+    }
+    public static function original(string $id):string {return self::record($id)['original'];}
     public static function remove(string $id):void {self::record($id);if(($_SESSION['xmlBatchActive']??null)===$id)self::restore();unset($_SESSION['xmlBatch'][$id]);}
     public static function clear():void {if(isset($_SESSION['xmlBatchActive']))self::restore();unset($_SESSION['xmlBatch']);}
 }

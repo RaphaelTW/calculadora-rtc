@@ -124,3 +124,5 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - Diálogos de revisão, edição, memória e histórico agora fecham ao clicar no fundo externo, sem salvar/confirmar. Cliques internos e arraste iniciado dentro não fecham; carregamento do lote permanece protegido. Testes de interação, histórico e revisão e sintaxe JS aprovados; inspeção visual pendente.
 
 - Filtros de grupo: quatro campos com largura igual em uma linha no desktop, duas colunas em telas intermediárias e uma no celular. Asteriscos junto ao texto da label. Sintaxe PHP e testes de lote aprovados; conferência visual pendente.
+
+- 0.9.5 — Conferência dos documentos selecionados: Seleção de documentos calculados, cartões de produtos e tributos, dados da operação em diálogo, XML original e ações em linha nos temas. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.

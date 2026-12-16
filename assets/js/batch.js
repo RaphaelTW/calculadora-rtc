@@ -1,5 +1,6 @@
 'use strict';
 const RtcBatch=(()=>{
+ const selected=new Set();let selectedRecords=[];
  let records=[],failures=[],busy=false,stop=false,fileLimit=100;
  const applyContext=result=>{state.doc=result.document;state.calculation=result.calculation;state.batchId=result.batchId||null;state.page=1;render();};
  function decorate(){
@@ -10,7 +11,7 @@ const RtcBatch=(()=>{
  }
  function row(record){
   const label=historyModelLabels[record.model]||'Documento',status=record.complete?'Calculado':record.totals?(record.totals.calculated?'Parcial':'Não calculado'):record.ready?'Conferido':'A conferir';
-  return `<tr><td><strong>${esc(label)} ${esc(record.number||'sem número')}</strong><small>${esc(record.items)} item(ns) · ${record.regime==='simples'?'Simples Nacional':'Regular'}</small></td><td><strong>${esc(record.issuer||'Emitente não informado')}</strong><small>${esc(record.name)}</small>${record.duplicates?'<small class="error-text">Chave já presente no lote ou histórico. Confira antes de repetir o cálculo.</small>':''}${record.warning?'<small>'+esc(record.warning)+'</small>':''}</td><td title="${esc(record.recipientName||'')}"><span class="batch-party-name">${esc(record.recipientName||'—')}</span></td><td><span class="badge ${record.complete?'positive':record.totals?'negative':''}">${esc(status)}</span>${record.historyId?'<small>Histórico #'+esc(record.historyId)+'</small>':''}${(record.warnings||[]).map(w=>'<small class="error-text">'+esc(w)+'</small>').join('')}</td><td>${esc(money(record.totals?.cbs))}</td><td>${esc(money(record.totals?.ibs))}</td><td>${esc(money(record.totals?.ibsCbs))}</td><td><div class="batch-row-actions"><button type="button" class="button secondary" data-batch-open="${esc(record.id)}">Conferir</button>${record.totals?'<button type="button" class="button secondary" data-batch-details="'+esc(record.id)+'">Detalhes</button>':''}<button type="button" class="button secondary p-button-destructive" data-batch-remove="${esc(record.id)}">Remover</button></div></td></tr>`;
+  return `<tr><td><input type="checkbox" data-batch-select="${esc(record.id)}" aria-label="Selecionar ${esc(label)} ${esc(record.number||'sem número')}" ${!record.complete||busy?'disabled':''} ${record.complete&&selected.has(record.id)?'checked':''}></td><td><strong>${esc(label)} ${esc(record.number||'sem número')}</strong><small>${esc(record.items)} item(ns) · ${record.regime==='simples'?'Simples Nacional':'Regular'}</small></td><td><strong>${esc(record.issuer||'Emitente não informado')}</strong><small>${esc(record.name)}</small>${record.duplicates?'<small class="error-text">Chave já presente no lote ou histórico. Confira antes de repetir o cálculo.</small>':''}${record.warning?'<small>'+esc(record.warning)+'</small>':''}</td><td title="${esc(record.recipientName||'')}"><span class="batch-party-name">${esc(record.recipientName||'—')}</span></td><td><span class="badge ${record.complete?'positive':record.totals?'negative':''}">${esc(status)}</span>${record.historyId?'<small>Histórico #'+esc(record.historyId)+'</small>':''}${(record.warnings||[]).map(w=>'<small class="error-text">'+esc(w)+'</small>').join('')}</td><td>${esc(money(record.totals?.cbs))}</td><td>${esc(money(record.totals?.ibs))}</td><td>${esc(money(record.totals?.ibsCbs))}</td><td><div class="batch-row-actions"><button type="button" class="button secondary" data-batch-open="${esc(record.id)}">Conferir</button><button type="button" class="button secondary" data-batch-details="${esc(record.id)}" data-blocked="${!record.totals}" ${!record.totals?'disabled':''}>Detalhes</button><button type="button" class="button secondary p-button-destructive" data-batch-remove="${esc(record.id)}">Remover</button></div></td></tr>`;
  }
  function groupFilter(){return {model:$('#batch-group-model').value,source:$('#batch-group-source').value,uf:$('#batch-group-uf').value,city:$('#batch-group-city').value};}
  function groupRecords(filter){return records.filter(r=>!r.complete&&r.model===filter.model&&r.addresses?.[filter.source]&&(!filter.uf||r.addresses[filter.source].uf===filter.uf)&&(!filter.city||r.addresses[filter.source].city===filter.city));}
@@ -31,12 +32,16 @@ const RtcBatch=(()=>{
   for(const doc of blocked)failures.push({name:doc.name,error:doc.issues.join('; ')});
   await process(ready,doc=>api('batch-group-calculate',{id:doc.id,filter,confirmed:true}),true);
  }
+ function visibleRecords(){const q=$('#batch-search').value.trim().toLocaleLowerCase('pt-BR'),status=$('#batch-filter-status').value;return records.filter(r=>(!status||(status==='done'?r.complete:!r.complete))&&[historyModelLabels[r.model],r.number,r.issuer,r.recipientName,r.name].join(' ').toLocaleLowerCase('pt-BR').includes(q));}
+ function updateSelection(){const eligible=visibleRecords().filter(r=>r.complete),count=eligible.filter(r=>selected.has(r.id)).length;const all=$('#batch-select-all');all.disabled=busy||!eligible.length;all.checked=!!eligible.length&&count===eligible.length;all.indeterminate=count>0&&count<eligible.length;$('#batch-selection-count').textContent=selected.size+' documento(s) calculado(s) selecionado(s)';$('#batch-review-selected').disabled=busy||!selected.size;}
  function renderList(){
-  $('#batch-body').innerHTML=records.length?records.map(row).join(''):'<tr><td colspan="8" class="empty">Selecione os XML para começar. Os documentos aparecerão aqui.</td></tr>';
+  for(const id of selected)if(!records.some(r=>r.id===id&&r.complete))selected.delete(id);const visible=visibleRecords();
+  $('#batch-body').innerHTML=visible.length?visible.map(row).join(''):'<tr><td colspan="9" class="empty">Selecione os XML para começar. Os documentos aparecerão aqui.</td></tr>';
   $('#batch-failures').innerHTML=failures.length?'<div class="notice"><strong>Arquivos não processados</strong><ul>'+failures.map(f=>'<li>'+esc(f.name)+': '+esc(f.error)+'</li>').join('')+'</ul></div>':'';
   $('#batch-calculate').disabled=busy||!records.some(r=>r.ready&&!r.complete);
   $('#batch-clear').disabled=busy;$('#batch-files').disabled=busy;
-  for(const el of $$('#batch-body button'))el.disabled=busy;
+  for(const el of $$('#batch-body button'))el.disabled=busy||el.dataset.blocked==='true';for(const el of $$('#batch-body input'))el.disabled=busy||!records.some(r=>r.id===el.dataset.batchSelect&&r.complete);
+  updateSelection();
   renderGroups();decorate();
  }
  async function load(){const data=await api('batch-list');records=data.records;fileLimit=data.limits?.files||100;renderList();if(!busy)$('#batch-status').textContent=`${records.length} de ${fileLimit} documentos · ${records.filter(r=>r.ready).length} conferido(s) · ${records.filter(r=>r.complete).length} calculado(s)`;}
@@ -50,9 +55,22 @@ const RtcBatch=(()=>{
   const slots=Math.max(0,fileLimit-records.length);if(list.length>slots){await show(`Há espaço para ${slots} documento(s) neste lote. Selecione menos arquivos.`,true);return;}
   await process(list,async file=>{if(!/\.xml$/i.test(file.name))throw Error('Selecione um arquivo XML.');const form=new FormData();form.append('file',file);await api('batch-import',null,form);});
  }
+ function operationMarkup(doc){const op=doc.operation||{};const entries=[['Documento',(historyModelLabels[op.model]||op.model)+' '+(op.number||'sem número')],['Regime',op.regime==='simples'?'Simples Nacional':'Regular'],['Emissão',historyDate(op.issueDate)],['Fato gerador',historyDate(op.factDate)],['UF de incidência',op.incidenceUf||'—'],['Município IBGE de incidência',op.incidenceMunicipality||'—'],['Emitente',doc.issuer?.xNome||'—'],['CNPJ do emitente',formatCnpj(doc.issuer?.CNPJ)||'—'],['Nome do tomador',recipientName(doc)],['CNPJ do tomador',recipientCnpj(doc)]];return '<dl class="batch-operation-fields">'+entries.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>';}
+ async function renderSelected(){
+  const output=$('#batch-selected-output');if(!selected.size){output.innerHTML='<div class="notice">Volte ao lote e selecione os documentos calculados para conferir.</div>';return;}
+  output.innerHTML='<div class="notice">Carregando documentos selecionados…</div>';let result;try{result=await api('batch-selected',{ids:[...selected]});}catch(error){output.innerHTML='<div class="notice">Não foi possível abrir a seleção. Volte ao lote e confira os documentos disponíveis.</div>';throw error;}selectedRecords=result.records;
+  output.innerHTML=selectedRecords.map(record=>{const doc=record.calculation.document,op=doc.operation;const xml='<button type="button" class="icon-button" data-selected-xml="'+esc(record.id)+'" aria-label="Ver XML original" title="Ver XML original"><span class="rtc-icon rtc-icon--file-xml" aria-hidden="true"></span></button>';return '<article class="panel p-card batch-selected-card"><div class="panel-title"><div><h2>Produtos e tributos · '+esc(historyModelLabels[op.model]||op.model)+' '+esc(op.number||'sem número')+'</h2><p>'+esc(record.name)+'</p></div><div class="batch-row-actions"><button type="button" class="button secondary" data-selected-operation="'+esc(record.id)+'">Dados da operação</button><button type="button" class="button secondary" data-selected-xml="'+esc(record.id)+'">Ver XML original</button></div></div>'+calculationTableMarkup(record.calculation,xml)+'</article>';}).join('');
+ }
  async function closeReview(){const result=await api('batch-close',{});applyContext(result);}
  async function beforeRoute(page){if(page==='batch'&&!state.batchId&&!$('#page-calculator').hidden){try{sync();await api('save',{document:state.doc});}catch(error){location.hash='calculator';throw error;}}}
  function bind(){
+
+  $('#batch-search').oninput=renderList;$('#batch-filter-status').onchange=renderList;
+  $('#batch-select-all').onchange=event=>{for(const r of visibleRecords().filter(r=>r.complete)){if(event.target.checked)selected.add(r.id);else selected.delete(r.id);}renderList();};
+  $('#batch-body').onchange=event=>{const id=event.target.dataset.batchSelect;if(!records.some(r=>r.id===id&&r.complete))return;if(event.target.checked)selected.add(id);else selected.delete(id);updateSelection();};
+  $('#batch-review-selected').onclick=()=>{if(!busy&&selected.size)location.hash='batchreview';};
+  $('#batch-selected-output').onclick=event=>{const button=event.target.closest('button');if(!button)return;work(async()=>{if(button.dataset.selectedXml)showOriginalXml((await api('batch-xml',{id:button.dataset.selectedXml})).xml);else if(button.dataset.selectedOperation){const record=selectedRecords.find(r=>r.id===button.dataset.selectedOperation);if(!record)return;$('#batch-operation-content').innerHTML=operationMarkup(record.calculation.document);$('#batch-operation-dialog').showModal();}});};
+
   for(const id of ['model','source','uf','city'])$('#batch-group-'+id).onchange=renderGroups;
   $('#batch-group-calculate').onclick=()=>work(calculateGroup);
   $('#batch-processing-dialog').addEventListener('cancel',event=>event.preventDefault());
@@ -70,5 +88,5 @@ const RtcBatch=(()=>{
   $('#batch-cancel-review').onclick=()=>work(async()=>{await closeReview();location.hash='batch';});
   decorate();
  }
- return {bind,load,syncReview,row,beforeRoute,groupRecords};
+ return {bind,load,syncReview,row,beforeRoute,groupRecords,renderSelected};
 })();

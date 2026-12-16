@@ -345,3 +345,5 @@ Identificado conflito determinístico: Bootstrap 6 define `.check` com largura/a
 - Fechamento de diálogos pelo fundo centralizado com proteção contra registro duplicado e arraste interno. Não envia formulários nem confirma parâmetros. Carregamento excluído para evitar encerramento aparente durante requisição ativa. Testes JS de interações/regressão passaram; conferência visual pendente.
 
 - Ajuste de disposição dos filtros e marcadores obrigatórios, sem mudanças de cálculo. Lint PHP e teste JS do lote aprovados; conferência visual pendente.
+
+- 0.9.5 — Conferência dos documentos selecionados: Seleção de documentos calculados, cartões de produtos e tributos, dados da operação em diálogo, XML original e ações em linha nos temas. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.

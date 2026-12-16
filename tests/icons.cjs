@@ -20,6 +20,6 @@ const fields={};for(const id of ['search-items','filter-status','products-head',
 const sandbox={document:{querySelector:s=>fields[s],querySelectorAll:()=>[]},console};vm.createContext(sandbox);vm.runInContext(fs.readFileSync('assets/js/app.js','utf8').split('work(async()=>{const init=await api')[0],sandbox);
 vm.runInContext('state.doc={items:[{number:"1",description:"Teste"}]};rows()',sandbox);
 const buttons=[...fields['#products-body'].innerHTML.matchAll(/<button\b[^>]*data-item-action="([a-z]+)"[^>]*aria-label="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];assert.equal(buttons.length,5);
-for(const [,action,label,body] of buttons){assert(label);assert(cssNames.has(action));assert(body.includes('rtc-icon--'+action));assert(body.includes('aria-hidden="true"'))}
+for(const [,action,label,body] of buttons){assert(label);assert(cssNames.has(action==='xml'?'file-xml':action));assert(body.includes('rtc-icon--'+(action==='xml'?'file-xml':action)));assert(body.includes('aria-hidden="true"'))}
 assert.doesNotMatch(fields['#products-body'].innerHTML,/[✎⧉▷≡×]/);
 console.log('OK cinco ações da tabela têm ícone resolvido e nome acessível');

@@ -1,3 +1,3 @@
 <?php
-// Última versão publicada.
-return '0.9.4';
+declare(strict_types=1);
+return '0.9.5';

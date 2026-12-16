@@ -43,6 +43,9 @@ try {
     if($action==='batch-close')respond(Rtc\Services\XmlBatch::restore());
     if($action==='batch-confirm'){Rtc\Services\XmlBatch::confirm($input['id']??'',documentInput($input));respond(Rtc\Services\XmlBatch::restore());}
     if($action==='batch-calculate')respond(Rtc\Services\XmlBatch::calculate($input['id']??''));
+    if($action==='batch-selected'){if(!is_array($input['ids']??null))throw new InvalidArgumentException('Seleção inválida.');respond(['records'=>Rtc\Services\XmlBatch::selected($input['ids'])]);}
+    if($action==='batch-xml')respond(['xml'=>Rtc\Services\XmlBatch::original($input['id']??'')]);
+    if($action==='original-xml'){if(($_SESSION['sourceType']??'')!=='xml'||!isset($_SESSION['original']))throw new InvalidArgumentException('XML original não disponível nesta simulação.');respond(['xml'=>$_SESSION['original']]);}
     if($action==='batch-details')respond(['calculation'=>Rtc\Services\XmlBatch::details($input['id']??'')]);
     if($action==='batch-remove'){Rtc\Services\XmlBatch::remove($input['id']??'');respond(Rtc\Services\XmlBatch::listing());}
     if($action==='batch-clear'){Rtc\Services\XmlBatch::clear();respond(Rtc\Services\XmlBatch::listing());}

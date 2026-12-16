@@ -256,3 +256,15 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 .batch-group-fields .field-label .required-mark{display:inline}
 @media(max-width:1100px){.batch-group-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.batch-group-fields{grid-template-columns:minmax(0,1fr)}}
+
+/* Ações em linha e cores legíveis em todos os temas. */
+#page-batch .batch-table{--p-list-text:var(--ink);--p-list-text-dim:var(--muted);min-width:1050px}
+#page-batch .batch-table td,#page-batch .batch-table td strong{color:var(--ink)}
+.batch-row-actions{display:inline-flex;flex-wrap:nowrap;white-space:nowrap;align-items:center;width:max-content}
+.batch-row-actions>*{flex:none}
+.batch-selection-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px;color:var(--muted);font-size:12px}
+#page-batchreview .batch-selected-card{border-radius:18px;background:var(--surface);color:var(--ink);padding:25px;margin:0 0 20px}
+#page-batchreview .panel-title{flex-wrap:wrap;gap:10px}
+.batch-operation-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.batch-operation-fields dt{color:var(--muted);font-size:11px}.batch-operation-fields dd{margin:3px 0 0;overflow-wrap:anywhere}
+#original-xml-content{max-height:65vh;white-space:pre-wrap;overflow:auto;word-break:break-word}
+@media(max-width:760px){#page-batchreview .batch-selected-card{padding:18px}.batch-operation-fields{grid-template-columns:1fr}}

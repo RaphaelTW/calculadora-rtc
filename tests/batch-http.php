@@ -30,6 +30,9 @@ try{
     [$status,$restored]=requestHistory('batch-confirm',['id'=>$ids['nfce'],'document'=>$doc],$csrf);checkHistory($status===200&&Rtc\Services\Document::fingerprint($restored['document'])===$fingerprint,'Confirma e preserva contexto individual');
     [$status,$calc]=requestHistory('batch-calculate',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$calc['complete']&&!empty($calc['historyId']),'Cálculo REAL do lote salvo no banco isolado');
     [$status,$again]=requestHistory('batch-calculate',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$calc['historyId']===$again['historyId']&&(int)$admin->query('SELECT COUNT(*) FROM calculos')->fetchColumn()===1,'Repetir lote concluído não duplica histórico');
+    [$status]=requestHistory('batch-selected',['ids'=>[$ids['bpe']]],$csrf);checkHistory($status===422,'Conferência selecionada rejeita documento não calculado');
+    [$status,$selected]=requestHistory('batch-selected',['ids'=>[$ids['nfce']]],$csrf);checkHistory($status===200&&count($selected['records'])===1&&$selected['records'][0]['id']===$ids['nfce'],'Conferência retorna somente documento calculado selecionado');
+    [$status,$original]=requestHistory('batch-xml',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$original['xml']===file_get_contents(ROOT.'/samples/exemplo-nfce.xml'),'Visualização mantém XML original sem alteração');
     [$status,$details]=requestHistory('batch-details',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$details['calculation']['totals']['complete'],'Detalhes mantêm resultado individual');
     [$status]=uploadBatch(ROOT.'/samples/exemplo-nfe.json');checkHistory($status===422,'Arquivo não XML não interrompe lote existente');
     [$status,$list]=requestHistory('batch-list');checkHistory(count($list['records'])===6,'Erro de arquivo preserva documentos aceitos');
