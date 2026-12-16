@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.9.1] — 2026-12-16
+
+- Migração 004 remove legacy_id e seu índice, preservando os IDs sequenciais e os cálculos.
+- Testes de migração e reexecução aprovados. Para outra instalação, execute scripts/instalar-historico.php. Não há limpeza automática.
+
 ## [0.9.0] — 2026-12-16
 
 - Tela própria para até 100 XML mistos, com conferência por documento e restauração da simulação individual.

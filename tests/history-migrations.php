@@ -13,10 +13,10 @@ try {
     $insert=$db->prepare('INSERT INTO calculos (id,calculado_em,ativo,desativado_em,resultado_json) VALUES (?, ?, ?, ?, ?)');
     $insert->execute([str_repeat('a',32),'2026-12-15 12:00:00.123456',1,null,$raw]);
     $insert->execute([str_repeat('b',32),'2026-12-15 13:00:00.654321',0,'2026-12-15 14:00:00.123456',$raw]);
-    checkMigration(count(HistoryMigrations::apply($db))===3,'Três migrações aplicadas sobre estrutura antiga');
+    checkMigration(count(HistoryMigrations::apply($db))===4,'Quatro migrações aplicadas sobre estrutura antiga');
     $rows=$db->query('SELECT * FROM calculos ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
     checkMigration((string)$rows[0]['id']==='1'&&(string)$rows[1]['id']==='2','IDs existentes convertidos para sequência');
-    checkMigration($rows[0]['legacy_id']===str_repeat('a',32)&&$rows[1]['legacy_id']===str_repeat('b',32)&&$rows[0]['resultado_json']===$raw&&$rows[1]['resultado_json']===$raw,'IDs antigos e JSON preservados integralmente');
+    checkMigration(!array_key_exists('legacy_id',$rows[0])&&$rows[0]['resultado_json']===$raw&&$rows[1]['resultado_json']===$raw,'Coluna legada removida e JSON preservado integralmente');
     checkMigration((string)$rows[1]['ativo']==='0'&&$rows[1]['desativado_em']==='2026-12-15 14:00:00.123456','Desativação e precisão de datas preservadas');
     checkMigration(HistoryMigrations::apply($db)===[],'Reexecução não reaplica migrações');
     $db->prepare('INSERT INTO calculos (calculado_em,resultado_json) VALUES (UTC_TIMESTAMP(6),?)')->execute([$raw]);

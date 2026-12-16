@@ -78,3 +78,8 @@ SQL avulso pode ser executado uma vez, em ordem, com o banco correto selecionado
 Para apagar definitivamente todos os cálculos (inclusive desativados) e reiniciar a sequência em 1, existe database/limpar_historico.sql. Esse arquivo não faz parte das migrações e nunca é chamado pelo instalador. Ele não apaga schema_migrations. A limpeza afeta o histórico permanente; a sessão aberta é independente.
 
 Testes de migração em banco descartável verificaram preservação de IDs antigos/JSON/estados/datas, sequência, reexecução, checksums, integridade e reinício por limpeza. Testes HTTP em banco isolado verificaram o fluxo com IDs numéricos. Nesta instalação, três migrações foram aplicadas e três registros foram preservados com hashes e estados conferidos; nenhuma limpeza foi executada.
+
+
+### Remoção da coluna legada
+
+A migração 004_remover_legacy_id.sql remove a coluna legacy_id e seu índice. IDs sequenciais, registros, JSON, datas e estados permanecem. As migrações 001–003 são mantidas sem alteração, por já fazerem parte do histórico de instalações anteriores. O instalador aplica a 004 em bancos existentes e também em novas instalações. Testes de migração e reexecução conferem o esquema final sem legacy_id. A aplicação local preservou os registros existentes na execução dessa atualização.

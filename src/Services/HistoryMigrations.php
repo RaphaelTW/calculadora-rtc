@@ -26,6 +26,7 @@ final class HistoryMigrations {
                     $constraints=$db->query("SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='calculos' AND CONSTRAINT_TYPE='CHECK'")->fetchAll(\PDO::FETCH_COLUMN);
                     $completed=in_array('chk_calculos_ativo',$constraints,true)&&in_array('chk_calculos_json',$constraints,true);
                 }
+                if(str_starts_with($version,'004_')){$count=$db->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='calculos' AND COLUMN_NAME='legacy_id'")->fetchColumn();$completed=(int)$count===0;}
                 if(!$completed)$db->exec($sql);
                 $stmt=$db->prepare('INSERT INTO schema_migrations (version,checksum) VALUES (?,?)');$stmt->execute([$version,$hash]);$applied[]=$version;
             }
