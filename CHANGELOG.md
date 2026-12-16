@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.9.3] — 2026-12-16
+
+- Calcular todos pré-seleciona os códigos preenchidos no formato aceito na revisão.
+- Dados só são confirmados no envio pelo usuário; códigos ausentes continuam pendentes. Testes verificam ausência de mutação antes da confirmação.
+
 ## [0.9.2] — 2026-12-16
 
 - Revisões diferentes com mesmo número e falhas de consulta deixam de gerar aviso no topo.

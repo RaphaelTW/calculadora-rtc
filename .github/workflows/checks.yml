@@ -35,6 +35,7 @@ jobs:
           node tests/engine-updates.cjs
           node --check assets/js/batch.js
           node tests/batch.cjs
+          node tests/review-default.cjs
           node tests/catalog.cjs
           node tests/nfse.cjs
           node tests/cte.cjs
