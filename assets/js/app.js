@@ -177,12 +177,13 @@ function calculatedItem(n){return state.calculation?.document.items.find(i=>Stri
 function issuerValue(key){const value=state.doc?.issuer?.[key];if(typeof value!=='string'&&typeof value!=='number')return '';return String(value).trim();}
 function formatCnpj(value){value=String(value??'');return /^[A-Za-z0-9]{12}[0-9]{2}$/.test(value)?value.slice(0,2)+'.'+value.slice(2,5)+'.'+value.slice(5,8) + '/' + value.slice(8,12)+'-'+value.slice(12):value;}
 function issuerCnpj(){return formatCnpj(issuerValue('CNPJ'));}
-const columns=[['number','Item'],['issuerCnpj','CNPJ do emitente'],['issuerName','Nome do emitente'],['recipientName','Tomador'],['code','Código'],['description','Descrição'],['ncm','NCM'],['cfop','CFOP'],['quantity','Quantidade'],['productValue','Produto'],['cst','CST'],['cClassTrib','cClassTrib'],['base','Base'],['cbsRate','CBS (%)'],['cbs','CBS'],['stateRate','IBS UF (%)'],['ibsState','IBS UF'],['cityRate','IBS Mun (%)'],['ibsCity','IBS Mun'],['ibs','IBS total'],['is','IS'],['ibsCbs','IBS + CBS']];
+const columns=[['number','Item'],['issuerCnpj','CNPJ do emitente'],['issuerName','Nome do emitente'],['recipientCnpj','CNPJ do tomador'],['recipientName','Nome do tomador'],['code','Código'],['description','Descrição'],['ncm','NCM'],['cfop','CFOP'],['quantity','Quantidade'],['productValue','Produto'],['cst','CST'],['cClassTrib','cClassTrib'],['base','Base'],['cbsRate','CBS (%)'],['cbs','CBS'],['stateRate','IBS UF (%)'],['ibsState','IBS UF'],['cityRate','IBS Mun (%)'],['ibsCity','IBS Mun'],['ibs','IBS total'],['is','IS'],['ibsCbs','IBS + CBS']];
 function productsTotal(calculation,itemCount){
  const totals=calculation?.totals;
  return {value:totals?.ibsCbs??null,complete:!!totals?.complete&&String(totals?.items)===String(itemCount)};
 }
 function firstName(value){const text=String(value||'').trim();return text?text.split(/\s+/)[0]+(/\s/.test(text)?'…':''):'—';}
+function recipientCnpj(doc){const value=doc.recipient?.CNPJ;return typeof value==='string'&&value.trim()?formatCnpj(value.trim()):'—';}
 function recipientName(doc){return typeof doc.recipient?.xNome==='string'?doc.recipient.xNome:'—';}
 function productsTotalMarkup(calculation,doc){
  const total=productsTotal(calculation,(doc.items||[]).length),source=importedTotals(doc);
@@ -206,8 +207,8 @@ function rows(){
  $('#products-body').innerHTML=items.length?items.map(i=>{
   const r=calculatedItem(i.number),v=r?.values||{},status=r?.status||'PENDENTE';
   const cells=columns.map(([k])=>{
-   const value=k==='issuerCnpj'?(issuerCnpj()||'—'):k==='issuerName'?(issuerValue('xNome')||'—'):k==='recipientName'?recipientName(state.doc):(isTransport()||isNf3e())&&k==='ncm'?(i.nbs||i.ncm||'—'):isNfse()&&k==='ncm'?(i.nbs||'—'):k==='quantity'?formatQuantity(i[k]):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(k)?money(k==='productValue'?i[k]:v[k]):k.endsWith('Rate')?rate(v[k]):i[k]??'—';
-   return `<td class="${k==='ibsCbs'?'fixed-tax-total':k==='description'?'description':''}" title="${esc(['ibsCbs','issuerCnpj','issuerName','recipientName'].includes(k)?value:i[k]??'')}">${esc(k==='issuerName'?firstName(value):value)}</td>`;
+   const value=k==='issuerCnpj'?(issuerCnpj()||'—'):k==='issuerName'?(issuerValue('xNome')||'—'):k==='recipientCnpj'?recipientCnpj(state.doc):k==='recipientName'?recipientName(state.doc):(isTransport()||isNf3e())&&k==='ncm'?(i.nbs||i.ncm||'—'):isNfse()&&k==='ncm'?(i.nbs||'—'):k==='quantity'?formatQuantity(i[k]):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(k)?money(k==='productValue'?i[k]:v[k]):k.endsWith('Rate')?rate(v[k]):i[k]??'—';
+   return `<td class="${k==='ibsCbs'?'fixed-tax-total':k==='description'?'description':''}" title="${esc(['ibsCbs','issuerCnpj','issuerName','recipientCnpj','recipientName'].includes(k)?value:i[k]??'')}">${esc(k==='issuerName'?firstName(value):value)}</td>`;
   }).join('');
   const actions=[['edit','Editar'],['duplicate','Duplicar'],['calculate','Calcular item'],['detail','Memória de cálculo'],['delete','Excluir']].filter(([action])=>!isService()||action!=='duplicate').map(([action,label])=>`<button class="icon-button" data-item-action="${action}" data-id="${esc(i.number)}" title="${label}" aria-label="${label}"><span class="rtc-icon rtc-icon--${action}" aria-hidden="true"></span></button>`).join('');
   return `<tr><td><input class="select-item" data-id="${esc(i.number)}" type="checkbox" aria-label="Selecionar item ${esc(i.number)}"></td>${cells}<td class="fixed-status" title="${esc(status)}"><span class="badge ${['CALCULADO','CALCULO_SIMULADO'].includes(status)?'positive':status==='PENDENTE'?'':'negative'}">${esc(status)}</span></td><td class="fixed-actions">${actions}</td></tr>`;
@@ -406,7 +407,7 @@ function renderPersistentHistory(){const query=$('#persistent-search').value,sta
 async function persistentHistory(){persistentHistoryRecords=await api('persistent-history');renderPersistentHistory();}
 function persistentDetails(result){
  const doc=result.document||{},items=doc.items||[],names=columns;
- const body=items.map(item=>{const values=item.values||{};return '<tr><td></td>'+names.map(([key])=>{let value=key==='issuerCnpj'?(formatCnpj(doc.issuer?.CNPJ)||'—'):key==='issuerName'?(doc.issuer?.xNome||'—'):key==='recipientName'?recipientName(doc):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(key)?money(key==='productValue'?item[key]:values[key]):key.endsWith('Rate')?rate(values[key]):key==='quantity'?formatQuantity(item[key]):item[key]??'—';return '<td title="'+esc(value)+'">'+esc(key==='issuerName'?firstName(value):value)+'</td>';}).join('')+'<td>'+esc(item.status||'PENDENTE')+'</td><td></td></tr>';}).join('');
+ const body=items.map(item=>{const values=item.values||{};return '<tr><td></td>'+names.map(([key])=>{let value=key==='issuerCnpj'?(formatCnpj(doc.issuer?.CNPJ)||'—'):key==='issuerName'?(doc.issuer?.xNome||'—'):key==='recipientCnpj'?recipientCnpj(doc):key==='recipientName'?recipientName(doc):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(key)?money(key==='productValue'?item[key]:values[key]):key.endsWith('Rate')?rate(values[key]):key==='quantity'?formatQuantity(item[key]):item[key]??'—';return '<td title="'+esc(value)+'">'+esc(key==='issuerName'?firstName(value):value)+'</td>';}).join('')+'<td>'+esc(item.status||'PENDENTE')+'</td><td></td></tr>';}).join('');
  $('#persistent-history-detail').innerHTML='<p>Resultado guardado no momento do cálculo. A simulação atual permanece aberta.</p><div class="products-panel"><div class="table-wrap"><table><thead><tr><th></th>'+names.map(([,label])=>'<th>'+esc(label)+'</th>').join('')+'<th>Status</th><th></th></tr></thead><tbody>'+body+'</tbody><tfoot>'+productsTotalMarkup(result,doc)+'</tfoot></table></div></div>';
  $('#persistent-history-dialog').showModal();
 }

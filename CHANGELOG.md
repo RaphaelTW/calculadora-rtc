@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.7.2] — 2026-12-16
+
+- Coluna CNPJ do tomador antes de Nome do tomador, na calculadora e nos detalhes do histórico. Formatação apenas visual; CPF e ausência não viram CNPJ.
+- Testes de apresentação e alinhamento aprovados; conferência visual pendente.
+
 ## [0.7.1] — 2026-12-16
 
 - Área XML compacta e interativa; entradas JSON/manual ocultas e tabela após a importação.
