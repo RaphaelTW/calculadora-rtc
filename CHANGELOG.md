@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.9.11] — 2026-12-16
+
+- Salvar atualiza apenas o cartão existente, preservando a rolagem. Salvar conferência após cálculo também registra o resultado no histórico.
+- Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+
 ## [0.9.10] — 2026-12-16
 
 - Histórico carrega os 10 cálculos mais recentes por página via SQL, com filtros globais e controles Puppertino. Respostas atrasadas são ignoradas.
