@@ -37,7 +37,7 @@ try {
     if($action==='batch-list')respond(Rtc\Services\XmlBatch::listing());
     if($action==='batch-import'){
         $f=$_FILES['file']??null;if(!$f||$f['error']!==UPLOAD_ERR_OK||!is_uploaded_file($f['tmp_name'])||strtolower(pathinfo($f['name'],PATHINFO_EXTENSION))!=='xml')throw new InvalidArgumentException('Selecione um arquivo XML válido.');
-        respond(Rtc\Services\XmlBatch::add(file_get_contents($f['tmp_name']),$f['name']));
+        respond(Rtc\Services\XmlBatch::add(file_get_contents($f['tmp_name']),$f['name'],(string)($_POST['duplicateAction']??''),(string)($_POST['replaceId']??'')));
     }
     if($action==='batch-open')respond(Rtc\Services\XmlBatch::open($input['id']??''));
     if($action==='batch-close')respond(Rtc\Services\XmlBatch::restore());

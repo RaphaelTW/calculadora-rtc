@@ -62,8 +62,14 @@ const RtcBatch=(()=>{
  }
  async function upload(files){
   const list=Array.from(files);if(!list.length)return;
-  const slots=Math.max(0,fileLimit-records.length);if(list.length>slots){await show(`Há espaço para ${slots} documento(s) neste lote. Selecione menos arquivos.`,true);return;}
-  await process(list,async file=>{if(!/\.xml$/i.test(file.name))throw Error('Selecione um arquivo XML.');const form=new FormData();form.append('file',file);await api('batch-import',null,form);});
+  if(list.length>fileLimit){await show(`Selecione até ${fileLimit} arquivos por envio.`,true);return;}
+  await process(list,async file=>{
+   if(!/\.xml$/i.test(file.name))throw Error('Selecione um arquivo XML.');
+   const send=async(action='',replaceId='')=>{const form=new FormData();form.append('file',file);if(action)form.append('duplicateAction',action);if(replaceId)form.append('replaceId',replaceId);return api('batch-import',null,form);};
+   const result=await send();if(!result.duplicate)return;
+   const latest=result.matches[result.matches.length-1];const choice=await RtcUI.batchDuplicate(file.name,latest.name,result.matches.length);
+   if(choice==='cancel')return;await send(choice,choice==='replace'?latest.id:'');
+  });
  }
  function operationMarkup(doc){const op=doc.operation||{};const entries=[['Documento',(historyModelLabels[op.model]||op.model)+' '+(op.number||'sem número')],['Regime',op.regime==='simples'?'Simples Nacional':'Regular'],['Emissão',historyDate(op.issueDate)],['Fato gerador',historyDate(op.factDate)],['UF de incidência',op.incidenceUf||'—'],['Município IBGE de incidência',op.incidenceMunicipality||'—'],['Emitente',doc.issuer?.xNome||'—'],['CNPJ do emitente',formatCnpj(doc.issuer?.CNPJ)||'—'],['Nome do tomador',recipientName(doc)],['CNPJ do tomador',recipientCnpj(doc)]];return '<dl class="batch-operation-fields">'+entries.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>';}
  async function renderSelected(){

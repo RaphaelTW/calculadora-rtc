@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.9.8] — 2026-12-16
+
+- Novos envios acumulam no lote. Repetidos permitem adicionar novamente, substituir ocorrência mais recente ou cancelar apenas o arquivo; histórico preservado.
+- Testes automatizados aprovados. Inspeção visual pendente por indisponibilidade do navegador.
+
 ## [0.9.7] — 2026-12-16
 
 - Editar, duplicar, calcular item, baixar XML validado no XSD e excluir. Histórico do lote gravado somente por Salvar; alterações invalidam cálculos.

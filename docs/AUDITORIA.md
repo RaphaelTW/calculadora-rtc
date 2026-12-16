@@ -346,8 +346,10 @@ Identificado conflito determinístico: Bootstrap 6 define `.check` com largura/a
 
 - Ajuste de disposição dos filtros e marcadores obrigatórios, sem mudanças de cálculo. Lint PHP e teste JS do lote aprovados; conferência visual pendente.
 
-- 0.9.5 — Conferência dos documentos selecionados: Seleção de documentos calculados, cartões de produtos e tributos, dados da operação em diálogo, XML original e ações em linha nos temas. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+- Conferência selecionada: backend exige IDs da sessão e cálculo completo; não recalcula nem retorna documentos não selecionados. Visualizador mostra XML original preservado como texto, sem gerar/exportar documento fiscal novo. Memória técnica oculta, sem apagar rastreio. Testes de CSRF, sessão distinta, original idêntico e seleção inválida aprovados; todas as suítes JavaScript passaram. Conferência visual/contraste real permanece pendente.
 
-- 0.9.6 — Ordenação dos documentos do lote: Ordenação crescente/decrescente nas colunas de dados, com comparação decimal sem float e preservação de ausências. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+- Ordenação do lote atua somente na apresentação, sem alterar registros, seleção ou cálculos. Comparação monetária textual preserva precisão e diferencia ausência de zero. Testes JS de ordenação e lint passaram; conferência visual pendente.
 
-- 0.9.7 — Ações dos itens e salvamento manual: Editar, duplicar, calcular item, baixar XML validado no XSD e excluir. Histórico do lote gravado somente por Salvar; alterações invalidam cálculos. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+- 16/12/2026 — Ações da conferência por item: editar, duplicar (bloqueado para prestação agregada), calcular, baixar XML original e excluir. Salvar explícito no lote é a única gravação em histórico; exige cálculo completo e é idempotente para o mesmo resultado. Mutação invalida cálculos, preserva XML e snapshots anteriores; editor restaura contexto individual. Download valida XSD oficial. Testes JavaScript e HTTP com motor real/banco descartável aprovados. Inspeção visual pendente por indisponibilidade do browser access host.
+
+- 16/12/2026 — Novos envios acumulam no lote; XML repetido exige escolha explícita (adicionar novamente/substituir/cancelar só arquivo). Identificação por hash ou chave/modelo, independente do nome. Substituição valida alvo e limites antes de gravar, bloqueia conferência aberta e preserva demais documentos/histórico. Testes HTTP reais com banco isolado e JS simulados aprovados; validação visual pendente por indisponibilidade do navegador.

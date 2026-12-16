@@ -23,6 +23,10 @@ globalThis.RtcUI=(()=>{
  }
  async function alert(message,error=false){return popup({icon:error?'error':'success',title:error?'Não foi possível concluir':'Tudo certo',text:String(message)});}
  async function confirm(message){return (await popup({icon:'question',title:'Confirmar ação',text:String(message),showCancelButton:true,confirmButtonText:'Sim, continuar',focusCancel:true})).isConfirmed;}
+ async function batchDuplicate(name,existing,count){
+  const result=await popup({icon:'question',title:'Este XML já está no lote',text:String(name)+' já está aqui. Deseja adicionar novamente, substituir ou cancelar apenas este arquivo? Substituir troca '+String(existing)+(count>1?' (a ocorrência mais recente entre '+count+' iguais)':'')+' e descarta sua conferência e cálculo no lote. O histórico salvo é preservado.',showDenyButton:true,showCancelButton:true,confirmButtonText:'Adicionar novamente',denyButtonText:'Substituir',cancelButtonText:'Cancelar este XML',customClass:{popup:'rtc-alert',confirmButton:'button primary',denyButton:'button secondary',cancelButton:'button secondary'},focusCancel:true,allowOutsideClick:false});
+  return result.isConfirmed?'repeat':result.isDenied?'replace':'cancel';
+ }
  async function prompt(title,pattern){
   const result=await popup({title,input:'text',showCancelButton:true,confirmButtonText:'Continuar',inputAttributes:{autocomplete:'off'},preConfirm:value=>{
    const text=String(value||'').trim();
@@ -55,5 +59,5 @@ globalThis.RtcUI=(()=>{
    }catch(e){await alert('Não foi possível verificar a acessibilidade: '+e.message,true);}finally{busy(false);}
   };
  }
- return {busy,validation,alert,confirm,prompt,initialize};
+ return {busy,validation,alert,confirm,batchDuplicate,prompt,initialize};
 })();

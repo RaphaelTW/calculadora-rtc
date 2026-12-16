@@ -8,7 +8,7 @@ Na Calculadora, a opção **Importar em lote por XML**, ao lado de Importar XML,
 2. Clique em **Conferir** para abrir um documento na calculadora. A simulação individual anterior fica guardada. Confira regime, base, classificação, incidência e confirmações específicas do modelo. O lote não confirma códigos ou escolhe local automaticamente.
 3. Use **Salvar conferência e voltar ao lote**. Validações pendentes impedem a confirmação. Cancelar restaura a simulação anterior sem guardar as alterações no documento do lote.
 4. Use **Calcular conferidos**. Os documentos conferidos e ainda não concluídos são enviados um por vez ao respectivo motor local. O botão de interrupção para após o documento em andamento. Não cancela uma requisição já enviada.
-5. Cada nota tem resultado, detalhes e registro de histórico próprios. O cálculo incompleto ou com erro não interrompe a fila. Documentos já concluídos não são calculados novamente pelo mesmo lote, evitando duplicação acidental. Para recalcular intencionalmente, abra e altere/confira os dados ou importe novamente.
+5. Cada nota tem resultado e detalhes próprios. O registro no histórico depende do botão Salvar no histórico. O cálculo incompleto ou com erro não interrompe a fila. Documentos já concluídos não são calculados novamente pelo mesmo lote, evitando duplicação acidental. Para recalcular intencionalmente, abra e altere/confira os dados ou importe novamente.
 
 A conferência usa a calculadora existente. Também é possível calcular o documento nela; ao salvar a conferência, o lote aproveita o resultado calculado no servidor, se o contexto continuar idêntico. Nenhum resultado vindo do navegador é aceito como cálculo oficial.
 
@@ -18,7 +18,7 @@ O lote fica na sessão PHP e é independente do histórico permanente e da simul
 
 O XML original, hash e dados importados são preservados por documento na sessão. IDs aleatórios pertencem somente à sessão atual. Alterações de contexto exigem nova confirmação. Tipo e chave não podem ser trocados durante a conferência; totais e tributos originais são restaurados a partir da origem mantida no servidor. Todas as ações de escrita exigem POST com CSRF. DTD/entidades/rede são bloqueados pelo importador existente. Totais permanecem strings decimais e todo cálculo é realizado no motor oficial local. Não existe soma fiscal entre notas nem exportação fiscal de um lote misto.
 
-Limites adicionais de memória: 8 MB de documentos normalizados e 16 MB de resultados para o lote. Se excedidos, reduza a quantidade de documentos. Falha ao gravar no histórico permanente gera aviso explícito junto ao resultado. Verifique o banco antes de considerar o resultado arquivado.
+Limites adicionais de memória: 8 MB de documentos normalizados e 16 MB de resultados para o lote. Se excedidos, reduza a quantidade de documentos. Falha ao clicar em Salvar exibe erro e mantém o resultado disponível para nova tentativa. Verifique o banco antes de considerar o resultado arquivado.
 
 Duplicidades por chave são sinalizadas no lote e na consulta do histórico, sem apagar ou desativar registros automaticamente. O usuário deve conferir antes de calcular novamente uma mesma nota.
 
@@ -51,8 +51,32 @@ Na calculadora individual, Calcular todos pré-seleciona as classificações com
 
 Testes novos: pré-seleção de revisão sem mutação, filtro exato de grupo, exigência de confirmação, rejeição de outro modelo/município, cálculo real de dois documentos independentes e remoção dos concluídos das opções, preservando outros grupos. Testes HTTP em banco descartável e todas as suítes JavaScript passaram. Conferência visual permanece pendente.
 
-- 0.9.5 — Conferência dos documentos selecionados: Seleção de documentos calculados, cartões de produtos e tributos, dados da operação em diálogo, XML original e ações em linha nos temas. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+## Conferência dos documentos calculados
 
-- 0.9.6 — Ordenação dos documentos do lote: Ordenação crescente/decrescente nas colunas de dados, com comparação decimal sem float e preservação de ausências. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+Cada documento tem uma caixa de seleção; ela fica disponível somente após cálculo completo. A seleção geral atua apenas nos calculados visíveis. A pesquisa por documento, emitente, tomador e arquivo e o filtro de situação não alteram os resultados. As seleções são mantidas enquanto a página permanece aberta e removidas quando o documento deixa de estar calculado ou é removido do lote.
 
-- 0.9.7 — Ações dos itens e salvamento manual: Editar, duplicar, calcular item, baixar XML validado no XSD e excluir. Histórico do lote gravado somente por Salvar; alterações invalidam cálculos. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+**Conferir todos os selecionados** abre uma tela própria com um cartão Produtos e tributos por documento escolhido. O servidor valida a seleção, a propriedade da sessão e o cálculo concluído antes de retornar os resultados. Não calcula de novo nem inclui documentos que não foram selecionados.
+
+Cada cartão oferece Dados da operação (somente leitura), Calcular todos e Salvar no histórico. As ações por item são Editar, Duplicar, Calcular item, Baixar XML original e Excluir, nesta ordem. Duplicar permanece desabilitado em CT-e, BP-e e NFS-e, que representam uma prestação agregada. O download exige validação no XSD oficial e conserva os bytes do XML importado; não incorpora alterações da simulação. O visualizador original permanece no código para diagnóstico. O documento original também pode ser consultado nas ações dos itens da calculadora. Quando não existe XML original na sessão, o sistema informa a indisponibilidade. A memória técnica permanece no código, protegida pela opção ENABLE_TECHNICAL_MEMORY=false, e o botão de rastreio técnico fica oculto. O histórico e os rastros salvos não são apagados.
+
+Os botões Conferir, Detalhes, Baixar XML e Remover permanecem em linha na tabela; Detalhes fica desabilitado até existir resultado. Em telas estreitas, a tabela possui rolagem horizontal. As cores do tipo e número usam as variáveis dos temas, inclusive escuro e contraste.
+
+Testes: seleção incompleta rejeitada no servidor, retorno só dos documentos selecionados, POST/CSRF, XML original idêntico ao arquivo de origem e rejeição em outra sessão, além de testes de seleção/interface e regressões JavaScript. Conferência visual em navegador permanece pendente.
+
+A lista de documentos permite ordenar Documento, Emitente e arquivo, Nome do tomador, Situação, CBS, IBS e IBS + CBS clicando no cabeçalho. Novo clique inverte a direção. Valores ausentes ficam ao final e a ordenação não modifica cálculos nem a seleção. As colunas de seleção e ações mantêm seus controles próprios.
+
+## Salvamento explícito e edição na conferência
+
+No lote, calcular (inclusive na calculadora individual durante a conferência) não grava no histórico permanente nem no histórico da sessão. Clique em **Salvar no histórico** no cartão selecionado após concluir o cálculo. Repetir Salvar no mesmo resultado não duplica o registro. Se o banco falhar, o cartão permanece sem confirmação de salvamento.
+
+Editar, duplicar ou excluir invalida os resultados da simulação daquele documento e exige novo cálculo; registros já arquivados permanecem intactos. Documentos alterados continuam acessíveis na conferência aberta mesmo enquanto pendentes. Ao voltar à lista, apenas documentos completos podem ser selecionados novamente. Fechar o editor sem salvar descarta a edição e restaura a simulação individual anterior. O cálculo individual preserva os resultados dos demais itens somente quando pertencem ao mesmo documento e parâmetros.
+
+Validação desta etapa: testes JavaScript com ambiente simulado (ações e ciclo do editor), HTTP com motor local real e banco descartável (salvamento explícito/idempotência, falha de banco, edição/restauração, duplicar/excluir, cálculos individuais e download original com XSD). Nenhum cálculo de teste é salvo no banco do usuário. Inspeção visual bloqueada: navegador indisponível no provedor de automação em 16/12/2026.
+
+## Novos envios e XML repetidos
+
+Novos envios são acrescentados à fila da mesma sessão, sem limpar documentos anteriores. O limite de 100 é do lote acumulado (além dos limites de bytes e itens). Ao detectar conteúdo idêntico ou a mesma chave de acesso no mesmo modelo, o servidor não insere nada até a escolha: **Adicionar novamente**, **Substituir** ou **Cancelar este XML**. Cancelar ignora apenas aquele arquivo e continua a fila. O nome do arquivo não determina duplicidade.
+
+Substituir troca somente a ocorrência mais recente correspondente, identificada no aviso. Se houver várias cópias, as demais continuam no lote. A troca é validada antes da gravação: mantém os outros documentos e o histórico permanente, mas reinicia conferência e cálculo da ocorrência substituída. Não permite substituir documento com conferência aberta. Funciona mesmo com 100 documentos, pois desconta o substituído na validação dos limites.
+
+Testes HTTP em banco descartável: decisão sem inserção, repetição explícita, substituição do alvo, alvo incompatível, conferência aberta, preservação dos outros cálculos e substituição com lote cheio. Testes JS simulados verificam as três escolhas e a continuidade da fila. Inspeção visual do alerta segue pendente por indisponibilidade do navegador de automação.

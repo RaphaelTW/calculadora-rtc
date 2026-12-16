@@ -6,11 +6,19 @@ use Rtc\Helpers\Json;
 final class XmlBatch {
     public const MAX_FILES=100, MAX_BYTES=10485760, MAX_ITEMS=500;
     private const CONTEXT=['document','calculation','original','sourceDocument','sourceType','sourceHash'];
-    public static function add(string $xml,string $name):array {
+    public static function add(string $xml,string $name,string $duplicateAction='',string $replaceId=''):array {
+        if(!in_array($duplicateAction,['','repeat','replace'],true))throw new \InvalidArgumentException('Opção de duplicidade inválida.');
         $records=$_SESSION['xmlBatch']??[];
+        $doc=(new XmlImportService())->import($xml);$key=PersistentHistory::accessKey($doc);$hash=hash('sha256',$xml);$matches=[];
+        foreach($records as $record){$existing=PersistentHistory::accessKey($record['source']);if(hash_equals(hash('sha256',$record['original']),$hash)||($doc['operation']['model']===$record['source']['operation']['model']&&$key!==null&&$existing!==null&&strtoupper($key)===strtoupper($existing)))$matches[]=['id'=>$record['id'],'name'=>$record['name']];}
+        if($matches&&$duplicateAction==='')return ['duplicate'=>true,'matches'=>$matches];
+        if($duplicateAction==='replace'){
+            if(!in_array($replaceId,array_column($matches,'id'),true))throw new \InvalidArgumentException('O XML a substituir não corresponde ao documento enviado. Confira o lote novamente.');
+            if(($_SESSION['xmlBatchActive']??null)===$replaceId)throw new \InvalidArgumentException('Finalize ou cancele a conferência deste documento antes de substituí-lo.');
+            unset($records[$replaceId]);
+        }
         if(count($records)>=self::MAX_FILES)throw new \InvalidArgumentException('O lote aceita até 100 arquivos. Remova um documento para continuar.');
         if(strlen($xml)+array_sum(array_column($records,'bytes'))>self::MAX_BYTES)throw new \InvalidArgumentException('O lote aceita até 10 MB de XML no total.');
-        $doc=(new XmlImportService())->import($xml);
         $items=count($doc['items']);foreach($records as $record)$items+=count($record['document']['items']);
         if($items>self::MAX_ITEMS)throw new \InvalidArgumentException('O lote aceita até 500 itens no total.');
         if(strlen(Json::encode($doc))+array_sum(array_column($records,'documentBytes'))>8388608)throw new \InvalidArgumentException('Os dados do lote excedem o limite de memória. Use um lote menor.');
