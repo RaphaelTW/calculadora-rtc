@@ -1,6 +1,3 @@
-/* Loader 22 (sp-22 / Dot Loaders), CSSPortal. Cores e nome adaptados ao projeto. */
-.loader-22{box-sizing:content-box;width:50px;height:12px;background:radial-gradient(circle closest-side,var(--teal) 90%,#0000) 0 0/33% 100% no-repeat;animation:rtc-loader-22 1s steps(3) infinite}
-@keyframes rtc-loader-22{to{background-position:150% 0}}
 :root{--surface:#fff;--surface-soft:#f8fafb;--surface-accent:#f1f7f6;--positive-bg:#e7f5ed;--positive-text:#196343;--negative-bg:#fceeea;--negative-text:#963c2c;--focus:#005fcc;--bs-body-bg:var(--bg);--bs-body-color:var(--ink)}
 :root[data-appearance=dark]{color-scheme:dark;--bg:#0f1822;--surface:#182532;--surface-soft:#203141;--surface-accent:#193a3d;--ink:#ecf3f8;--muted:#b4c5d0;--border:#43586a;--teal:#64d8c7;--nav:#0a141e;--nav-soft:#243b4d;--positive-bg:#163d31;--positive-text:#b3f4d1;--negative-bg:#512c2a;--negative-text:#ffcbc4;--focus:#83c5ff}
 :root[data-appearance=contrast]{color-scheme:dark;--bg:#000;--surface:#000;--surface-soft:#101010;--surface-accent:#171717;--ink:#fff;--muted:#fff;--border:#fff;--teal:#ffe600;--nav:#000;--nav-soft:#222;--positive-bg:#000;--positive-text:#fff;--negative-bg:#000;--negative-text:#fff;--focus:#00ffff}
@@ -206,3 +203,56 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 .products-panel th.party-name{width:1%;white-space:nowrap}
 .products-panel td.party-name{max-width:0}
 .party-name-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Componentes Puppertino locais, adaptados aos temas da calculadora. */
+#page-calculator,#page-batch{--p-control-accent:var(--teal);--p-text-primary:var(--ink);--p-text-secondary:var(--muted);--p-fill-secondary:var(--surface-soft);--p-control-background:var(--surface)}
+#page-calculator .panel,#page-batch .panel{border-radius:20px;background:var(--surface);border:1px solid var(--border)}
+#page-calculator .p-button,#page-batch .p-button{font-family:inherit;min-height:38px;height:auto;line-height:1.3;border-radius:10px;padding:9px 14px;font-size:11px}
+#page-calculator .p-button-primary,#page-batch .p-button-primary{background:var(--teal);color:var(--bg);border:1px solid var(--teal)}
+:root[data-appearance=light] #page-calculator .p-button-primary,:root[data-appearance=light] #page-batch .p-button-primary{color:#fff}
+#page-calculator .p-button-default,#page-batch .p-button-default{background:var(--surface-soft);color:var(--ink);border:1px solid var(--border)}
+.rtc-import-switch{display:flex;align-items:center;gap:27px;flex-wrap:wrap;background:transparent;border:0;border-bottom:1px solid var(--border);padding:0;border-radius:0;margin:0}
+.rtc-import-switch a{display:inline-flex;align-items:center;padding:10px 0;border-bottom:2px solid transparent;color:var(--muted);font-size:12px;text-decoration:none}.rtc-import-switch a[aria-current=page]{border-color:var(--teal);color:var(--teal);font-weight:600}.rtc-import-switch a:hover{color:var(--teal)}
+.batch-dropzone{position:relative;max-width:650px;margin:auto;min-height:160px;border:2px dashed var(--teal);background:var(--surface-accent);transition:background .15s}
+.batch-dropzone.drag,.batch-dropzone:focus-within,.batch-dropzone:hover{background:var(--surface-soft);outline:3px solid var(--teal);outline-offset:3px}
+.batch-review-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px}.batch-review-banner>div{display:flex;flex-wrap:wrap;gap:8px}
+.batch-progress-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0;font-size:12px;color:var(--muted)}
+#batch-progress{width:100%;height:8px;accent-color:var(--teal);margin-bottom:14px}
+.batch-table{min-width:850px}.batch-table small{display:block;white-space:normal;overflow-wrap:anywhere;font-size:10px;color:var(--muted);margin-top:4px;max-width:260px}.batch-table strong{white-space:normal;overflow-wrap:anywhere}.batch-table td{padding:13px 10px;color:var(--ink);background:var(--surface)}.batch-table th{color:var(--muted);background:var(--surface-soft);cursor:default}
+.batch-row-actions{display:flex;flex-wrap:wrap;gap:5px}.batch-session-note{font-size:11px;margin-top:18px;margin-bottom:0}
+#page-batch .p-button-destructive{color:var(--negative-text);background:var(--negative-bg);border:1px solid var(--negative-text)}
+:root[data-appearance=contrast] #page-batch .p-button-destructive{border-style:dashed}
+@media(max-width:760px){.rtc-import-switch{width:100%}.rtc-import-switch>*{flex:0 1 auto}.rtc-import-switch{gap:18px}.rtc-import-switch a{font-size:11px}.batch-review-banner .p-button,#page-batch .p-button,#page-calculator .p-button{min-height:44px}.batch-dropzone{padding:18px 12px}.batch-progress-row{flex-wrap:wrap}}
+#page-calculator .panel.p-card,#page-batch .panel.p-card{margin:0 0 22px;padding:25px}
+@media(max-width:760px){#page-calculator .panel.p-card,#page-batch .panel.p-card{padding:18px}}
+
+/* Limpeza mantém o destaque destrutivo, mesmo com classes Puppertino. */
+#page-calculator #clear-document{color:var(--negative-text);background:var(--negative-bg);border:1px solid var(--negative-text)}
+#page-calculator #clear-document:hover{filter:brightness(.95)}
+:root[data-appearance=contrast] #page-calculator #clear-document{border:2px dashed var(--negative-text)}
+
+/* Loader circular 22 fornecido pelo usuário (CSSPortal). */
+.loader,.loader::before,.loader::after{box-sizing:content-box}
+.loader.loader-22{width:50px;height:50px;border-radius:50%;border:8px solid transparent;border-right-color:var(--teal);position:relative;background:none;animation:loader-s4 1s infinite linear;flex:none}
+.loader::before,.loader::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:inherit;animation:inherit;animation-duration:2s}
+.loader::after{animation-duration:4s}
+@keyframes loader-s4{100%{transform:rotate(1turn)}}
+:root[data-appearance=contrast] .loader.loader-22{border-right-color:var(--teal)}
+.batch-loading{display:inline-flex;align-items:center;gap:14px;padding:9px}
+.batch-loading .loader.loader-22{width:22px;height:22px;border-width:4px}.batch-loading .loader::before,.batch-loading .loader::after{inset:-4px}
+@media(prefers-reduced-motion:reduce){.loader.loader-22,.loader::before,.loader::after{animation:none}}
+.batch-party-name{display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* O diálogo modal torna o restante da página inerte durante o lote. */
+#batch-processing-dialog{width:380px;max-width:calc(100vw - 32px);padding:30px;text-align:center;border-radius:20px;background:var(--surface);color:var(--ink);border:1px solid var(--border)}
+#batch-processing-dialog::backdrop{background:#071b2ad0;backdrop-filter:blur(5px)}
+#batch-processing-dialog .batch-loading{display:flex;justify-content:center;padding:12px;margin:0 0 14px}
+#batch-processing-dialog .loader.loader-22{width:50px;height:50px;border-width:8px}#batch-processing-dialog .loader::before,#batch-processing-dialog .loader::after{inset:-8px}
+#batch-processing-dialog h2{margin-bottom:10px}#batch-processing-dialog p{font-size:12px;overflow-wrap:anywhere}
+#batch-processing-dialog #batch-stop{margin-top:14px;min-height:44px}
+:root[data-appearance=contrast] #batch-processing-dialog{border:2px solid var(--border)}
+
+.batch-group-fields{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.batch-group-fields .field-label .required-mark{display:inline}
+@media(max-width:1100px){.batch-group-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.batch-group-fields{grid-template-columns:minmax(0,1fr)}}

@@ -144,3 +144,5 @@ Teste dos catálogos e datas: `node tests/catalog.cjs`. As verificações normai
 Leitura de **NFC-e (65)** e **BP-e normal (63)**: instalação dos schemas, testes e limites em [docs/NFCE_BPE.md](docs/NFCE_BPE.md). BP-e aéreo/metropolitano e substituição permanecem fora do escopo. Os novos modelos não oferecem geração de XML fiscal.
 
 Avisos de versões oficiais: consulta automática de metadados públicos, sem envio de documentos. Comportamento, cache, testes e limites da comparação online/offline em [docs/ATUALIZACOES_MOTORES.md](docs/ATUALIZACOES_MOTORES.md).
+
+Importação em lote por XML: tela própria com documentos mistos, conferência individual e cálculo sequencial. Limites, uso e validação em [docs/IMPORTACAO_LOTE.md](docs/IMPORTACAO_LOTE.md).

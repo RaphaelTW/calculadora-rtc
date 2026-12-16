@@ -1,0 +1,63 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../src/bootstrap.php';
+use Rtc\Helpers\Json;
+$name='rtc_test_'.bin2hex(random_bytes(8));
+if(!preg_match('/^rtc_test_[a-f0-9]{16}$/D',$name))throw new RuntimeException('Nome de banco de teste inválido.');
+$cfg=is_file(ROOT.'/config/history.local.php')?require ROOT.'/config/history.local.php':[];
+$admin=new PDO('mysql:host=127.0.0.1;port=3306;charset=utf8mb4',(string)($cfg['history_db_user']??'root'),(string)($cfg['history_db_password']??''),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+$admin->exec('CREATE DATABASE `'.$name.'` CHARACTER SET utf8mb4');$admin->exec('USE `'.$name.'`');
+Rtc\Services\HistoryMigrations::apply($admin);
+$process=null;$cookie=tempnam(sys_get_temp_dir(),'rtc-hist-');$socket=stream_socket_server('tcp://127.0.0.1:0',$errno,$error);if(!$socket)throw new RuntimeException('Porta temporária indisponível.');$address=stream_socket_get_name($socket,false);fclose($socket);$base='http://'.$address.'/';
+function requestHistory(string $action,?array $data=null,?string $csrf=null):array{global $base,$cookie;$ch=curl_init($base.'api/index.php?action='.$action);$opts=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEJAR=>$cookie,CURLOPT_COOKIEFILE=>$cookie,CURLOPT_TIMEOUT=>45];if($data!==null){$opts[CURLOPT_POST]=true;$opts[CURLOPT_POSTFIELDS]=Json::encode($data);$opts[CURLOPT_HTTPHEADER]=['Content-Type: application/json','X-CSRF-Token: '.($csrf??'')];}curl_setopt_array($ch,$opts);$body=curl_exec($ch);if($body===false)throw new RuntimeException(curl_error($ch));$status=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);return [$status,Json::decode($body)];}
+function checkHistory(bool $b,string $message):void{if(!$b)throw new RuntimeException($message);echo "OK $message\n";}
+try{
+    $env=getenv();$env['RTC_TEST_HISTORY_DATABASE']=$name;
+    $process=proc_open([PHP_BINARY,'-S',$address,'-t',ROOT,ROOT.'/tests/server-router.php'],[['pipe','r'],['file',ROOT.'/storage/persistent-http-test.log','a'],['file',ROOT.'/storage/persistent-http-test.log','a']],$pipes,ROOT,$env,['create_no_window'=>true]);
+    if(!is_resource($process))throw new RuntimeException('Não foi possível iniciar servidor HTTP de teste.');fclose($pipes[0]);
+    $started=false;for($i=0;$i<40;$i++){if(!proc_get_status($process)['running'])throw new RuntimeException('Servidor de teste não iniciou na porta reservada.');try{[$status,$init]=requestHistory('init');if($status===200){$started=true;break;}}catch(Throwable){}usleep(100000);}if(!$started)throw new RuntimeException('Servidor HTTP de teste indisponível.');
+
+    $csrf=$init['csrf'];
+    function uploadBatch(string $path,string $action='batch-import',?string $token=null):array{global $base,$cookie,$csrf;$ch=curl_init($base.'api/index.php?action='.$action);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEJAR=>$cookie,CURLOPT_COOKIEFILE=>$cookie,CURLOPT_TIMEOUT=>45,CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>['X-CSRF-Token: '.($token??$csrf)],CURLOPT_POSTFIELDS=>['file'=>new CURLFile($path)]]);$raw=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);return [$code,Json::decode($raw)];}
+    [$status,$single]=uploadBatch(ROOT.'/samples/exemplo-nfe.xml','import-xml');checkHistory($status===200,'Importação individual continua disponível');$fingerprint=Rtc\Services\Document::fingerprint($single['document']);
+    $ids=[];foreach(['nfe'=>'55','nfce'=>'65','nfse'=>'91','cte'=>'57','bpe'=>'63','nf3e'=>'66'] as $file=>$model){[$status,$r]=uploadBatch(ROOT.'/samples/exemplo-'.$file.'.xml');checkHistory($status===200&&$r['model']===$model,'Lote aceita modelo '.$model);$ids[$file]=$r['id'];}
+    [$status,$current]=requestHistory('init');checkHistory(Rtc\Services\Document::fingerprint($current['document'])===$fingerprint,'Lote não substitui simulação individual');
+    [$status]=requestHistory('batch-calculate',['id'=>$ids['nfce']],$csrf);checkHistory($status===422,'Documento sem conferência não calcula');
+    [$status]=requestHistory('batch-open',['id'=>$ids['nfce']]);checkHistory($status===403,'Ações de lote exigem CSRF');
+    [$status,$opened]=requestHistory('batch-open',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$opened['document']['operation']['model']==='65','Abre conferência do documento correto');
+    [$status,$restored]=requestHistory('batch-close',[],$csrf);checkHistory($status===200&&Rtc\Services\Document::fingerprint($restored['document'])===$fingerprint,'Cancelar restaura simulação anterior');
+    [$status,$opened]=requestHistory('batch-open',['id'=>$ids['nfce']],$csrf);$doc=$opened['document'];$doc['operation']=array_replace($doc['operation'],['factDate'=>'2026-12-11T10:00:00-03:00','incidenceUf'=>'SP','incidenceMunicipality'=>'3550308','incidenceConfirmed'=>true]);foreach($doc['items'] as &$item){$item['base']='200.00';$item['cst']='000';$item['cClassTrib']='000001';$item['classificationState']='confirmada';}unset($item);
+    [$status,$restored]=requestHistory('batch-confirm',['id'=>$ids['nfce'],'document'=>$doc],$csrf);checkHistory($status===200&&Rtc\Services\Document::fingerprint($restored['document'])===$fingerprint,'Confirma e preserva contexto individual');
+    [$status,$calc]=requestHistory('batch-calculate',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$calc['complete']&&!empty($calc['historyId']),'Cálculo REAL do lote salvo no banco isolado');
+    [$status,$again]=requestHistory('batch-calculate',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$calc['historyId']===$again['historyId']&&(int)$admin->query('SELECT COUNT(*) FROM calculos')->fetchColumn()===1,'Repetir lote concluído não duplica histórico');
+    [$status,$details]=requestHistory('batch-details',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$details['calculation']['totals']['complete'],'Detalhes mantêm resultado individual');
+    [$status]=uploadBatch(ROOT.'/samples/exemplo-nfe.json');checkHistory($status===422,'Arquivo não XML não interrompe lote existente');
+    [$status,$list]=requestHistory('batch-list');checkHistory(count($list['records'])===6,'Erro de arquivo preserva documentos aceitos');
+    [$status,$current]=requestHistory('init');checkHistory(Rtc\Services\Document::fingerprint($current['document'])===$fingerprint,'Cálculo em lote preserva simulação individual');
+    [$status,$opened]=requestHistory('batch-open',['id'=>$ids['bpe']],$csrf);$doc=$opened['document'];$doc['operation']=array_replace($doc['operation'],['bpeContextConfirmed'=>true,'incidenceUf'=>'SP','incidenceMunicipality'=>'3550308','incidenceConfirmed'=>true]);$doc['items'][0]['classificationState']='confirmada';
+    [$status]=requestHistory('batch-confirm',['id'=>$ids['bpe'],'document'=>$doc],$csrf);checkHistory($status===200,'Conferência BP-e mantém contexto separado da NFC-e');
+    $admin->exec('RENAME TABLE calculos TO calculos_indisponivel');try{[$status,$r]=requestHistory('batch-calculate',['id'=>$ids['bpe']],$csrf);checkHistory($status===200&&$r['complete']&&!$r['historyId']&&count($r['warnings'])>0,'Falha de histórico é sinalizada sem perder resultado');}finally{$admin->exec('RENAME TABLE calculos_indisponivel TO calculos');}
+    $savedCookie=$cookie;$cookie=tempnam(sys_get_temp_dir(),'rtc-batch-other-');try{[$status,$other]=requestHistory('init');[$status]=requestHistory('batch-open',['id'=>$ids['nfce']],$other['csrf']);checkHistory($status===422,'Outra sessão não acessa documento do lote');}finally{unlink($cookie);$cookie=$savedCookie;}
+    [$status]=requestHistory('batch-clear',[],$csrf);checkHistory($status===200&&(int)$admin->query('SELECT COUNT(*) FROM calculos')->fetchColumn()===1,'Limpar lote preserva histórico permanente');
+
+    [$status,$g1]=uploadBatch(ROOT.'/samples/exemplo-bpe.xml');[$status,$g2]=uploadBatch(ROOT.'/samples/exemplo-bpe.xml');[$status,$unrelated]=uploadBatch(ROOT.'/samples/exemplo-nfe.xml');
+    $filter=['model'=>'63','source'=>'issuer','uf'=>'SP','city'=>'3550308'];
+    [$status,$preview]=requestHistory('batch-group-preview',['filter'=>$filter],$csrf);checkHistory($status===200&&count($preview['documents'])===2,'Grupo seleciona só modelo/origem/UF/município correspondentes');
+    [$status]=requestHistory('batch-group-calculate',['id'=>$g1['id'],'filter'=>$filter,'confirmed'=>false],$csrf);checkHistory($status===422,'Grupo exige confirmação expressa antes de calcular');
+    [$status]=requestHistory('batch-group-calculate',['id'=>$unrelated['id'],'filter'=>$filter,'confirmed'=>true],$csrf);checkHistory($status===422,'Documento de outro tipo não entra no grupo');
+    $badFilter=$filter;$badFilter['city']='3509502';[$status]=requestHistory('batch-group-calculate',['id'=>$g1['id'],'filter'=>$badFilter,'confirmed'=>true],$csrf);checkHistory($status===422,'Município diferente do XML não corresponde ao grupo');
+    [$status,$gcalc]=requestHistory('batch-group-calculate',['id'=>$g1['id'],'filter'=>$filter,'confirmed'=>true],$csrf);checkHistory($status===200&&$gcalc['complete'],'Grupo calcula documento REAL após confirmação');
+    [$status,$preview]=requestHistory('batch-group-preview',['filter'=>$filter],$csrf);checkHistory(count($preview['documents'])===1,'Documento concluído sai das opções pendentes');
+    [$status,$gcalc]=requestHistory('batch-group-calculate',['id'=>$g2['id'],'filter'=>$filter,'confirmed'=>true],$csrf);checkHistory($status===200&&$gcalc['complete'],'Segundo documento do grupo preserva cálculo próprio');
+    [$status,$preview]=requestHistory('batch-group-preview',['filter'=>$filter],$csrf);checkHistory($preview['documents']===[],'Grupo concluído não deixa documentos elegíveis');
+    [$status,$list]=requestHistory('batch-list');$pending=array_values(array_filter($list['records'],fn($r)=>$r['id']===$unrelated['id']));checkHistory(count($pending)===1&&!$pending[0]['ready']&&!$pending[0]['complete'],'Outros grupos permanecem sem confirmação ou cálculo');
+    [$status]=requestHistory('batch-clear',[],$csrf);
+    for($i=0;$i<100;$i++){[$status]=uploadBatch(ROOT.'/samples/exemplo-bpe.xml');if($status!==200)throw new RuntimeException('Falha no limite de teste');}
+    [$status]=uploadBatch(ROOT.'/samples/exemplo-bpe.xml');checkHistory($status===422,'Limite de cem documentos imposto no servidor');
+    echo "Fluxo HTTP de lote com banco isolado aprovado.\n";
+}finally{
+    if(is_resource($process)){proc_terminate($process);proc_close($process);}
+    if(is_file($cookie))unlink($cookie);
+    // Only the freshly generated and verified disposable test database is dropped.
+    $admin->exec('DROP DATABASE `'.$name.'`');
+}

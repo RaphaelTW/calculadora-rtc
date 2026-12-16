@@ -9,6 +9,7 @@ vm.createContext(routing);vm.runInContext(fs.readFileSync('assets/js/app.js','ut
 for(const name of ['catalogSetup','history','persistentHistory','settings','docs'])routing[name]=async()=>loaders.push(name);
 for(const link of links){routing.location.hash='#'+link.dataset.page;await routing.route();assert.equal(title.textContent,link.textContent.trim());assert(subtitle.textContent.length>0&&!subtitle.textContent.includes('MySQL'));assert.equal(links.filter(item=>item.classList.active).length,1);assert.equal(pages.filter(page=>!page.hidden)[0].id,'page-'+link.dataset.page)}
 console.log('OK sete rotas mantêm nome completo, tela correta e navegação ativa');
+pages.push({id:'page-batch',hidden:true});routing.location.hash='#batch';await routing.route();assert.equal(title.textContent,'Importação em lote');assert.equal(pages.filter(page=>!page.hidden)[0].id,'page-batch');assert(links.find(link=>link.dataset.page==='calculator').classList.active);console.log('OK lote tem tela própria e mantém contexto de navegação da calculadora');
 const preferences=new Map([['rtc.appearance','dark']]);
 function appearanceContext(){
  const buttons=['light','dark','contrast'].map(value=>({dataset:{appearanceOption:value},attributes:{},events:{},setAttribute(key,value){this.attributes[key]=value},addEventListener(name,listener){this.events[name]=listener}}));

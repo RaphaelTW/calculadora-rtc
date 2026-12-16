@@ -16,7 +16,7 @@ function documentInput(array $input): array {
 }
 try {
     $action=$_GET['action']??'init';
-    $safe=['engine-updates','init','status','contract','settings','history','persistent-history'];
+    $safe=['batch-list','engine-updates','init','status','contract','settings','history','persistent-history'];
     $input=[];
     if(!in_array($action,$safe,true)){
         if($_SERVER['REQUEST_METHOD']!=='POST')respond(['error'=>'Use POST.'],405);
@@ -24,7 +24,7 @@ try {
         if((int)($_SERVER['CONTENT_LENGTH']??0)>Settings::get()['max_upload_mb']*1024*1024+65536)respond(['error'=>'Requisição excede limite de upload.'],413);
         if(str_contains($_SERVER['CONTENT_TYPE']??'','application/json')){$input=Json::decode(file_get_contents('php://input'));if(!is_array($input))throw new InvalidArgumentException('Corpo JSON deve ser objeto.');}
     }
-    if($action==='init')respond(['csrf'=>$_SESSION['csrf'],'document'=>$_SESSION['document']??=Document::newSimulation(),'calculation'=>$_SESSION['calculation']??null]);
+    if($action==='init')respond(['csrf'=>$_SESSION['csrf'],'document'=>$_SESSION['document']??=Document::newSimulation(),'calculation'=>$_SESSION['calculation']??null,'batchId'=>$_SESSION['xmlBatchActive']??null]);
     if($action==='settings')respond(Settings::get());
     if($action==='save-settings')respond(Settings::save($input));
     if($action==='status'){
@@ -32,7 +32,22 @@ try {
     }
     if($action==='engine-updates'){session_write_close();respond((new Rtc\Services\EngineUpdates())->check());}
     if($action==='contract'){ $reg=($_GET['regime']??'regular')==='simples'?'simples':'regular';respond((new Contract($reg))->spec); }
+    if($action==='batch-group-preview')respond(['documents'=>Rtc\Services\XmlBatch::previewGroup($input['filter']??[])]);
+    if($action==='batch-group-calculate')respond(Rtc\Services\XmlBatch::calculateGroupItem($input['id']??'', $input['filter']??[],($input['confirmed']??false)===true));
+    if($action==='batch-list')respond(Rtc\Services\XmlBatch::listing());
+    if($action==='batch-import'){
+        $f=$_FILES['file']??null;if(!$f||$f['error']!==UPLOAD_ERR_OK||!is_uploaded_file($f['tmp_name'])||strtolower(pathinfo($f['name'],PATHINFO_EXTENSION))!=='xml')throw new InvalidArgumentException('Selecione um arquivo XML válido.');
+        respond(Rtc\Services\XmlBatch::add(file_get_contents($f['tmp_name']),$f['name']));
+    }
+    if($action==='batch-open')respond(Rtc\Services\XmlBatch::open($input['id']??''));
+    if($action==='batch-close')respond(Rtc\Services\XmlBatch::restore());
+    if($action==='batch-confirm'){Rtc\Services\XmlBatch::confirm($input['id']??'',documentInput($input));respond(Rtc\Services\XmlBatch::restore());}
+    if($action==='batch-calculate')respond(Rtc\Services\XmlBatch::calculate($input['id']??''));
+    if($action==='batch-details')respond(['calculation'=>Rtc\Services\XmlBatch::details($input['id']??'')]);
+    if($action==='batch-remove'){Rtc\Services\XmlBatch::remove($input['id']??'');respond(Rtc\Services\XmlBatch::listing());}
+    if($action==='batch-clear'){Rtc\Services\XmlBatch::clear();respond(Rtc\Services\XmlBatch::listing());}
     if(in_array($action,['import-xml','import-json'],true)){
+        if(isset($_SESSION['xmlBatchActive']))Rtc\Services\XmlBatch::restore();
         $content=$input['content']??null;
         if(isset($_FILES['file'])){$f=$_FILES['file'];if($f['error']!==UPLOAD_ERR_OK||!is_uploaded_file($f['tmp_name']))throw new InvalidArgumentException('Falha no upload. Verifique o limite do PHP e o arquivo.');$ext=strtolower(pathinfo($f['name'],PATHINFO_EXTENSION));if($ext!==($action==='import-xml'?'xml':'json'))throw new InvalidArgumentException('Extensão de arquivo incompatível.');$content=file_get_contents($f['tmp_name']);}
         if(!is_string($content)||trim($content)==='')throw new InvalidArgumentException('Arquivo ou conteúdo vazio.');

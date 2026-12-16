@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## [0.9.0] — 2026-12-16
+
+- Tela própria para até 100 XML mistos, com conferência por documento e restauração da simulação individual.
+- Filtros por tipo, origem do endereço, UF e município; confirmação explícita e cálculo separado nos motores oficiais.
+- Nome do tomador, controles Puppertino locais e loader central com fundo bloqueado, progresso e interrupção.
+- Limites totais mantidos: 10 MB de XML e 500 itens. Testes HTTP em banco isolado e testes JavaScript aprovados.
+
 ## [0.8.0] — 2026-12-16
 
 - Consulta automática de versões publicadas no serviço oficial, com cache e aviso para aguardar atualização e validação de compatibilidade.

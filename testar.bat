@@ -25,4 +25,6 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\engine-updates.php
 if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\batch-http.php
+if errorlevel 1 exit /b 1
 echo Testes PHP concluidos. Os testes reais exigem Apache e motores locais ativos.

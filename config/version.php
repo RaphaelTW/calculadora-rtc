@@ -1,3 +1,3 @@
 <?php
-// Última versão publicada; atualize quando uma nova release for criada.
-return '0.8.0';
+// Última versão publicada.
+return '0.9.0';
