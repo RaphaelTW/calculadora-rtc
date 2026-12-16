@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## [0.7.1] — 2026-12-16
+
+- Área XML compacta e interativa; entradas JSON/manual ocultas e tabela após a importação.
+- Totais CBS/IBS alinhados no rodapé, emitente abreviado com nome completo no tooltip e coluna Tomador.
+- Testes de interface, alinhamento, busca e paginação aprovados. Inspeção visual permanece pendente.
+
 ## [0.7.0] — 2026-12-16
 
 - Histórico com IDs BIGINT AUTO_INCREMENT e preservação dos identificadores antigos em legacy_id.

@@ -195,3 +195,9 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 :root[data-appearance=dark] .clear-simulation:hover{color:#fff;background:#773c37}
 :root[data-appearance=contrast] .clear-simulation{color:#fff;background:#000;border:2px dashed #fff}
 @media(max-width:760px){.import-heading{flex-wrap:wrap;gap:10px}.import-heading .tabs{flex:1 1 100%;overflow-x:auto}.clear-simulation{margin-left:auto}}
+#dropzone{width:min(100%,600px);margin-inline:auto;min-height:150px;padding:18px 20px;border:2px dashed var(--teal);background:var(--surface-accent);transition:background .18s,box-shadow .18s,transform .18s;text-align:center}
+#dropzone:hover,#dropzone:focus-within,#dropzone.drag{background:var(--surface-soft);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 15%,transparent);transform:translateY(-2px)}
+#dropzone .upload-icon{width:28px;height:28px;transition:transform .18s}#dropzone.drag .upload-icon{transform:translateY(-5px)}
+#xml-upload-status{overflow-wrap:anywhere;max-width:100%;font-weight:600}#dropzone[aria-busy=true]{opacity:.75;pointer-events:none}
+.tax-column-total strong{color:var(--teal)}
+@media(prefers-reduced-motion:reduce){#dropzone,#dropzone .upload-icon{transition:none;transform:none}}
