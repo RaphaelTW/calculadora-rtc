@@ -303,17 +303,17 @@ function engineVersionState(installed,published){
 }
 async function checkEngineUpdates(local){
  const notice=$('#engine-update-notice');if(!notice)return;
- try{const remote=await api('engine-updates');const alerts=[],states=[];
+ try{const remote=await api('engine-updates');const alerts=[];
  for(const regime of ['regular','simples']){const engine=remote.engines?.[regime],installed=local[regime]?.version?.versaoApp,name=regime==='regular'?'Regular':'Simples Nacional';
- if(!engine?.available){states.push(name+': não foi possível consultar a versão oficial.');continue;}
+ if(!engine?.available)continue;
  const state=engineVersionState(installed,engine.version);
  if(state==='newer')alerts.push(`${name}: instalada ${installed}; publicada ${engine.version}.`);
- else if(state==='different_revision')states.push(`${name}: a revisão publicada difere da instalada, sem confirmação de versão mais recente.`);
+
  }
  if(alerts.length){const message='Nova versão no serviço oficial. '+alerts.join(' ')+' Aguarde a atualização e a validação de compatibilidade do motor pela equipe responsável.';notice.textContent=message;notice.hidden=false;
  const key='rtc.engine-alert.'+alerts.join('|');try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1');}catch{}await show(message);}
- else{notice.textContent=states.join(' ');notice.hidden=!states.length;}
- }catch{notice.textContent='Não foi possível verificar novas versões dos motores. Tente novamente em Atualizar conexões.';notice.hidden=false;}
+ else{notice.textContent='';notice.hidden=true;}
+ }catch{notice.textContent='';notice.hidden=true;}
 }
 async function status(){
  const result=await api('status');

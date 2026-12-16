@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.9.2] — 2026-12-16
+
+- Revisões diferentes com mesmo número e falhas de consulta deixam de gerar aviso no topo.
+- Alerta preservado para versão numérica superior no serviço oficial. A fonte online não comprova disponibilidade do pacote offline; atualização continua sujeita à validação da equipe.
+
 ## [0.9.1] — 2026-12-16
 
 - Migração 004 remove legacy_id e seu índice, preservando os IDs sequenciais e os cálculos.
