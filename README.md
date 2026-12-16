@@ -142,3 +142,5 @@ Em **Classificações tributárias**, as datas são preenchidas como `dd-mm-yyyy
 Teste dos catálogos e datas: `node tests/catalog.cjs`. As verificações normais usam DOM/respostas simulados e contratos locais. A variável de ambiente `RTC_TEST_CATALOG_REAL=1` habilita também duas consultas reais via Apache, exigindo ambos os motores locais; o teste cria sua própria sessão e não calcula tributos.
 
 Leitura de **NFC-e (65)** e **BP-e normal (63)**: instalação dos schemas, testes e limites em [docs/NFCE_BPE.md](docs/NFCE_BPE.md). BP-e aéreo/metropolitano e substituição permanecem fora do escopo. Os novos modelos não oferecem geração de XML fiscal.
+
+Avisos de versões oficiais: consulta automática de metadados públicos, sem envio de documentos. Comportamento, cache, testes e limites da comparação online/offline em [docs/ATUALIZACOES_MOTORES.md](docs/ATUALIZACOES_MOTORES.md).

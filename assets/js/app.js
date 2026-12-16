@@ -182,7 +182,7 @@ function productsTotal(calculation,itemCount){
  const totals=calculation?.totals;
  return {value:totals?.ibsCbs??null,complete:!!totals?.complete&&String(totals?.items)===String(itemCount)};
 }
-function firstName(value){const text=String(value||'').trim();return text?text.split(/\s+/)[0]+(/\s/.test(text)?'…':''):'—';}
+function partyNameMarkup(value){return '<span class="party-name-text">'+esc(value)+'</span>';}
 function recipientCnpj(doc){const value=doc.recipient?.CNPJ;return typeof value==='string'&&value.trim()?formatCnpj(value.trim()):'—';}
 function recipientName(doc){return typeof doc.recipient?.xNome==='string'?doc.recipient.xNome:'—';}
 function productsTotalMarkup(calculation,doc){
@@ -203,12 +203,12 @@ function rows(){
  let items=state.doc.items.filter(i=>[i.code,i.description,i.ncm,i.nbs,i.cClassTrib].join(' ').toLocaleLowerCase('pt-BR').includes(query)&&(!statusFilter||(calculatedItem(i.number)?.status||'PENDENTE')===statusFilter));
  items.sort((a,b)=>String(a[state.sort]??calculatedItem(a.number)?.values?.[state.sort]??'').localeCompare(String(b[state.sort]??calculatedItem(b.number)?.values?.[state.sort]??''),'pt-BR',{numeric:true})*state.direction);
  const total=items.length,pages=Math.max(1,Math.ceil(total/20));state.page=Math.min(state.page,pages);items=items.slice((state.page-1)*20,state.page*20);
- $('#products-head').innerHTML='<tr><th><input id="select-all" type="checkbox" aria-label="Selecionar itens desta página"></th>'+columns.map(([k,l])=>`<th class="${k==='ibsCbs'?'fixed-tax-total':''}" data-sort="${k}" aria-sort="${state.sort===k?(state.direction===1?'ascending':'descending'):'none'}">${esc((isTransport()||isNf3e())&&k==='ncm'?'NCM/NBS':isNfse()&&k==='ncm'?'NBS':isService()&&k==='productValue'?'Serviço':l)}${state.sort===k?`<span class="rtc-icon rtc-icon--sort-${state.direction===1?'asc':'desc'}" aria-hidden="true"></span>`:''}</th>`).join('')+'<th class="fixed-status">Status</th><th class="fixed-actions">Ações</th></tr>';
+ $('#products-head').innerHTML='<tr><th><input id="select-all" type="checkbox" aria-label="Selecionar itens desta página"></th>'+columns.map(([k,l])=>`<th class="${k==='ibsCbs'?'fixed-tax-total':['issuerName','recipientName'].includes(k)?'party-name':''}" data-sort="${k}" aria-sort="${state.sort===k?(state.direction===1?'ascending':'descending'):'none'}">${esc((isTransport()||isNf3e())&&k==='ncm'?'NCM/NBS':isNfse()&&k==='ncm'?'NBS':isService()&&k==='productValue'?'Serviço':l)}${state.sort===k?`<span class="rtc-icon rtc-icon--sort-${state.direction===1?'asc':'desc'}" aria-hidden="true"></span>`:''}</th>`).join('')+'<th class="fixed-status">Status</th><th class="fixed-actions">Ações</th></tr>';
  $('#products-body').innerHTML=items.length?items.map(i=>{
   const r=calculatedItem(i.number),v=r?.values||{},status=r?.status||'PENDENTE';
   const cells=columns.map(([k])=>{
    const value=k==='issuerCnpj'?(issuerCnpj()||'—'):k==='issuerName'?(issuerValue('xNome')||'—'):k==='recipientCnpj'?recipientCnpj(state.doc):k==='recipientName'?recipientName(state.doc):(isTransport()||isNf3e())&&k==='ncm'?(i.nbs||i.ncm||'—'):isNfse()&&k==='ncm'?(i.nbs||'—'):k==='quantity'?formatQuantity(i[k]):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(k)?money(k==='productValue'?i[k]:v[k]):k.endsWith('Rate')?rate(v[k]):i[k]??'—';
-   return `<td class="${k==='ibsCbs'?'fixed-tax-total':k==='description'?'description':''}" title="${esc(['ibsCbs','issuerCnpj','issuerName','recipientCnpj','recipientName'].includes(k)?value:i[k]??'')}">${esc(k==='issuerName'?firstName(value):value)}</td>`;
+   return `<td class="${k==='ibsCbs'?'fixed-tax-total':k==='description'?'description':['issuerName','recipientName'].includes(k)?'party-name':''}" title="${esc(['ibsCbs','issuerCnpj','issuerName','recipientCnpj','recipientName'].includes(k)?value:i[k]??'')}">${['issuerName','recipientName'].includes(k)?partyNameMarkup(value):esc(value)}</td>`;
   }).join('');
   const actions=[['edit','Editar'],['duplicate','Duplicar'],['calculate','Calcular item'],['detail','Memória de cálculo'],['delete','Excluir']].filter(([action])=>!isService()||action!=='duplicate').map(([action,label])=>`<button class="icon-button" data-item-action="${action}" data-id="${esc(i.number)}" title="${label}" aria-label="${label}"><span class="rtc-icon rtc-icon--${action}" aria-hidden="true"></span></button>`).join('');
   return `<tr><td><input class="select-item" data-id="${esc(i.number)}" type="checkbox" aria-label="Selecionar item ${esc(i.number)}"></td>${cells}<td class="fixed-status" title="${esc(status)}"><span class="badge ${['CALCULADO','CALCULO_SIMULADO'].includes(status)?'positive':status==='PENDENTE'?'':'negative'}">${esc(status)}</span></td><td class="fixed-actions">${actions}</td></tr>`;
@@ -296,6 +296,25 @@ async function importXmlFile(file){
 async function importContent(type,file=null,content=null){sync();const form=file?new FormData():null;if(file)form.append('file',file);const r=await api('import-'+type,content!==null?{content}:null,form);state.doc=r.document;state.calculation=null;state.page=1;render();location.hash='calculator';if(r.historyError)await show(r.historyError,true);if(r.historyDuplicates?.length){const matches=r.historyDuplicates;const disable=await RtcUI.confirm(`Esta nota possui ${matches.length} cálculo(s) ativo(s) encontrado(s) (até 50 mais recentes), com a mesma chave de acesso. Último cálculo: ${historyDate(matches[0].calculatedAt)}. Deseja desativar os registros anteriores? Eles permanecerão no banco.`);if(disable)await api('persistent-history-disable',{ids:matches.map(x=>x.id)});}await show('Importação realizada. Confira os dados, classifique os itens e confirme o local de incidência.');}
 async function exportFile(format){sync();const r=await fetch('api/index.php?action=export',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':state.csrf},body:JSON.stringify({document:state.doc,format})});if(!r.ok){const e=await r.json();throw Error(e.error);}const blob=await r.blob(),filename=/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition'))?.[1]||'exportacao';saveBlob(blob,filename);}
 function saveBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);}
+function engineVersionState(installed,published){
+ if(!installed||!published)return 'unknown';if(installed===published)return 'same';
+ const pattern=/^(\d+)\.(\d+)\.(\d+)(?:-[A-Za-z0-9.]+)?$/;const a=installed.match(pattern),b=published.match(pattern);if(!a||!b)return 'unknown';
+ for(let i=1;i<=3;i++){const left=BigInt(a[i]),right=BigInt(b[i]);if(left!==right)return right>left?'newer':'local_ahead';}return 'different_revision';
+}
+async function checkEngineUpdates(local){
+ const notice=$('#engine-update-notice');if(!notice)return;
+ try{const remote=await api('engine-updates');const alerts=[],states=[];
+ for(const regime of ['regular','simples']){const engine=remote.engines?.[regime],installed=local[regime]?.version?.versaoApp,name=regime==='regular'?'Regular':'Simples Nacional';
+ if(!engine?.available){states.push(name+': não foi possível consultar a versão oficial.');continue;}
+ const state=engineVersionState(installed,engine.version);
+ if(state==='newer')alerts.push(`${name}: instalada ${installed}; publicada ${engine.version}.`);
+ else if(state==='different_revision')states.push(`${name}: a revisão publicada difere da instalada, sem confirmação de versão mais recente.`);
+ }
+ if(alerts.length){const message='Nova versão no serviço oficial. '+alerts.join(' ')+' Aguarde a atualização e a validação de compatibilidade do motor pela equipe responsável.';notice.textContent=message;notice.hidden=false;
+ const key='rtc.engine-alert.'+alerts.join('|');try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1');}catch{}await show(message);}
+ else{notice.textContent=states.join(' ');notice.hidden=!states.length;}
+ }catch{notice.textContent='Não foi possível verificar novas versões dos motores. Tente novamente em Atualizar conexões.';notice.hidden=false;}
+}
 async function status(){
  const result=await api('status');
  for(const regime of ['regular','simples']){
@@ -307,6 +326,7 @@ async function status(){
   const sidebarVersion=$('#sidebar-version-'+regime);if(sidebarVersion)sidebarVersion.textContent=connection.connected?(connection.version?.versaoApp||'Não informada'):'Indisponível';
  }
  $('#connections-output').textContent=pretty(result);
+ checkEngineUpdates(result).catch(()=>{});
  if(result.regular.connected){
   const selectors=[['#op-incidenceUf','#op-incidenceMunicipality'],['#review-uf','#review-municipality']];
   await Promise.all(selectors.map(async([ufId,cityId])=>{
@@ -407,8 +427,8 @@ function renderPersistentHistory(){const query=$('#persistent-search').value,sta
 async function persistentHistory(){persistentHistoryRecords=await api('persistent-history');renderPersistentHistory();}
 function persistentDetails(result){
  const doc=result.document||{},items=doc.items||[],names=columns;
- const body=items.map(item=>{const values=item.values||{};return '<tr><td></td>'+names.map(([key])=>{let value=key==='issuerCnpj'?(formatCnpj(doc.issuer?.CNPJ)||'—'):key==='issuerName'?(doc.issuer?.xNome||'—'):key==='recipientCnpj'?recipientCnpj(doc):key==='recipientName'?recipientName(doc):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(key)?money(key==='productValue'?item[key]:values[key]):key.endsWith('Rate')?rate(values[key]):key==='quantity'?formatQuantity(item[key]):item[key]??'—';return '<td title="'+esc(value)+'">'+esc(key==='issuerName'?firstName(value):value)+'</td>';}).join('')+'<td>'+esc(item.status||'PENDENTE')+'</td><td></td></tr>';}).join('');
- $('#persistent-history-detail').innerHTML='<p>Resultado guardado no momento do cálculo. A simulação atual permanece aberta.</p><div class="products-panel"><div class="table-wrap"><table><thead><tr><th></th>'+names.map(([,label])=>'<th>'+esc(label)+'</th>').join('')+'<th>Status</th><th></th></tr></thead><tbody>'+body+'</tbody><tfoot>'+productsTotalMarkup(result,doc)+'</tfoot></table></div></div>';
+ const body=items.map(item=>{const values=item.values||{};return '<tr><td></td>'+names.map(([key])=>{let value=key==='issuerCnpj'?(formatCnpj(doc.issuer?.CNPJ)||'—'):key==='issuerName'?(doc.issuer?.xNome||'—'):key==='recipientCnpj'?recipientCnpj(doc):key==='recipientName'?recipientName(doc):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(key)?money(key==='productValue'?item[key]:values[key]):key.endsWith('Rate')?rate(values[key]):key==='quantity'?formatQuantity(item[key]):item[key]??'—';return '<td class="'+(['issuerName','recipientName'].includes(key)?'party-name':'')+'" title="'+esc(value)+'">'+(['issuerName','recipientName'].includes(key)?partyNameMarkup(value):esc(value))+'</td>';}).join('')+'<td>'+esc(item.status||'PENDENTE')+'</td><td></td></tr>';}).join('');
+ $('#persistent-history-detail').innerHTML='<p>Resultado guardado no momento do cálculo. A simulação atual permanece aberta.</p><div class="products-panel"><div class="table-wrap"><table><thead><tr><th></th>'+names.map(([key,label])=>'<th class="'+(['issuerName','recipientName'].includes(key)?'party-name':'')+'">'+esc(label)+'</th>').join('')+'<th>Status</th><th></th></tr></thead><tbody>'+body+'</tbody><tfoot>'+productsTotalMarkup(result,doc)+'</tfoot></table></div></div>';
  $('#persistent-history-dialog').showModal();
 }
 function bindPersistentHistory(){
@@ -476,3 +496,6 @@ function bind(){RtcUI.initialize();bindReview();bindSidebar();bindScrollNavigati
  $('#page-calculator').addEventListener('input',e=>{if(!e.target.closest('dialog')&&(e.target.id.startsWith('op-')||e.target.id.startsWith('nfse-')||e.target.id.startsWith('cte-')||e.target.id.startsWith('bpe-')||e.target.id.startsWith('nf3e-')||['operation-extra','issuer-json','recipient-json','incidence-confirmed'].includes(e.target.id))){if(e.target.id==='issuer-json'){try{state.doc.issuer=parseExact(e.target.value||'{}');}catch{}}if(['op-incidenceUf','op-incidenceMunicipality'].includes(e.target.id))$('#incidence-confirmed').checked=false;state.calculation=null;summary();rows();$('#calculation-warnings').innerHTML='<div class="notice">Dados alterados. Execute novamente o motor oficial.</div>';}});
 }
 work(async()=>{const init=await api('init');state.csrf=init.csrf;state.doc=init.document;state.calculation=init.calculation;bind();render();await settings();await route();}).then(()=>status().catch(e=>show(e.message,true)));
+
+// Reconfere metadados públicos enquanto a aplicação permanece aberta.
+setInterval(()=>status().catch(()=>{}),21600000);

@@ -201,3 +201,8 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 #xml-upload-status{overflow-wrap:anywhere;max-width:100%;font-weight:600}#dropzone[aria-busy=true]{opacity:.75;pointer-events:none}
 .tax-column-total strong{color:var(--teal)}
 @media(prefers-reduced-motion:reduce){#dropzone,#dropzone .upload-icon{transition:none;transform:none}}
+
+/* O cabeçalho define a largura; nomes não alargam essas colunas. */
+.products-panel th.party-name{width:1%;white-space:nowrap}
+.products-panel td.party-name{max-width:0}
+.party-name-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## [0.8.0] — 2026-12-16
+
+- Consulta automática de versões publicadas no serviço oficial, com cache e aviso para aguardar atualização e validação de compatibilidade.
+- Revisões diferentes com o mesmo número não são classificadas como atualização. Falhas de consulta são identificadas. Não instala motores automaticamente.
+- Nomes completos de emitente/tomador com reticências pelo limite da coluna e tooltip.
+- Testes PHP/JavaScript e consulta real via Apache aprovados; cenários de versão nova são simulados e inspeção visual permanece pendente. Limites da fonte online/offline em docs/ATUALIZACOES_MOTORES.md.
+
 ## [0.7.2] — 2026-12-16
 
 - Coluna CNPJ do tomador antes de Nome do tomador, na calculadora e nos detalhes do histórico. Formatação apenas visual; CPF e ausência não viram CNPJ.

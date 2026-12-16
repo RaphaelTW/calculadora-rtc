@@ -321,3 +321,7 @@ Identificado conflito determinístico: Bootstrap 6 define `.check` com largura/a
 - 16/12/2026: apresentação usa totais calculados existentes em strings, sem nova fórmula; alinhamento CBS/IBS validado em testes. Tomador usa destinatário/tomador já importado, sem determinar incidência; nome completo do emitente permanece no documento e tooltip escapado. Testes JavaScript e sintaxe PHP aprovados; inspeção visual pendente. Limpeza explicitamente solicitada executou apenas TRUNCATE calculos no banco configurado, com conferência de zero linhas e sequência 1; migrações mantidas.
 
 - v0.7.2: CNPJ do tomador exibido a partir dos dados preservados, com escaping, sem modificar documento ou regras de incidência. Testes cobrem colunas/totais alinhados, CNPJ alfanumérico e ausência/CPF. Frontend, histórico e sintaxe aprovados; conferência visual pendente.
+
+- Exibição de nomes ajustada para truncamento visual por CSS, com escaping e nome integral preservado. Testes frontend/histórico e sintaxe passaram; inspeção visual em navegador permanece pendente.
+
+- Consulta de versões: apenas GET de metadados em URLs HTTPS oficiais fixas, sem informações fiscais, cookies ou parâmetros locais. TLS, timeout, tamanho e recusa de redirecionamentos revisados. Nova versão numérica gera aviso; mesma versão com hash distinto não presume ordem. Metadados indisponíveis não viram estado atualizado. Testes PHP/JS simulados e consulta real Apache passaram; fonte online não comprova release offline nem substitui validação de compatibilidade. Conferência visual pendente.

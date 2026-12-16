@@ -16,7 +16,7 @@ function documentInput(array $input): array {
 }
 try {
     $action=$_GET['action']??'init';
-    $safe=['init','status','contract','settings','history','persistent-history'];
+    $safe=['engine-updates','init','status','contract','settings','history','persistent-history'];
     $input=[];
     if(!in_array($action,$safe,true)){
         if($_SERVER['REQUEST_METHOD']!=='POST')respond(['error'=>'Use POST.'],405);
@@ -30,6 +30,7 @@ try {
     if($action==='status'){
         $out=[];foreach(['regular','simples'] as $reg){try{$c=new RtcClient($reg);$out[$reg]=['connected'=>true,'version'=>$c->version()];}catch(Throwable $e){$out[$reg]=['connected'=>false,'error'=>$e->getMessage()];}}respond($out);
     }
+    if($action==='engine-updates'){session_write_close();respond((new Rtc\Services\EngineUpdates())->check());}
     if($action==='contract'){ $reg=($_GET['regime']??'regular')==='simples'?'simples':'regular';respond((new Contract($reg))->spec); }
     if(in_array($action,['import-xml','import-json'],true)){
         $content=$input['content']??null;
