@@ -59,3 +59,22 @@ Validação automatizada: `node tests/persistent-history.cjs`, `node tests/front
 Atualização: as imagens originais fornecidas foram instaladas em `assets/img/favicon.png` e `assets/img/logo.png`. Os hashes SHA-256 coincidem com os arquivos de origem e o Apache serviu ambos com HTTP 200 e `image/png`. Testes de cabeçalho e sidebar passaram; inspeção visual em navegador permanece pendente.
 
 Validação da v0.5.0: suíte PHP completa e todas as suítes JavaScript aprovadas, incluindo motores reais, schemas oficiais e testes MySQL/HTTP isolados. A revisão visual e a avaliação real de acessibilidade do histórico permanecem pendentes.
+
+
+## Migrações e IDs sequenciais — 16/12/2026
+
+O ID do cálculo é BIGINT UNSIGNED AUTO_INCREMENT, gerado pelo banco (1, 2, 3...). A API mantém IDs como strings decimais para preservar números grandes no JavaScript. IDs antigos são mantidos em legacy_id; o JSON dos resultados não é reescrito. Exclusão pela interface continua lógica e não reutiliza números. AUTO_INCREMENT pode apresentar intervalos, por exemplo após falhas ou exclusões, e não representa uma contagem de registros.
+
+O instalador scripts/instalar-historico.php executa as migrações de database/migrations em ordem, registra checksums em schema_migrations e usa trava para impedir duas execuções simultâneas. Reexecutar não reaplica migrações já concluídas. As verificações de integridade rejeitam ativo fora de 0/1 e JSON inválido. O índice de listagem inclui ativo, calculado_em e id. Nenhuma regra fiscal foi transferida para SQL.
+
+Para instalar ou atualizar:
+
+```powershell
+& C:\xampp\php\php.exe scripts\instalar-historico.php
+```
+
+SQL avulso pode ser executado uma vez, em ordem, com o banco correto selecionado; prefira o instalador para registrar e conferir os checksums. Faça backup antes de aplicar alterações de estrutura em outra instalação. DDL do MySQL faz commit implícito; não há promessa de rollback geral. Depois da migração, atualize a página para descartar referências aos IDs antigos.
+
+Para apagar definitivamente todos os cálculos (inclusive desativados) e reiniciar a sequência em 1, existe database/limpar_historico.sql. Esse arquivo não faz parte das migrações e nunca é chamado pelo instalador. Ele não apaga schema_migrations. A limpeza afeta o histórico permanente; a sessão aberta é independente.
+
+Testes de migração em banco descartável verificaram preservação de IDs antigos/JSON/estados/datas, sequência, reexecução, checksums, integridade e reinício por limpeza. Testes HTTP em banco isolado verificaram o fluxo com IDs numéricos. Nesta instalação, três migrações foram aplicadas e três registros foram preservados com hashes e estados conferidos; nenhuma limpeza foi executada.

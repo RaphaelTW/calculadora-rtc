@@ -94,3 +94,5 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - Preparação da v0.5.1: testes de frontend, cabeçalho, histórico e sidebar, além das verificações de sintaxe PHP e JavaScript, aprovados. Verificação visual e acessibilidade reais continuam pendentes.
 
 - 16/12/2026: adicionada leitura NFC-e 65 e BP-e 63 normal, com identificação própria, totais preservados e cálculo exclusivo nos motores oficiais. Pacote XSD BP-e instalado por HTTPS e hash; fixtures fictícias de ambos aprovadas nos schemas. Suíte PHP completa e JavaScript aprovadas; 32 verificações específicas com motores reais. Documentos reais do usuário e revisão visual ainda pendentes. Ver docs/NFCE_BPE.md para escopo e limites.
+
+- 16/12/2026: banco do histórico atualizado por migrações SQL versionadas, IDs BIGINT AUTO_INCREMENT, IDs antigos preservados em legacy_id e verificações de ativo/JSON. Migração local preservou os três registros com hashes/estados conferidos; sem limpeza. Testes de migração em banco descartável, histórico com tabela temporária e HTTP isolado aprovados. SQLs protegidos pelo Apache (403). Ver HISTORICO.md.

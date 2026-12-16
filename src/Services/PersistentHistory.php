@@ -28,27 +28,27 @@ final class PersistentHistory {
     }
     public function save(array $result):?array {
         if((int)($result['totals']['calculated']??0)<1)return null;
-        $id=bin2hex(random_bytes(16));$key=self::identity($result['document']);
-        $stmt=$this->db->prepare('INSERT INTO calculos (id, documento_hash, calculado_em, ativo, resultado_json) VALUES (?, ?, ?, 1, ?)');
-        $stmt->execute([$id,$key,(new \DateTimeImmutable($result['processedAt']))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s.u'),Json::encode($result)]);
-        return ['id'=>$id];
+        $key=self::identity($result['document']);
+        $stmt=$this->db->prepare('INSERT INTO calculos (documento_hash, calculado_em, ativo, resultado_json) VALUES (?, ?, 1, ?)');
+        $stmt->execute([$key,(new \DateTimeImmutable($result['processedAt']))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s.u'),Json::encode($result)]);
+        return ['id'=>$this->db->lastInsertId()];
     }
     public function duplicates(array $document):array {
         $key=self::accessKey($document);if($key===null)return [];
         // Existing rows may carry the previous identity hash. Compare their saved keys
         // directly, so old records remain searchable without rewriting history.
-        $query=$this->db->query('SELECT id, resultado_json FROM calculos WHERE ativo=1 ORDER BY calculado_em DESC');$matches=[];
+        $query=$this->db->query('SELECT id, resultado_json FROM calculos WHERE ativo=1 ORDER BY calculado_em DESC, id DESC');$matches=[];
         while($row=$query->fetch(\PDO::FETCH_ASSOC)){$result=Json::decode($row['resultado_json']);if(($savedKey=self::accessKey($result['document']??[]))!==null&&strtoupper($savedKey)===strtoupper($key)){$matches[]=self::summary($row);if(count($matches)>=50)break;}}
         return $matches;
     }
     public function list():array {
-        $query=$this->db->query('SELECT id, resultado_json FROM calculos WHERE ativo=1 ORDER BY calculado_em DESC');
+        $query=$this->db->query('SELECT id, resultado_json FROM calculos WHERE ativo=1 ORDER BY calculado_em DESC, id DESC');
         return array_map(fn($row)=>self::summary($row),$query->fetchAll(\PDO::FETCH_ASSOC));
     }
     private static function summary(array $row):array {
         $r=Json::decode($row['resultado_json']);$d=$r['document'];$op=$d['operation'];$source=$d['sourceTotals']??[];$model=(string)($op['model']??'55');
         $original=match($model){'63'=>$source['BPe']['vTotDFe']??$source['BPe']['infValorBPe']['vBP']??null,'91'=>$source['NFSe']['IBSCBS']['totCIBS']['vTotNF']??null,'57'=>$source['CTe']['vTotDFe']??$source['CTe']['vPrest']['vTPrest']??null,'66'=>$source['NF3e']['vTotDFe']??$source['NF3e']['vNF']??null,default=>$source['vNFTot']??$source['ICMSTot']['vNF']??null};
-        return ['id'=>$row['id'],'model'=>$model,'number'=>$op['number']??'','series'=>$op['series']??'','accessKey'=>self::accessKey($d),'issueDate'=>$op['issueDate']??null,'calculatedAt'=>$r['processedAt']??null,'issuerCnpj'=>$d['issuer']['CNPJ']??null,'issuerName'=>$d['issuer']['xNome']??null,'productValue'=>$r['totals']['productValue']??null,'invoiceTotal'=>$original,'ibsCbs'=>$r['totals']['ibsCbs']??null,'total'=>$r['totals']['total']??null,'complete'=>$r['totals']['complete']??false,'engine'=>$r['engine']['versaoApp']??null];
+        return ['id'=>(string)$row['id'],'model'=>$model,'number'=>$op['number']??'','series'=>$op['series']??'','accessKey'=>self::accessKey($d),'issueDate'=>$op['issueDate']??null,'calculatedAt'=>$r['processedAt']??null,'issuerCnpj'=>$d['issuer']['CNPJ']??null,'issuerName'=>$d['issuer']['xNome']??null,'productValue'=>$r['totals']['productValue']??null,'invoiceTotal'=>$original,'ibsCbs'=>$r['totals']['ibsCbs']??null,'total'=>$r['totals']['total']??null,'complete'=>$r['totals']['complete']??false,'engine'=>$r['engine']['versaoApp']??null];
     }
     public function get(string $id):array {
         self::checkId($id);$stmt=$this->db->prepare('SELECT resultado_json FROM calculos WHERE id=? AND ativo=1');$stmt->execute([$id]);$row=$stmt->fetch(\PDO::FETCH_ASSOC);
@@ -62,5 +62,5 @@ final class PersistentHistory {
             $update=$this->db->prepare('UPDATE calculos SET ativo=0, desativado_em=UTC_TIMESTAMP(6) WHERE id=? AND ativo=1');foreach($ids as $id)$update->execute([$id]);$this->db->commit();return count($ids);
         }catch(\Throwable $e){$this->db->rollBack();throw $e;}
     }
-    private static function checkId(mixed $id):void {if(!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id))throw new \InvalidArgumentException('Identificador inválido.');}
+    private static function checkId(mixed $id):void {if(!is_string($id)||!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||(strlen($id)===20&&strcmp($id,'18446744073709551615')>0))throw new \InvalidArgumentException('Identificador inválido.');}
 }

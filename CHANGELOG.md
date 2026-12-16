@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## [0.7.0] — 2026-12-16
+
+- Histórico com IDs BIGINT AUTO_INCREMENT e preservação dos identificadores antigos em legacy_id.
+- Migrações SQL versionadas com checksums e trava de execução; restrições para ativo/JSON e índice de listagem atualizado.
+- Script de limpeza definitiva separado das migrações, sem execução automática. Migração local preservou os três registros existentes; testes de migração, histórico e HTTP isolado aprovados.
+
 ## [0.6.0] — 2026-12-16
 
 - Leitura XML NFC-e 65 v4.00 e BP-e 63 v1.00 normal, preservando modelo e totais nativos; cálculo real nos motores oficiais Regular e Simples testado com fixtures fictícias.

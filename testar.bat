@@ -15,6 +15,8 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\nf3e.php
 if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\history-migrations.php
+if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\persistent-history.php
 if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\persistent-http.php
