@@ -1,6 +1,6 @@
 'use strict';
 const RtcBatch=(()=>{
- const selected=new Set();let selectedRecords=[];
+ const selected=new Set();let selectedRecords=[],sortKey='',sortDirection=1;
  let records=[],failures=[],busy=false,stop=false,fileLimit=100;
  const applyContext=result=>{state.doc=result.document;state.calculation=result.calculation;state.batchId=result.batchId||null;state.page=1;render();};
  function decorate(){
@@ -32,7 +32,16 @@ const RtcBatch=(()=>{
   for(const doc of blocked)failures.push({name:doc.name,error:doc.issues.join('; ')});
   await process(ready,doc=>api('batch-group-calculate',{id:doc.id,filter,confirmed:true}),true);
  }
- function visibleRecords(){const q=$('#batch-search').value.trim().toLocaleLowerCase('pt-BR'),status=$('#batch-filter-status').value;return records.filter(r=>(!status||(status==='done'?r.complete:!r.complete))&&[historyModelLabels[r.model],r.number,r.issuer,r.recipientName,r.name].join(' ').toLocaleLowerCase('pt-BR').includes(q));}
+ function compareDecimals(left,right){
+  const split=value=>{const m=String(value).match(/^(-?)(\d+)(?:\.(\d+))?$/);if(!m)return null;const integer=m[2].replace(/^0+(?=\d)/,'');const fraction=(m[3]||'').replace(/0+$/,'');return {negative:m[1]==='-'&&(integer!=='0'||!!fraction),integer,fraction};};
+  const a=split(left),b=split(right);if(!a||!b)return String(left).localeCompare(String(right));if(a.negative!==b.negative)return a.negative?-1:1;
+  const sign=a.negative?-1:1;if(a.integer.length!==b.integer.length)return (a.integer.length>b.integer.length?1:-1)*sign;
+  if(a.integer!==b.integer)return (a.integer>b.integer?1:-1)*sign;const n=Math.max(a.fraction.length,b.fraction.length),af=a.fraction.padEnd(n,'0'),bf=b.fraction.padEnd(n,'0');return af===bf?0:(af>bf?1:-1)*sign;
+ }
+ function sortValue(r,key){if(['cbs','ibs','ibsCbs'].includes(key))return r.totals?.[key]??null;if(key==='document')return (historyModelLabels[r.model]||r.model)+' '+(r.number||'');if(key==='issuer')return (r.issuer||'')+' '+(r.name||'');if(key==='status')return r.complete?'Calculado':r.totals?(r.totals.calculated?'Parcial':'Não calculado'):r.ready?'Conferido':'A conferir';return r[key]||'';}
+ function visibleRecords(){const q=$('#batch-search').value.trim().toLocaleLowerCase('pt-BR'),status=$('#batch-filter-status').value;const visible=records.filter(r=>(!status||(status==='done'?r.complete:!r.complete))&&[historyModelLabels[r.model],r.number,r.issuer,r.recipientName,r.name].join(' ').toLocaleLowerCase('pt-BR').includes(q));if(sortKey)visible.sort((a,b)=>{const av=sortValue(a,sortKey),bv=sortValue(b,sortKey);if(av===null||bv===null)return av===bv?0:av===null?1:-1;return (['cbs','ibs','ibsCbs'].includes(sortKey)?compareDecimals(av,bv):String(av).localeCompare(String(bv),'pt-BR',{numeric:true}))*sortDirection;});return visible;}
+ function renderSort(){for(const button of $$('#batch-head [data-batch-sort]')){const active=button.dataset.batchSort===sortKey;button.closest('th').setAttribute('aria-sort',active?(sortDirection===1?'ascending':'descending'):'none');const icon=button.querySelector('.rtc-icon');if(icon)icon.className='rtc-icon rtc-icon--sort-'+(active&&sortDirection===-1?'desc':'asc');}}
+
  function updateSelection(){const eligible=visibleRecords().filter(r=>r.complete),count=eligible.filter(r=>selected.has(r.id)).length;const all=$('#batch-select-all');all.disabled=busy||!eligible.length;all.checked=!!eligible.length&&count===eligible.length;all.indeterminate=count>0&&count<eligible.length;$('#batch-selection-count').textContent=selected.size+' documento(s) calculado(s) selecionado(s)';$('#batch-review-selected').disabled=busy||!selected.size;}
  function renderList(){
   for(const id of selected)if(!records.some(r=>r.id===id&&r.complete))selected.delete(id);const visible=visibleRecords();
@@ -42,7 +51,7 @@ const RtcBatch=(()=>{
   $('#batch-clear').disabled=busy;$('#batch-files').disabled=busy;
   for(const el of $$('#batch-body button'))el.disabled=busy||el.dataset.blocked==='true';for(const el of $$('#batch-body input'))el.disabled=busy||!records.some(r=>r.id===el.dataset.batchSelect&&r.complete);
   updateSelection();
-  renderGroups();decorate();
+  renderGroups();renderSort();decorate();
  }
  async function load(){const data=await api('batch-list');records=data.records;fileLimit=data.limits?.files||100;renderList();if(!busy)$('#batch-status').textContent=`${records.length} de ${fileLimit} documentos · ${records.filter(r=>r.ready).length} conferido(s) · ${records.filter(r=>r.complete).length} calculado(s)`;}
  async function process(entries,action,calculating=false){
@@ -64,6 +73,7 @@ const RtcBatch=(()=>{
  async function closeReview(){const result=await api('batch-close',{});applyContext(result);}
  async function beforeRoute(page){if(page==='batch'&&!state.batchId&&!$('#page-calculator').hidden){try{sync();await api('save',{document:state.doc});}catch(error){location.hash='calculator';throw error;}}}
  function bind(){
+  $('#batch-head').onclick=event=>{const button=event.target.closest('[data-batch-sort]');if(!button||busy)return;const key=button.dataset.batchSort;sortDirection=sortKey===key?-sortDirection:1;sortKey=key;renderList();};
 
   $('#batch-search').oninput=renderList;$('#batch-filter-status').onchange=renderList;
   $('#batch-select-all').onchange=event=>{for(const r of visibleRecords().filter(r=>r.complete)){if(event.target.checked)selected.add(r.id);else selected.delete(r.id);}renderList();};

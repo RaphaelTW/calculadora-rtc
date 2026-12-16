@@ -347,3 +347,5 @@ Identificado conflito determinístico: Bootstrap 6 define `.check` com largura/a
 - Ajuste de disposição dos filtros e marcadores obrigatórios, sem mudanças de cálculo. Lint PHP e teste JS do lote aprovados; conferência visual pendente.
 
 - 0.9.5 — Conferência dos documentos selecionados: Seleção de documentos calculados, cartões de produtos e tributos, dados da operação em diálogo, XML original e ações em linha nos temas. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+
+- 0.9.6 — Ordenação dos documentos do lote: Ordenação crescente/decrescente nas colunas de dados, com comparação decimal sem float e preservação de ausências. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.

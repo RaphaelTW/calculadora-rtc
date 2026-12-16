@@ -52,3 +52,5 @@ Na calculadora individual, Calcular todos pré-seleciona as classificações com
 Testes novos: pré-seleção de revisão sem mutação, filtro exato de grupo, exigência de confirmação, rejeição de outro modelo/município, cálculo real de dois documentos independentes e remoção dos concluídos das opções, preservando outros grupos. Testes HTTP em banco descartável e todas as suítes JavaScript passaram. Conferência visual permanece pendente.
 
 - 0.9.5 — Conferência dos documentos selecionados: Seleção de documentos calculados, cartões de produtos e tributos, dados da operação em diálogo, XML original e ações em linha nos temas. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.
+
+- 0.9.6 — Ordenação dos documentos do lote: Ordenação crescente/decrescente nas colunas de dados, com comparação decimal sem float e preservação de ausências. Testes automatizados aprovados; inspeção visual pendente por indisponibilidade do navegador.

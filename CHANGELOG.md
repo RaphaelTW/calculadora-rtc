@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.9.6] — 2026-12-16
+
+- Ordenação crescente/decrescente nas colunas de dados, com comparação decimal sem float e preservação de ausências.
+- Testes automatizados aprovados. Inspeção visual pendente por indisponibilidade do navegador.
+
 ## [0.9.5] — 2026-12-16
 
 - Seleção de documentos calculados, cartões de produtos e tributos, dados da operação em diálogo, XML original e ações em linha nos temas.
