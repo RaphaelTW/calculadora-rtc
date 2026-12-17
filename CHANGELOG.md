@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## [0.14.1] — 2026-12-17
+
+- Esclarece a execução local dos motores e a consulta de atualizações. Corrige o teste do cabeçalho para cobrir o resumo do histórico e sua indisponibilidade.
+
 ## [0.14.0] — 2026-12-17
 
 - Visão geral compacta com lista Puppertino, resumo lado a lado, atalhos e fluxo de trabalho. Revisão em desktop/mobile nos três temas e estados de resumo.
