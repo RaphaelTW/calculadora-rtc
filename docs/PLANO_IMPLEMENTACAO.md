@@ -159,3 +159,5 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - Numeração do histórico definida globalmente por chave e ordem cronológica crescente (data/ID), antes da pesquisa e paginação. A lista continua recente primeiro; antiga (1), recente (2). Não altera snapshots nem exige migração. 32 verificações MySQL em tabela temporária e regressão HTTP isolada aprovadas.
 
 - Visão geral: resumo de registros ativos do histórico, inclusive parciais, e registros do dia em Brasília; erro do banco não aparece como zero. Atalhos para importação individual e em lote; fluxo de quatro etapas e banner compacto. Testes MySQL e HTTP em banco isolado; inspeção visual real pendente.
+
+- 17/12/2026 — Visão geral v0.14.0 compacta: lista Puppertino, resumo lado a lado, fluxo e transparência. Edge real em desktop/mobile nos três temas, axe sem violações detectadas após estabilização, resumo com banco descartável e falha simulada. Sem certificação WCAG ou teste físico iPhone.

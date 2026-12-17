@@ -60,3 +60,5 @@ Testes devem ser reproduzidos com dados fictícios: suítes PHP/JS em `tests/`, 
 Guias de escopo: [HISTORICO.md](HISTORICO.md), [CTE_SIMPLIFICADO.md](CTE_SIMPLIFICADO.md), [NFSE_BASE_OFICIAL.md](NFSE_BASE_OFICIAL.md), [FORMULARIOS_GUIADOS.md](FORMULARIOS_GUIADOS.md) e [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md).
 
 - Visão geral: resumo de registros ativos do histórico, inclusive parciais, e registros do dia em Brasília; erro do banco não aparece como zero. Atalhos para importação individual e em lote; fluxo de quatro etapas e banner compacto. Testes MySQL e HTTP em banco isolado; inspeção visual real pendente.
+
+- 17/12/2026 — Visão geral v0.14.0 compacta: lista Puppertino, resumo lado a lado, fluxo e transparência. Edge real em desktop/mobile nos três temas, axe sem violações detectadas após estabilização, resumo com banco descartável e falha simulada. Sem certificação WCAG ou teste físico iPhone.

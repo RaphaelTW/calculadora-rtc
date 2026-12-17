@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## [0.14.0] — 2026-12-17
+
+- Visão geral compacta com lista Puppertino, resumo lado a lado, atalhos e fluxo de trabalho. Revisão em desktop/mobile nos três temas e estados de resumo.
+
 ## [0.13.0] — 2026-12-17
 
 - Visão geral com resumo do histórico ativo e dos cálculos do dia em Brasília, atalhos para importação individual e em lote, fluxo atualizado e banner compacto. Inspeção visual real pendente.
