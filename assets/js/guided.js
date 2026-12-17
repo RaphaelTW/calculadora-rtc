@@ -27,7 +27,7 @@ const RtcGuided=(()=>{
  }
  function tree(schema,initial,spec,key='',required=false){
   schema=resolve(schema,spec)||{};if(!schema.properties)return scalar(key,schema,initial,required);
-  const root=!key,box=node(root?'div':'fieldset',{class:root?'guided-fields form-grid':'guided-group'}),source=object(initial)?copy(initial):{},children={};let toggle=null,caption=null,touched=false;
+  const root=!key,box=node(root?'div':'fieldset',{class:root?'guided-fields':'guided-group'}),source=object(initial)?copy(initial):{},children={};let toggle=null,caption=null,touched=false;
   if(!root){const legend=node('legend'),label=node('label',{class:'rtc-check'});toggle=node('input',{type:'checkbox'});toggle.checked=required||object(initial);caption=node('span',{},(required?'Preencha: ':'Informar ')+(labels[key]||plain(schema.description)||key));if(required)caption.append(node('span',{class:'required-mark','aria-hidden':'true'},' *'));label.append(toggle,caption);legend.append(label);box.append(legend);toggle.addEventListener('change',()=>{touched=true;update();});}
   const body=node('div',{class:'form-grid'});box.append(body);
   for(const [child,definition] of Object.entries(schema.properties)){children[child]=tree(definition,source[child],spec,child,(schema.required||[]).includes(child));body.append(children[child].element);}

@@ -42,6 +42,6 @@ Mesmas barreiras de DTD/entidades/rede, CSRF, escaping e armazenamento de origin
 
 Fixture pública `samples/exemplo-cte-simplificado.xml`: duas prestações fictícias, sem validade fiscal, com assinatura não autêntica. Passa no XSD oficial, assim como seu envelope de protocolo fictício construído no teste. Nenhum XML autorizado real de CT-e Simplificado foi fornecido nesta etapa.
 
-Testes: `php tests/cte-simplificado.php` (37 verificações), `node tests/cte.cjs` (DOM simulado, CT-e comum/Simplificado/NF-e) e `php tests/batch-http.php` (banco descartável, upload, conferência, rejeição real, bloqueio de salvar, download XSD e isolamento). Regressões adicionais registradas na auditoria. Conferência visual e axe em navegador real pendentes: ferramenta de navegador indisponível nesta sessão.
+Testes: `php tests/cte-simplificado.php` (37 verificações), `node tests/cte.cjs` (DOM simulado, CT-e comum/Simplificado/NF-e) e `php tests/batch-http.php` (banco descartável, upload, conferência, rejeição real, bloqueio de salvar, download XSD e isolamento). Regressões adicionais registradas na auditoria. Conferência visual e axe no Edge real realizados em 17/12/2026, nos três temas e desktop/mobile, para os estados descritos em [AVALIACAO_VISUAL_ACESSIBILIDADE.md](AVALIACAO_VISUAL_ACESSIBILIDADE.md). O impedimento fiscal de cálculo e a necessidade de XML autorizado real continuam válidos.
 
 **Pedágio permanece fora do escopo.**

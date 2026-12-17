@@ -1,0 +1,1019 @@
+[
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "batch-populated",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-light-batch-populated.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "history-detail",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 7
+      }
+    ],
+    "overflow": false,
+    "dialog": "persistent-history-dialog",
+    "screenshot": "desktop-light-history-detail.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "guided-regular",
+    "violations": [],
+    "incomplete": [],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "desktop-light-guided-regular.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "guided-simples",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 10
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-light-guided-simples.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "nfse-base",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 14
+      }
+    ],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "desktop-light-nfse-base.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "cte-simplificado",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 17
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-light-cte-simplificado.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "review-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 46
+      }
+    ],
+    "overflow": false,
+    "dialog": "review-dialog",
+    "screenshot": "desktop-light-review-dialog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "original-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 4
+      }
+    ],
+    "overflow": false,
+    "dialog": "original-xml-dialog",
+    "screenshot": "desktop-light-original-dialog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "alert-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": 4
+      },
+      {
+        "id": "color-contrast",
+        "nodes": 33
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-light-alert-dialog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "required-toast",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 17
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-light-required-toast.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "loader",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 33
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-light-loader.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "batch-populated",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-dark-batch-populated.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "history-detail",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 7
+      }
+    ],
+    "overflow": false,
+    "dialog": "persistent-history-dialog",
+    "screenshot": "desktop-dark-history-detail.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "guided-regular",
+    "violations": [],
+    "incomplete": [],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "desktop-dark-guided-regular.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "guided-simples",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 10
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-dark-guided-simples.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "nfse-base",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 14
+      }
+    ],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "desktop-dark-nfse-base.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "cte-simplificado",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 17
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-dark-cte-simplificado.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "review-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 46
+      }
+    ],
+    "overflow": false,
+    "dialog": "review-dialog",
+    "screenshot": "desktop-dark-review-dialog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "original-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 4
+      }
+    ],
+    "overflow": false,
+    "dialog": "original-xml-dialog",
+    "screenshot": "desktop-dark-original-dialog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "alert-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": 4
+      },
+      {
+        "id": "color-contrast",
+        "nodes": 33
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-dark-alert-dialog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "required-toast",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 17
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-dark-required-toast.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "loader",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 33
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-dark-loader.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "batch-populated",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-contrast-batch-populated.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "history-detail",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 7
+      }
+    ],
+    "overflow": false,
+    "dialog": "persistent-history-dialog",
+    "screenshot": "desktop-contrast-history-detail.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "guided-regular",
+    "violations": [],
+    "incomplete": [],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "desktop-contrast-guided-regular.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "guided-simples",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 10
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-contrast-guided-simples.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "nfse-base",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 14
+      }
+    ],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "desktop-contrast-nfse-base.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "cte-simplificado",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 17
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-contrast-cte-simplificado.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "review-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 46
+      }
+    ],
+    "overflow": false,
+    "dialog": "review-dialog",
+    "screenshot": "desktop-contrast-review-dialog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "original-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 4
+      }
+    ],
+    "overflow": false,
+    "dialog": "original-xml-dialog",
+    "screenshot": "desktop-contrast-original-dialog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "alert-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": 4
+      },
+      {
+        "id": "color-contrast",
+        "nodes": 33
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-contrast-alert-dialog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "required-toast",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 17
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-contrast-required-toast.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "loader",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 33
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-contrast-loader.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "batch-populated",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-light-batch-populated.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "history-detail",
+    "violations": [],
+    "incomplete": [],
+    "overflow": false,
+    "dialog": "persistent-history-dialog",
+    "screenshot": "mobile-light-history-detail.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "guided-regular",
+    "violations": [],
+    "incomplete": [],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "mobile-light-guided-regular.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "guided-simples",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 25
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-light-guided-simples.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "nfse-base",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 14
+      }
+    ],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "mobile-light-nfse-base.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "cte-simplificado",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 23
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-light-cte-simplificado.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "review-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 22
+      }
+    ],
+    "overflow": false,
+    "dialog": "review-dialog",
+    "screenshot": "mobile-light-review-dialog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "original-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 4
+      }
+    ],
+    "overflow": false,
+    "dialog": "original-xml-dialog",
+    "screenshot": "mobile-light-original-dialog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "alert-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": 3
+      },
+      {
+        "id": "color-contrast",
+        "nodes": 14
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-light-alert-dialog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "required-toast",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 23
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-light-required-toast.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "loader",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 24
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-light-loader.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "batch-populated",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-dark-batch-populated.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "history-detail",
+    "violations": [],
+    "incomplete": [],
+    "overflow": false,
+    "dialog": "persistent-history-dialog",
+    "screenshot": "mobile-dark-history-detail.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "guided-regular",
+    "violations": [],
+    "incomplete": [],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "mobile-dark-guided-regular.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "guided-simples",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 25
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-dark-guided-simples.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "nfse-base",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 14
+      }
+    ],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "mobile-dark-nfse-base.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "cte-simplificado",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 23
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-dark-cte-simplificado.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "review-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 22
+      }
+    ],
+    "overflow": false,
+    "dialog": "review-dialog",
+    "screenshot": "mobile-dark-review-dialog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "original-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 4
+      }
+    ],
+    "overflow": false,
+    "dialog": "original-xml-dialog",
+    "screenshot": "mobile-dark-original-dialog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "alert-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": 3
+      },
+      {
+        "id": "color-contrast",
+        "nodes": 14
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-dark-alert-dialog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "required-toast",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 23
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-dark-required-toast.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "loader",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 24
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-dark-loader.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "batch-populated",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 1
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-contrast-batch-populated.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "history-detail",
+    "violations": [],
+    "incomplete": [],
+    "overflow": false,
+    "dialog": "persistent-history-dialog",
+    "screenshot": "mobile-contrast-history-detail.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "guided-regular",
+    "violations": [],
+    "incomplete": [],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "mobile-contrast-guided-regular.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "guided-simples",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 25
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-contrast-guided-simples.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "nfse-base",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 14
+      }
+    ],
+    "overflow": false,
+    "dialog": "item-dialog",
+    "screenshot": "mobile-contrast-nfse-base.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "cte-simplificado",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 23
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-contrast-cte-simplificado.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "review-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 22
+      }
+    ],
+    "overflow": false,
+    "dialog": "review-dialog",
+    "screenshot": "mobile-contrast-review-dialog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "original-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 4
+      }
+    ],
+    "overflow": false,
+    "dialog": "original-xml-dialog",
+    "screenshot": "mobile-contrast-original-dialog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "alert-dialog",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "aria-hidden-focus",
+        "nodes": 3
+      },
+      {
+        "id": "color-contrast",
+        "nodes": 14
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-contrast-alert-dialog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "required-toast",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 23
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-contrast-required-toast.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "loader",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 24
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-contrast-loader.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "scenario": "batch-review",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 22
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-light-batch-review.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "scenario": "batch-review",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 22
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-dark-batch-review.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "scenario": "batch-review",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 22
+      }
+    ],
+    "overflow": false,
+    "screenshot": "desktop-contrast-batch-review.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "scenario": "batch-review",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 76
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-light-batch-review.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "scenario": "batch-review",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 76
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-dark-batch-review.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "scenario": "batch-review",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 76
+      }
+    ],
+    "overflow": false,
+    "screenshot": "mobile-contrast-batch-review.png"
+  }
+]

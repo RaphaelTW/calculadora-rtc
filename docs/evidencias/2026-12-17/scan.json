@@ -1,0 +1,724 @@
+[
+  {
+    "device": "desktop",
+    "theme": "light",
+    "route": "dashboard",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 3
+      }
+    ],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Visão geral",
+    "screenshot": "desktop-light-dashboard.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "route": "calculator",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 13
+      }
+    ],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Calculadora",
+    "screenshot": "desktop-light-calculator.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "route": "batch",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Importação em lote",
+    "screenshot": "desktop-light-batch.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "route": "calchistory",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Histórico de cálculos",
+    "screenshot": "desktop-light-calchistory.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "route": "history",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Cálculos da sessão",
+    "screenshot": "desktop-light-history.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "route": "catalog",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Classificações tributárias",
+    "screenshot": "desktop-light-catalog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "route": "settings",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Configurações",
+    "screenshot": "desktop-light-settings.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "light",
+    "route": "documentation",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Documentação das APIs",
+    "screenshot": "desktop-light-documentation.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "route": "dashboard",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 3
+      }
+    ],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Visão geral",
+    "screenshot": "desktop-dark-dashboard.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "route": "calculator",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 13
+      }
+    ],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Calculadora",
+    "screenshot": "desktop-dark-calculator.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "route": "batch",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Importação em lote",
+    "screenshot": "desktop-dark-batch.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "route": "calchistory",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Histórico de cálculos",
+    "screenshot": "desktop-dark-calchistory.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "route": "history",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Cálculos da sessão",
+    "screenshot": "desktop-dark-history.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "route": "catalog",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Classificações tributárias",
+    "screenshot": "desktop-dark-catalog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "route": "settings",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Configurações",
+    "screenshot": "desktop-dark-settings.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "dark",
+    "route": "documentation",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Documentação das APIs",
+    "screenshot": "desktop-dark-documentation.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "route": "dashboard",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Visão geral",
+    "screenshot": "desktop-contrast-dashboard.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "route": "calculator",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 13
+      }
+    ],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Calculadora",
+    "screenshot": "desktop-contrast-calculator.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "route": "batch",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Importação em lote",
+    "screenshot": "desktop-contrast-batch.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "route": "calchistory",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Histórico de cálculos",
+    "screenshot": "desktop-contrast-calchistory.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "route": "history",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Cálculos da sessão",
+    "screenshot": "desktop-contrast-history.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "route": "catalog",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Classificações tributárias",
+    "screenshot": "desktop-contrast-catalog.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "route": "settings",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Configurações",
+    "screenshot": "desktop-contrast-settings.png"
+  },
+  {
+    "device": "desktop",
+    "theme": "contrast",
+    "route": "documentation",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      1440,
+      1000
+    ],
+    "overflow": false,
+    "title": "Documentação das APIs",
+    "screenshot": "desktop-contrast-documentation.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "route": "dashboard",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 3
+      }
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Visão geral",
+    "screenshot": "mobile-light-dashboard.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "route": "calculator",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 21
+      }
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Calculadora",
+    "screenshot": "mobile-light-calculator.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "route": "batch",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Importação em lote",
+    "screenshot": "mobile-light-batch.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "route": "calchistory",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Histórico de cálculos",
+    "screenshot": "mobile-light-calchistory.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "route": "history",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Cálculos da sessão",
+    "screenshot": "mobile-light-history.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "route": "catalog",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Classificações tributárias",
+    "screenshot": "mobile-light-catalog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "route": "settings",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Configurações",
+    "screenshot": "mobile-light-settings.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "light",
+    "route": "documentation",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Documentação das APIs",
+    "screenshot": "mobile-light-documentation.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "route": "dashboard",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 3
+      }
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Visão geral",
+    "screenshot": "mobile-dark-dashboard.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "route": "calculator",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 21
+      }
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Calculadora",
+    "screenshot": "mobile-dark-calculator.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "route": "batch",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Importação em lote",
+    "screenshot": "mobile-dark-batch.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "route": "calchistory",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Histórico de cálculos",
+    "screenshot": "mobile-dark-calchistory.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "route": "history",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Cálculos da sessão",
+    "screenshot": "mobile-dark-history.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "route": "catalog",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Classificações tributárias",
+    "screenshot": "mobile-dark-catalog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "route": "settings",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Configurações",
+    "screenshot": "mobile-dark-settings.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "dark",
+    "route": "documentation",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Documentação das APIs",
+    "screenshot": "mobile-dark-documentation.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "route": "dashboard",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Visão geral",
+    "screenshot": "mobile-contrast-dashboard.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "route": "calculator",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 21
+      }
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Calculadora",
+    "screenshot": "mobile-contrast-calculator.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "route": "batch",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Importação em lote",
+    "screenshot": "mobile-contrast-batch.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "route": "calchistory",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Histórico de cálculos",
+    "screenshot": "mobile-contrast-calchistory.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "route": "history",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Cálculos da sessão",
+    "screenshot": "mobile-contrast-history.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "route": "catalog",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Classificações tributárias",
+    "screenshot": "mobile-contrast-catalog.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "route": "settings",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Configurações",
+    "screenshot": "mobile-contrast-settings.png"
+  },
+  {
+    "device": "mobile",
+    "theme": "contrast",
+    "route": "documentation",
+    "violations": [],
+    "incomplete": [],
+    "viewport": [
+      390,
+      844
+    ],
+    "overflow": false,
+    "title": "Documentação das APIs",
+    "screenshot": "mobile-contrast-documentation.png"
+  }
+]

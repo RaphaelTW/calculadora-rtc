@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-17",
+  "publishedVersion": "0.12.0",
+  "scope": "Working tree after visual/accessibility and history occurrence fixes; fictional documents only",
+  "environment": {
+    "browser": "Edge 159.0.4402.55 headless",
+    "node": "26.15.0",
+    "php": "8.2.12",
+    "axe": "4.14.1",
+    "desktop": [
+      1440,
+      1000
+    ],
+    "mobile": [
+      390,
+      844
+    ],
+    "additionalReflow": [
+      320,
+      740
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "contrast"
+    ],
+    "isolatedDatabase": true
+  },
+  "checks": {
+    "screenStates": 120,
+    "automaticViolations": 0,
+    "pageOverflow": 0,
+    "keyboardInteractionChecks": 74,
+    "keyboardInteractionFailures": 0,
+    "temporaryMysqlChecks": 32,
+    "simulatedDomSuites": 21
+  },
+  "limitations": [
+    "No physical iPhone/Safari test",
+    "No screen reader or WCAG certification",
+    "Screenshots do not homologate fiscal calculations"
+  ],
+  "sources": {
+    "assets/css/appearance.css": "b00f65cc413de639b516fa4920ac1fb63e19f618e41977c5b638cd02d935dfde",
+    "assets/js/app.js": "499c623111b0fbc7061fbed320887e4f93c32c0f2ea24bbe3f0c8e80f2943e14",
+    "assets/js/guided.js": "fe6b71a975ec6ccd4af132d8db0597fa79397458cb42b15caca703c00cf92f5a",
+    "index.php": "1567acad4f0674d45278c3650ed448ba3b488db8500408255b74cac551741ea5",
+    "src/Services/PersistentHistory.php": "f00d2b1d4451e650b175dad746d68d55e02d6d9eb37f735b693f594b53218219"
+  },
+  "files": [
+    {
+      "file": "gallery-guided-simples.png",
+      "bytes": 338728,
+      "sha256": "c0f678181553c6cb39ba594e4ea4a7ec813cf6d987ef31685e0f6104caaade62"
+    },
+    {
+      "file": "gallery-nfse-base.png",
+      "bytes": 415250,
+      "sha256": "d6aeb5b3bc756b1e8358d8bec1c57993894f1c65a89eb3176616cee715d996d8"
+    },
+    {
+      "file": "gallery-batch-review.png",
+      "bytes": 317718,
+      "sha256": "3dd690b3176b27459311c7ca2fed4426dfef537e376f467bb3770720929c3c0c"
+    },
+    {
+      "file": "desktop-light-history-occurrences.png",
+      "bytes": 103071,
+      "sha256": "b0f60a2d500925a5e81cd74e7686b409186096bed35dbf00987378c514641606"
+    },
+    {
+      "file": "mobile-contrast-history-occurrences.png",
+      "bytes": 35953,
+      "sha256": "d0f1da177b015a9f379b4a46d1f6eec7eea71f56251b5914b97cbb062f4a8ad6"
+    },
+    {
+      "file": "mobile-dark-sidebar.png",
+      "bytes": 43221,
+      "sha256": "ba355f09ea40ca4803540b2e7a9d27d98974475747b3824995cb627ea7277d55"
+    },
+    {
+      "file": "desktop-contrast-keyboard-focus.png",
+      "bytes": 89942,
+      "sha256": "dc45d4d8a78244d8e22dfc2dae62af149589961d14a9ad0ce1a5a38a8964d364"
+    },
+    {
+      "file": "mobile-320-reflow.png",
+      "bytes": 28053,
+      "sha256": "4a2c3c9f31ba9e4f0798b236cbd0671656df8ac24950c051e5349ea9b4a77005"
+    },
+    {
+      "file": "mobile-light-batch-review.png",
+      "bytes": 45334,
+      "sha256": "3c918a1e186b26dbd5ccf16322905534d6489bbed4b27e28cca6949c38b19608"
+    },
+    {
+      "file": "scan.json",
+      "bytes": 14166,
+      "sha256": "dcec6b11f28c166675753e9bce4841e94daa784e766c9cc5a0c6f3dcdefba1fd"
+    },
+    {
+      "file": "states.json",
+      "bytes": 21002,
+      "sha256": "2f5ceffa8a1ab892aff919aab6bc1cf17f5f0b23608d783c851a4631e628880c"
+    },
+    {
+      "file": "interaction.json",
+      "bytes": 7608,
+      "sha256": "80bf72fa2bce4fa4a996cb9283cc0807af7a15eef8235ca504f6103dadc5c77d"
+    }
+  ]
+}

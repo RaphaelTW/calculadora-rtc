@@ -33,4 +33,4 @@ Trocar o regime separa os parâmetros fiscais, limpa a confirmação da classifi
 - `tests/guided-fixtures.json`: exemplos fiscais fictícios, taxas do exemplo oficial apenas nos testes; não carregados pela aplicação em produção.
 - Todas as suítes JavaScript existentes passaram; regressão HTTP realizada pelo runner `tests/persistent-http.php`, com banco descartável e sessão isolados.
 - Novos testes integrados à CI JavaScript e ao testar.bat (PHP/motores). Nenhum cálculo de teste salvo no banco do usuário.
-- Inspeção visual e axe-core real dos novos formulários em desktop/mobile e três temas **pendentes**: ferramenta de navegador indisponível nesta sessão. Testes DOM simulados não equivalem a homologação visual ou certificação de acessibilidade.
+- Revisão visual e axe-core no Edge real concluídos em 17/12/2026 para os estados documentados, em desktop/mobile e três temas, com correção da grade e do foco. Ver [avaliação e limites](AVALIACAO_VISUAL_ACESSIBILIDADE.md). Não representa teste físico no Safari/leitor de tela ou certificação de acessibilidade.

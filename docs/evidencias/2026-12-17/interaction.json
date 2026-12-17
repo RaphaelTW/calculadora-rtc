@@ -1,0 +1,356 @@
+[
+  {
+    "ok": true,
+    "label": "desktop-light foco visível com Tab",
+    "detail": {
+      "id": "",
+      "label": "Tema claro",
+      "outline": "3px"
+    }
+  },
+  {
+    "ok": true,
+    "label": "desktop-light paginação por Enter"
+  },
+  {
+    "ok": true,
+    "label": "desktop-light abre detalhes pelo teclado"
+  },
+  {
+    "ok": true,
+    "label": "desktop-light Tab permanece no diálogo"
+  },
+  {
+    "ok": true,
+    "label": "desktop-light tabela rola por setas"
+  },
+  {
+    "ok": true,
+    "label": "desktop-light Escape fecha diálogo e restaura foco"
+  },
+  {
+    "ok": true,
+    "label": "desktop-light clique no fundo fecha diálogo sem confirmar dados"
+  },
+  {
+    "ok": true,
+    "label": "desktop-light ocorrência antiga é (1) e recente (2), inclusive com pesquisa",
+    "detail": [
+      "NF-e 9001 (2)",
+      "NF-e 9001 (1)"
+    ]
+  },
+  {
+    "ok": true,
+    "label": "desktop-light contrato rola por teclado"
+  },
+  {
+    "ok": true,
+    "label": "desktop-light loader de lote não fecha com Escape"
+  },
+  {
+    "ok": true,
+    "label": "desktop-dark foco visível com Tab",
+    "detail": {
+      "id": "",
+      "label": "Tema claro",
+      "outline": "3px"
+    }
+  },
+  {
+    "ok": true,
+    "label": "desktop-dark paginação por Enter"
+  },
+  {
+    "ok": true,
+    "label": "desktop-dark abre detalhes pelo teclado"
+  },
+  {
+    "ok": true,
+    "label": "desktop-dark Tab permanece no diálogo"
+  },
+  {
+    "ok": true,
+    "label": "desktop-dark tabela rola por setas"
+  },
+  {
+    "ok": true,
+    "label": "desktop-dark Escape fecha diálogo e restaura foco"
+  },
+  {
+    "ok": true,
+    "label": "desktop-dark clique no fundo fecha diálogo sem confirmar dados"
+  },
+  {
+    "ok": true,
+    "label": "desktop-dark ocorrência antiga é (1) e recente (2), inclusive com pesquisa",
+    "detail": [
+      "NF-e 9001 (2)",
+      "NF-e 9001 (1)"
+    ]
+  },
+  {
+    "ok": true,
+    "label": "desktop-dark contrato rola por teclado"
+  },
+  {
+    "ok": true,
+    "label": "desktop-dark loader de lote não fecha com Escape"
+  },
+  {
+    "ok": true,
+    "label": "desktop-contrast foco visível com Tab",
+    "detail": {
+      "id": "",
+      "label": "Tema claro",
+      "outline": "3px"
+    }
+  },
+  {
+    "ok": true,
+    "label": "desktop-contrast paginação por Enter"
+  },
+  {
+    "ok": true,
+    "label": "desktop-contrast abre detalhes pelo teclado"
+  },
+  {
+    "ok": true,
+    "label": "desktop-contrast Tab permanece no diálogo"
+  },
+  {
+    "ok": true,
+    "label": "desktop-contrast tabela rola por setas"
+  },
+  {
+    "ok": true,
+    "label": "desktop-contrast Escape fecha diálogo e restaura foco"
+  },
+  {
+    "ok": true,
+    "label": "desktop-contrast clique no fundo fecha diálogo sem confirmar dados"
+  },
+  {
+    "ok": true,
+    "label": "desktop-contrast ocorrência antiga é (1) e recente (2), inclusive com pesquisa",
+    "detail": [
+      "NF-e 9001 (2)",
+      "NF-e 9001 (1)"
+    ]
+  },
+  {
+    "ok": true,
+    "label": "desktop-contrast contrato rola por teclado"
+  },
+  {
+    "ok": true,
+    "label": "desktop-contrast loader de lote não fecha com Escape"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light foco visível com Tab",
+    "detail": {
+      "id": "cycle-appearance",
+      "label": "Tema atual: Claro. Alterar para Escuro.",
+      "outline": "3px"
+    }
+  },
+  {
+    "ok": true,
+    "label": "mobile-light alternância de tema por teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light abre menu por teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light foco segue para menu aberto"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light Escape fecha menu e devolve foco"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light paginação por Enter"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light abre detalhes pelo teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light Tab permanece no diálogo"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light tabela rola por setas"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light Escape fecha diálogo e restaura foco"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light clique no fundo fecha diálogo sem confirmar dados"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light ocorrência antiga é (1) e recente (2), inclusive com pesquisa",
+    "detail": [
+      "NF-e 9001 (2)",
+      "NF-e 9001 (1)"
+    ]
+  },
+  {
+    "ok": true,
+    "label": "mobile-light contrato rola por teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-light loader de lote não fecha com Escape"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark foco visível com Tab",
+    "detail": {
+      "id": "cycle-appearance",
+      "label": "Tema atual: Escuro. Alterar para Contraste.",
+      "outline": "3px"
+    }
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark alternância de tema por teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark abre menu por teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark foco segue para menu aberto"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark Escape fecha menu e devolve foco"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark paginação por Enter"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark abre detalhes pelo teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark Tab permanece no diálogo"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark tabela rola por setas"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark Escape fecha diálogo e restaura foco"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark clique no fundo fecha diálogo sem confirmar dados"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark ocorrência antiga é (1) e recente (2), inclusive com pesquisa",
+    "detail": [
+      "NF-e 9001 (2)",
+      "NF-e 9001 (1)"
+    ]
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark contrato rola por teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-dark loader de lote não fecha com Escape"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast foco visível com Tab",
+    "detail": {
+      "id": "cycle-appearance",
+      "label": "Tema atual: Contraste. Alterar para Claro.",
+      "outline": "3px"
+    }
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast alternância de tema por teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast abre menu por teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast foco segue para menu aberto"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast Escape fecha menu e devolve foco"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast paginação por Enter"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast abre detalhes pelo teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast Tab permanece no diálogo"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast tabela rola por setas"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast Escape fecha diálogo e restaura foco"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast clique no fundo fecha diálogo sem confirmar dados"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast ocorrência antiga é (1) e recente (2), inclusive com pesquisa",
+    "detail": [
+      "NF-e 9001 (2)",
+      "NF-e 9001 (1)"
+    ]
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast contrato rola por teclado"
+  },
+  {
+    "ok": true,
+    "label": "mobile-contrast loader de lote não fecha com Escape"
+  },
+  {
+    "ok": true,
+    "label": "Refluxo em 320px sem rolagem horizontal da página"
+  },
+  {
+    "ok": true,
+    "label": "Preferência de movimento reduzido respeitada pelo loader",
+    "detail": {
+      "reduced": true,
+      "duration": "0s"
+    }
+  }
+]

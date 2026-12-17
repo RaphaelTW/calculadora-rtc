@@ -34,6 +34,6 @@ Rastros forjados enviados pelo navegador/JSON são removidos, nunca aceitos como
 - Testes HTTP em `tests/persistent-http.php`: CSRF, apuração real, prévia sem alteração da simulação ou histórico, vínculo de evidência confiável e edição manual; servidor e banco descartáveis.
 - Regressão NFS-e: **41 verificações aprovadas**. Todas as suítes JS passaram. Testes integrados à CI JS e ao testar.bat PHP.
 - Apache/XAMPP: página e script retornaram HTTP 200 e o painel consta do HTML. Nesta verificação foi corrigida uma concatenação incorreta nos caminhos de cache dos scripts; `tests/http.php` agora verifica a renderização completa, além das rotas da API.
-- Inspeção visual/axe real do novo painel continua **pendente**, pois a ferramenta de navegador não está disponível. DOM simulado e HTTP 200 não substituem essa inspeção.
+- Inspeção visual e axe no Edge real concluídos em 17/12/2026 para o painel aberto nos três temas e desktop/mobile; corrigida a grade que comprimia os componentes. Evidências e limites em [AVALIACAO_VISUAL_ACESSIBILIDADE.md](AVALIACAO_VISUAL_ACESSIBILIDADE.md). Sem certificação WCAG ou teste físico no iPhone.
 
 Não se declara homologação de todos os cenários NFS-e ou de enquadramentos reais. As restrições de XML fiscal e os demais limites do motor continuam preservados.

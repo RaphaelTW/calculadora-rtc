@@ -301,5 +301,15 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 .guided-field small{display:block;font-size:11px;margin-top:5px;line-height:1.5}.guided-fields>.guided-group{margin-top:12px}
 .guided-field input:not([type=checkbox]),.guided-field select{width:100%}
 
-.guided-fields>.guided-group,.guided-group>.form-grid>.guided-group{grid-column:1/-1}
+.guided-fields>.form-grid>.guided-group,.guided-group>.form-grid>.guided-group{grid-column:1/-1}
 .guided-field small{overflow-wrap:anywhere}
+
+/* Links de conteúdo continuam reconhecíveis sem depender somente da cor. */
+#page-documentation p a{text-decoration:underline;text-underline-offset:.15em}
+
+/* As ações do cartão precisam caber sem cortar Salvar no histórico no mobile. */
+@media(max-width:760px){
+ #page-batchreview .panel-title>div:first-child{min-width:0;max-width:100%}
+ #page-batchreview .panel-title>.batch-row-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;white-space:normal;align-items:stretch}
+ #page-batchreview .panel-title>.batch-row-actions>.button{min-width:0;padding:9px 5px;white-space:normal;line-height:1.35;font-size:10px}
+}
