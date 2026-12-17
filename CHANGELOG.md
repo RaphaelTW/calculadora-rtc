@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## [0.9.13] — 2026-12-17
+
+- Corrigido envelope XSD próprio para compras governamentais usando TCompraGov oficial. Exportação validada nos casos compatíveis; divergências restantes do validador/motor mantêm bloqueio seguro.
+
+- Ampliados testes de tratamentos especiais: 55 cenários e 407 verificações com motor local, comparações diretas, precisão e bloqueios seguros. Limitações de monofasia, créditos e exportação governamental documentadas.
+
 ## [0.9.12] — 2026-12-16
 
 - Corrigida a legibilidade dos botões desabilitados da paginação nos temas claro, escuro e contraste.
