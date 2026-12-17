@@ -28,7 +28,7 @@ O usuário confirma regime IBS/CBS, competência, fato gerador, incidência e cl
 Contratos utilizados: `docs/openapi/local-regular.json` e `local-simples.json`.
 
 1. `POST /calculadora/nfse/indicador-operacao/validate`: valida data, NBS, cClassTrib, cIndOp e cTribNac quando informado. Exige resposta `valido: true`. Se o desdobramento completo for recusado, a relação expressa no catálogo nacional oficial pode permitir validar o seu subitem LC 116, sem alterar o documento. O rastreio e o aviso distinguem esse alcance. Indisponibilidade, código desconhecido ou recusa do subitem bloqueiam o cálculo. Ver [evidências e condições](integracao/NFSE_VALIDACAO_SUBITEM.md).
-2. Regular: `POST /calculadora/observabilidade/regime-geral`, `tpDoc: 91`, base IBS/CBS conferida e incidência confirmada.
+2. Regular: `POST /calculadora/observabilidade/regime-geral`, `tpDoc: 91`, base IBS/CBS conferida e incidência confirmada. A base pode ser informada manualmente ou apurada pelo serviço oficial integrado ao editor de item: [apuração da base da NFS-e](NFSE_BASE_OFICIAL.md).
 3. Simples: `POST /calculadora/observabilidade/simples-nacional/nao-assistido`, `tpDoc: "91"`, opção/regimes específicos, atividade, **receita bruta do Simples** e alíquotas efetivas explicitamente informadas pelo contribuinte. CRT e `tpRegimeIBSCBS` não são enviados para NFS-e.
 
 Ao mudar entre Regular e Simples, a tela limpa a base e exige nova conferência. Componentes de base exclusivos de NF-e não são aceitos. O importador não cria atividade, receita bruta, alíquotas efetivas ou IS. As alíquotas dos exemplos do OpenAPI são usadas somente em testes identificados, nunca como valores padrão de produção.

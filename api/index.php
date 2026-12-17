@@ -11,6 +11,7 @@ function documentInput(array $input): array {
     // Tributação original vem exclusivamente da importação mantida no servidor.
     $orig=[];foreach($_SESSION['sourceDocument']['items']??[] as $it)$orig[$it['number']]=$it;
     foreach($d['items'] as &$it){unset($it['originalTaxes']);if(isset($orig[$it['number']]['originalTaxes']))$it['originalTaxes']=$orig[$it['number']]['originalTaxes'];}unset($it);
+    $d=Rtc\Services\NfseBaseService::attach($d);
     if(isset($_SESSION['calculation'])&&Document::fingerprint($d)!==$_SESSION['calculation']['fingerprint'])unset($_SESSION['calculation']);
     $_SESSION['document']=$d;return $d;
 }
@@ -32,6 +33,10 @@ try {
     }
     if($action==='engine-updates'){session_write_close();respond((new Rtc\Services\EngineUpdates())->check());}
     if($action==='contract'){ $reg=($_GET['regime']??'regular')==='simples'?'simples':'regular';respond((new Contract($reg))->spec); }
+    if($action==='nfse-base'){
+        if(!is_array($input['operation']??null)||!is_array($input['values']??null))throw new InvalidArgumentException('Dados da apuração da base inválidos.');
+        $result=(new Rtc\Services\NfseBaseService())->calculate($input['operation'],$input['values'],($input['confirmed']??false)===true);$token=Rtc\Services\NfseBaseService::remember($result);respond(['baseCalculo'=>$result['baseCalculo'],'token'=>$token,'payload'=>$result['payload'],'engine'=>$result['engine']]);
+    }
     if($action==='batch-group-preview')respond(['documents'=>Rtc\Services\XmlBatch::previewGroup($input['filter']??[])]);
     if($action==='batch-group-calculate')respond(Rtc\Services\XmlBatch::calculateGroupItem($input['id']??'', $input['filter']??[],($input['confirmed']??false)===true));
     if($action==='batch-list')respond(Rtc\Services\XmlBatch::listing());
@@ -63,6 +68,7 @@ try {
         if(!is_string($content)||trim($content)==='')throw new InvalidArgumentException('Arquivo ou conteúdo vazio.');
         if(strlen($content)>Settings::get()['max_upload_mb']*1024*1024)throw new InvalidArgumentException('Arquivo excede limite configurado.');
         $doc=$action==='import-xml'?(new XmlImportService())->import($content):(new JsonImportService())->import($content);
+        $doc=Rtc\Services\NfseBaseService::attach($doc);
         $_SESSION['original']=$content;$_SESSION['sourceType']=$action==='import-xml'?'xml':'json';$_SESSION['sourceHash']=hash('sha256',$content);$_SESSION['sourceDocument']=$doc;$_SESSION['document']=$doc;unset($_SESSION['calculation']);$duplicates=[];$historyError=null;try{$duplicates=(new PersistentHistory())->duplicates($doc);}catch(Throwable $e){$historyError='Histórico indisponível: confira o MySQL e a configuração.';}respond(['document'=>$doc,'historyDuplicates'=>$duplicates,'historyError'=>$historyError]);
     }
     if($action==='save'){ $d=documentInput($input);if(isset($_SESSION['calculation'])&&Document::fingerprint($d)!==$_SESSION['calculation']['fingerprint'])unset($_SESSION['calculation']);respond(['document'=>$d]);}

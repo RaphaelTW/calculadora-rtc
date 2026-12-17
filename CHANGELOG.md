@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.11.0] — 2026-12-17
+
+- Apuração oficial da base IBS/CBS da NFS-e Regular integrada ao editor, com componentes conferidos, prévia, aplicação explícita e rastro do servidor. Restrições de transição preservadas; receita do Simples permanece separada.
+- Corrigidos caminhos dos scripts no PHP e adicionada regressão de renderização completa da página.
+
 ## [0.10.0] — 2026-12-17
 
 - Formulários guiados substituem JSON avançado: alíquotas efetivas/anexos do Simples, compra governamental, grupos condicionais e dados das partes. Preservação de precisão, valores ausentes e dados importados; atividade consultada no catálogo e parâmetros separados por regime.
