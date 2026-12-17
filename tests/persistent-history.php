@@ -30,4 +30,9 @@ ok($history->page(1,'emitente unico')['total']===1,'Busca com acentos consulta r
 ok($history->page(99)['page']===3,'Página excedente é ajustada após exclusões');
 ok($history->page(1,'NF-e 23')['total']===1,'Busca por sigla e número usa parâmetros no banco');
 foreach([[-1,'','',''],[1,'','2026-13-01',''],[1,'','2026-12-20','2026-12-01']] as $args){try{$history->page(...$args);throw new RuntimeException('Filtro deveria falhar');}catch(InvalidArgumentException){ok(true,'Paginação rejeita página ou data inválida');}}
+ok($first['records'][0]['occurrence']==='23'&&$last['records'][2]['occurrence']==='1'&&$first['records'][0]['occurrenceCount']==='23','Ordinal global vai do mais antigo (1) ao mais recente (23), mesmo entre páginas');
+$filtered=$history->page(1,'NF-e 23');ok($filtered['records'][0]['occurrence']==='23'&&$filtered['records'][0]['occurrenceCount']==='23','Busca não reinicia a numeração da mesma chave');
+$oldest=$last['records'][2]['id'];$db->prepare('UPDATE calculos SET calculado_em=? WHERE id=?')->execute(['2030-01-01 00:00:00',$oldest]);$reordered=$history->page();ok($reordered['records'][0]['id']===$oldest&&$reordered['records'][0]['occurrence']==='23','Data do cálculo define sequência; ID desempata horários iguais');
+$single=$result;$single['document']['operation']['accessKey']=str_repeat('9',44);$history->save($single);$one=$history->page(1,str_repeat('9',44))['records'][0];ok($one['occurrence']==='1'&&$one['occurrenceCount']==='1','Outra chave permanece documento único sem sufixo');
+$empty=$result;$empty['document']['operation']['accessKey']='';$history->save($empty);$history->save($empty);$withoutKey=array_filter($history->list(),fn($r)=>$r['accessKey']===null);ok(count($withoutKey)===2&&count(array_filter($withoutKey,fn($r)=>$r['occurrenceCount']==='1'))===2,'Chaves ausentes não são numeradas como duplicatas');
 echo "$count verificações MySQL em tabela temporária passaram.\n";

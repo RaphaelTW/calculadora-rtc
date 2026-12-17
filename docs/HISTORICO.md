@@ -1,6 +1,6 @@
 # Histórico permanente de cálculos
 
-O menu **Histórico de cálculos** é separado de **Cálculos da sessão**. Ele guarda os resultados de cálculo no MySQL/MariaDB local do XAMPP, inclusive dados do documento, itens, resposta e versão do motor. Os dados permanecem depois do encerramento da sessão ou reinício do computador.
+O menu **Histórico de cálculos** é separado de **Cálculos da sessão**. Ele guarda os resultados de cálculo no MySQL 8+ ou MariaDB 10.2+ local (MariaDB do XAMPP validado), inclusive dados do documento, itens, resposta e versão do motor. Os dados permanecem depois do encerramento da sessão ou reinício do computador.
 
 ## Usar no XAMPP
 
@@ -30,7 +30,7 @@ Um resultado com ao menos um item calculado é gravado como snapshot; resultados
 
 **Detalhes** abre uma tabela de leitura com itens, impostos e status salvos. Não altera a simulação ativa nem oferece edição do registro. O histórico possui rótulos para NF-e, NFC-e, NFS-e, CT-e, CT-e Simplificado, BP-e e NF3e; a existência do rótulo não adiciona suporte de importação a documentos ainda não implementados.
 
-Uma duplicidade é identificada **pela chave de acesso**, independentemente do número, série, tipo ou emitente. Chaves ausentes, com menos de 44 caracteres ou fora do formato alfanumérico não geram correspondência presumida. A busca ignora diferença entre maiúsculas/minúsculas, mas o valor mostrado e copiado preserva a forma original. Ao importar um documento com a mesma chave de um registro ativo, são mostradas até as 50 ocorrências mais recentes e o usuário pode optar por desativá-las; nenhuma é desativada automaticamente. No histórico, registros com a mesma chave recebem `(1)`, `(2)` e assim por diante. Registros anteriores continuam consultáveis sem alterar seus dados.
+Uma duplicidade é identificada **pela chave de acesso**, independentemente do número, série, tipo ou emitente. Chaves ausentes, com menos de 44 caracteres ou fora do formato alfanumérico não geram correspondência presumida. A busca ignora diferença entre maiúsculas/minúsculas, mas o valor mostrado e copiado preserva a forma original. Ao importar um documento com a mesma chave de um registro ativo, são mostradas até as 50 ocorrências mais recentes e o usuário pode optar por desativá-las; nenhuma é desativada automaticamente. No histórico, um registro único aparece sem sufixo. Havendo repetição da mesma chave, o cálculo ativo mais antigo recebe `(1)`, o seguinte `(2)` e assim por diante, usando a data do cálculo e o ID para desempatar horários iguais. A numeração é definida no banco antes de pesquisar ou paginar, embora a lista continue exibindo os mais recentes no topo. Exemplo: a ocorrência recente `(2)` pode aparecer acima da antiga `(1)`. Chaves diferentes com o mesmo número não formam um grupo. A exclusão lógica pode recompor a sequência dos registros ativos; os snapshots anteriores continuam intactos.
 
 A chave aparece ao lado do status **Calculado** e pode ser copiada pelo botão. Se o navegador não oferecer acesso à área de transferência, selecione o texto da chave e copie manualmente. Resultados incompletos mantêm o status **Parcial**.
 

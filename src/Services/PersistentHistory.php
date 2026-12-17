@@ -57,17 +57,24 @@ final class PersistentHistory {
             $or=[];foreach($fields as $field){$or[]="REGEXP_REPLACE(LOWER($field), '[^[:alnum:]]', '') COLLATE utf8mb4_unicode_ci LIKE ?";$params[]='%'.$needle.'%';}$where[]='('.implode(' OR ',$or).')';
         }
         $sql=implode(' AND ',$where);$count=$this->db->prepare('SELECT COUNT(*) FROM calculos WHERE '.$sql);$count->execute($params);$total=(int)$count->fetchColumn();$pages=max(1,(int)ceil($total/10));$page=min($page,$pages);$offset=($page-1)*10;
-        $query=$this->db->prepare('SELECT id, resultado_json FROM calculos WHERE '.$sql.' ORDER BY calculado_em DESC, id DESC LIMIT 10 OFFSET '.$offset);$query->execute($params);
+        $query=$this->db->prepare('SELECT id, resultado_json, occurrence, occurrenceCount FROM '.self::rankedRows().' WHERE '.$sql.' ORDER BY calculado_em DESC, id DESC LIMIT 10 OFFSET '.$offset);$query->execute($params);
         return ['records'=>array_map(fn($row)=>self::summary($row),$query->fetchAll(\PDO::FETCH_ASSOC)),'page'=>$page,'pages'=>$pages,'total'=>$total,'pageSize'=>10];
     }
     public function list():array {
-        $query=$this->db->query('SELECT id, resultado_json FROM calculos WHERE ativo=1 ORDER BY calculado_em DESC, id DESC');
+        $query=$this->db->query('SELECT id, resultado_json, occurrence, occurrenceCount FROM '.self::rankedRows().' ORDER BY calculado_em DESC, id DESC');
         return array_map(fn($row)=>self::summary($row),$query->fetchAll(\PDO::FETCH_ASSOC));
+    }
+    private static function rankedRows():string {
+        // Classificar antes de filtrar/paginar mantém a numeração cronológica da chave.
+        // Hashes legados não substituem a chave original; chaves inválidas não formam grupos.
+        $key="UPPER(TRIM(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(resultado_json, '$.document.operation.accessKey')), '')))";
+        $partition="CASE WHEN $key REGEXP '^[A-Z0-9]{44,128}$' THEN $key ELSE CONCAT('#', id) END";
+        return '(SELECT id, resultado_json, calculado_em, ativo, ROW_NUMBER() OVER (PARTITION BY '.$partition.' ORDER BY calculado_em ASC, id ASC) AS occurrence, COUNT(*) OVER (PARTITION BY '.$partition.') AS occurrenceCount FROM calculos WHERE ativo=1) ranked_history';
     }
     private static function summary(array $row):array {
         $r=Json::decode($row['resultado_json']);$d=$r['document'];$op=$d['operation'];$source=$d['sourceTotals']??[];$model=(string)($op['model']??'55');
         $original=match($model){'97'=>$source['CTeSimplificado']['total']['vTotDFe']??$source['CTeSimplificado']['total']['vTPrest']??null,'63'=>$source['BPe']['vTotDFe']??$source['BPe']['infValorBPe']['vBP']??null,'91'=>$source['NFSe']['IBSCBS']['totCIBS']['vTotNF']??null,'57'=>$source['CTe']['vTotDFe']??$source['CTe']['vPrest']['vTPrest']??null,'66'=>$source['NF3e']['vTotDFe']??$source['NF3e']['vNF']??null,default=>$source['vNFTot']??$source['ICMSTot']['vNF']??null};
-        return ['id'=>(string)$row['id'],'model'=>$model,'number'=>$op['number']??'','series'=>$op['series']??'','accessKey'=>self::accessKey($d),'issueDate'=>$op['issueDate']??null,'calculatedAt'=>$r['processedAt']??null,'issuerCnpj'=>$d['issuer']['CNPJ']??null,'issuerName'=>$d['issuer']['xNome']??null,'productValue'=>$r['totals']['productValue']??null,'invoiceTotal'=>$original,'ibsCbs'=>$r['totals']['ibsCbs']??null,'total'=>$r['totals']['total']??null,'complete'=>$r['totals']['complete']??false,'engine'=>$r['engine']['versaoApp']??null];
+        return ['id'=>(string)$row['id'],'occurrence'=>(string)($row['occurrence']??'1'),'occurrenceCount'=>(string)($row['occurrenceCount']??'1'),'model'=>$model,'number'=>$op['number']??'','series'=>$op['series']??'','accessKey'=>self::accessKey($d),'issueDate'=>$op['issueDate']??null,'calculatedAt'=>$r['processedAt']??null,'issuerCnpj'=>$d['issuer']['CNPJ']??null,'issuerName'=>$d['issuer']['xNome']??null,'productValue'=>$r['totals']['productValue']??null,'invoiceTotal'=>$original,'ibsCbs'=>$r['totals']['ibsCbs']??null,'total'=>$r['totals']['total']??null,'complete'=>$r['totals']['complete']??false,'engine'=>$r['engine']['versaoApp']??null];
     }
     public function get(string $id):array {
         self::checkId($id);$stmt=$this->db->prepare('SELECT resultado_json FROM calculos WHERE id=? AND ativo=1');$stmt->execute([$id]);$row=$stmt->fetch(\PDO::FETCH_ASSOC);
