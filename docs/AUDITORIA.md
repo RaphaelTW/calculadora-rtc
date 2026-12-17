@@ -58,3 +58,5 @@ Testes devem ser reproduzidos com dados fictícios: suítes PHP/JS em `tests/`, 
 5. Revisão em Edge com viewport mobile não equivale a teste físico no iPhone/Safari ou a avaliação com leitor de tela. Não se declara certificação WCAG nem suporte universal de tecnologias assistivas.
 
 Guias de escopo: [HISTORICO.md](HISTORICO.md), [CTE_SIMPLIFICADO.md](CTE_SIMPLIFICADO.md), [NFSE_BASE_OFICIAL.md](NFSE_BASE_OFICIAL.md), [FORMULARIOS_GUIADOS.md](FORMULARIOS_GUIADOS.md) e [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md).
+
+- Visão geral: resumo de registros ativos do histórico, inclusive parciais, e registros do dia em Brasília; erro do banco não aparece como zero. Atalhos para importação individual e em lote; fluxo de quatro etapas e banner compacto. Testes MySQL e HTTP em banco isolado; inspeção visual real pendente.

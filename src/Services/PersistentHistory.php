@@ -33,6 +33,14 @@ final class PersistentHistory {
         $stmt->execute([$key,(new \DateTimeImmutable($result['processedAt']))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s.u'),Json::encode($result)]);
         return ['id'=>$this->db->lastInsertId()];
     }
+    public function dashboardSummary():array {
+        $now=new \DateTimeImmutable('now',new \DateTimeZone('America/Sao_Paulo'));
+        $start=$now->setTime(0,0)->setTimezone(new \DateTimeZone('UTC'));
+        $end=$now->setTime(0,0)->modify('+1 day')->setTimezone(new \DateTimeZone('UTC'));
+        $query=$this->db->prepare('SELECT COUNT(*) AS total, COALESCE(SUM(calculado_em >= ? AND calculado_em < ?),0) AS today FROM calculos WHERE ativo=1');
+        $query->execute([$start->format('Y-m-d H:i:s.u'),$end->format('Y-m-d H:i:s.u')]);$row=$query->fetch(\PDO::FETCH_ASSOC);
+        return ['total'=>(string)$row['total'],'today'=>(string)$row['today']];
+    }
     public function duplicates(array $document):array {
         $key=self::accessKey($document);if($key===null)return [];
         // Existing rows may carry the previous identity hash. Compare their saved keys

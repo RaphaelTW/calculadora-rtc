@@ -90,6 +90,7 @@ try {
         $_SESSION['history']??=[];$id=bin2hex(random_bytes(8));$_SESSION['history'][$id]=['id'=>$id,'calculation'=>$r];
         if(count($_SESSION['history'])>20)array_shift($_SESSION['history']);respond($r);
     }
+    if($action==='dashboard-summary')respond((new PersistentHistory())->dashboardSummary());
     if($action==='persistent-history-page')respond((new PersistentHistory())->page((int)($input['page']??1),(string)($input['search']??''),(string)($input['start']??''),(string)($input['end']??''),(string)($input['dateType']??'issueDate')));
     if($action==='persistent-history')respond((new PersistentHistory())->list());
     if($action==='persistent-history-details')respond(['calculation'=>(new PersistentHistory())->get($input['id']??'')]);

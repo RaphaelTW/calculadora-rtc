@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## [0.13.0] — 2026-12-17
+
+- Visão geral com resumo do histórico ativo e dos cálculos do dia em Brasília, atalhos para importação individual e em lote, fluxo atualizado e banner compacto. Inspeção visual real pendente.
+
 ## [0.12.3] — 2026-12-17
 
 - README atualizado com documentos, histórico e limitações atuais.

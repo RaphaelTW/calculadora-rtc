@@ -313,3 +313,15 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
  #page-batchreview .panel-title>.batch-row-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;white-space:normal;align-items:stretch}
  #page-batchreview .panel-title>.batch-row-actions>.button{min-width:0;padding:9px 5px;white-space:normal;line-height:1.35;font-size:10px}
 }
+
+/* Visão geral: resumo real e atalhos responsivos. */
+#page-dashboard .hero{min-height:220px;padding:30px 40px}
+#page-dashboard .hero h2{margin:12px 0;font-size:30px}
+.dashboard-summary,.dashboard-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.dashboard-stat,.dashboard-shortcut{margin:0;display:flex;flex-direction:column;gap:8px}
+.dashboard-stat strong{font-size:28px;line-height:1.2;color:var(--ink)}
+.dashboard-stat span,.dashboard-stat small,.dashboard-shortcut span{color:var(--muted)}
+.dashboard-shortcut{text-decoration:none;color:var(--ink);transition:border-color .15s}
+.dashboard-shortcut:hover{border-color:var(--teal)}
+.dashboard-shortcut .text-link{color:var(--teal);font-weight:600}
+@media(max-width:760px){#page-dashboard .hero{padding:24px;min-height:0}#page-dashboard .hero h2{font-size:25px}.dashboard-summary,.dashboard-shortcuts{grid-template-columns:1fr;gap:10px}}
