@@ -11,8 +11,8 @@ final class CalculationService {
         $bpe=(string)($op['model']??'55')==='63';
         $nf3e=(string)($op['model']??'55')==='66';
         if($nf3e&&($op['nf3eContextConfirmed']??false)!==true)$errors[]='NF3e: confirme o fato gerador e contexto da instalação.';
-        $cte=(string)($op['model']??'55')==='57';
-        if($cte){if(($op['cteContextConfirmed']??false)!==true)$errors[]='CT-e: confirme o regime, fato gerador e tomador da prestação.';if(count($d['items'])!==1)$errors[]='CT-e exige uma prestação agregada.';}
+        $cte=in_array((string)($op['model']??'55'),['57','97'],true);
+        if($cte){if(($op['cteContextConfirmed']??false)!==true)$errors[]='CT-e: confirme o regime, fato gerador e tomador da prestação.';if((string)$op['model']==='57'&&count($d['items'])!==1)$errors[]='CT-e exige uma prestação agregada.';}
         if($nfse&&($op['nfseContextConfirmed']??false)!==true)$errors[]='NFS-e: confirme expressamente o regime, fato gerador e competência.';
         if($bpe&&($op['bpeContextConfirmed']??false)!==true)$errors[]='BP-e: confirme regime, fato gerador e comprador da passagem.';
         if(!$d['items'])$errors[]='Adicione ao menos um produto ou serviço.';
@@ -84,6 +84,10 @@ final class CalculationService {
         }unset($it);
         $result=['document'=>$d,'payload'=>$payload,'response'=>$response,'trace'=>$trace,'engine'=>$version,'processedAt'=>date(DATE_ATOM),'fingerprint'=>Document::fingerprint($doc),'partialSelection'=>$only!==null,'totals'=>self::totals($d,$reg),'officialTotals'=>$response['total']??null];
         $result['warnings']=[];
+        if((string)$op['model']==='97'){
+            foreach($d['items'] as $item)foreach($item['result']['erros']??[] as $error)if(($error['code']??'')==='REG-029'){$result['warnings'][]='CT-e Simplificado: o catálogo do motor não vincula esta classificação ao tipo 97. O documento foi importado, mas o cálculo não foi confirmado. Não substitua o tipo por CT-e comum.';break 2;}
+            if($failure&&str_contains((string)($trace['responseRaw']??''),'VSN-015'))$result['warnings'][]='CT-e Simplificado: esta versão do motor Simples Nacional não suporta o tipo 97 (VSN-015). Nenhum tributo foi calculado.';
+        }
         if($nfseValidation!==null){$result['nfseValidation']=$nfseValidation;foreach($nfseValidation['items'] as $validation)if(isset($validation['warning']))$result['warnings'][]=$validation['warning'];}
         $result['datasetReferenceSha256']=Settings::datasetReference();
         $result['connectionReference']=Settings::get()[$reg.'_url'];
@@ -158,7 +162,7 @@ final class CalculationService {
             else {if(!empty($it['activity']))$i['cAtivSN']=$it['activity'];if(!$nfse&&(!isset($it['selectiveValue'])||$it['selectiveValue']===''))throw new \InvalidArgumentException('Item '.$it['number'].': Simples exige vIS informado, inclusive zero quando não aplicável.');if(isset($it['selectiveValue'])&&$it['selectiveValue']!=='')$i['valorImpostoSeletivo']=$it['selectiveValue'];if($nfse)foreach(['tribISSQN','tpRetISSQN','tpBM'] as $key)if(isset($it['nfse'][$key]))$i[$key]=$it['nfse'][$key];}
             $itemExtra=$it['apiExtra']??[];
             if(array_intersect(array_keys($itemExtra),array_keys($i)))throw new \InvalidArgumentException('Item '.$it['number'].': parâmetro duplicado em apiExtra. Utilize o campo correspondente do formulário.');
-            if(in_array((string)$op['model'],['57','63','66'],true)&&array_intersect(array_keys($itemExtra),['gComponentesBC','baseCalculo']))throw new \InvalidArgumentException('CT-e/NF3e: use a base conferida; componentes NF-e não são aplicáveis.');
+            if(in_array((string)$op['model'],['57','63','66','97'],true)&&array_intersect(array_keys($itemExtra),['gComponentesBC','baseCalculo']))throw new \InvalidArgumentException('CT-e/NF3e: use a base conferida; componentes NF-e não são aplicáveis.');
             if($nfse&&array_intersect(array_keys($itemExtra),['gComponentesBC','ncm','baseCalculo','tribISSQN','tpRetISSQN','tpBM']))throw new \InvalidArgumentException('NFS-e: use os campos específicos; componentes NF-e e NCM não são aplicáveis.');
             $i=$i+$itemExtra;
             $p['itens'][]=$i;

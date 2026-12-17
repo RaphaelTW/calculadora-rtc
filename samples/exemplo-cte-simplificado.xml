@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture fictícia, sem validade fiscal; assinatura não autêntica. Alíquotas apenas de exemplo. -->
+<CTeSimp xmlns="http://www.portalfiscal.inf.br/cte" xmlns:ns1="http://www.w3.org/2000/09/xmldsig#">
+  <infCte versao="4.00" Id="CTe35261200000000000191570010000001231123456780">
+    <ide>
+      <cUF>35</cUF>
+      <cCT>12345678</cCT>
+      <CFOP>5351</CFOP>
+      <natOp>TRANSPORTE FICTICIO SEM VALIDADE FISCAL</natOp>
+      <mod>57</mod>
+      <serie>1</serie>
+      <nCT>123</nCT>
+      <dhEmi>2026-12-11T10:00:00-03:00</dhEmi>
+      <tpImp>1</tpImp>
+      <tpEmis>1</tpEmis>
+      <cDV>0</cDV>
+      <tpAmb>2</tpAmb>
+      <tpCTe>5</tpCTe>
+      <procEmi>0</procEmi>
+      <verProc>TESTE</verProc>
+      <cMunEnv>3550308</cMunEnv>
+      <xMunEnv>SAO PAULO</xMunEnv>
+      <UFEnv>SP</UFEnv>
+      <modal>01</modal>
+      <tpServ>0</tpServ>
+      <UFIni>SP</UFIni>
+      <UFFim>SP</UFFim>
+      <retira>1</retira>
+    </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMITENTE FICTICIO</xNome>
+      <enderEmit>
+        <xLgr>RUA FICTICIA</xLgr>
+        <nro>1</nro>
+        <xBairro>CENTRO</xBairro>
+        <cMun>3550308</cMun>
+        <xMun>SAO PAULO</xMun>
+        <UF>SP</UF>
+      </enderEmit>
+      <CRT>3</CRT>
+    </emit>
+    <toma>
+      <toma>4</toma>
+      <indIEToma>9</indIEToma>
+      <CNPJ>00000000000272</CNPJ>
+      <xNome>TOMADOR FICTICIO</xNome>
+      <enderToma>
+        <xLgr>RUA FICTICIA</xLgr>
+        <nro>1</nro>
+        <xBairro>CENTRO</xBairro>
+        <cMun>3550308</cMun>
+        <xMun>SAO PAULO</xMun>
+        <UF>SP</UF>
+      </enderToma>
+    </toma>
+    <infCarga>
+      <vCarga>8500.00</vCarga>
+      <proPred>CARGA FICTICIA</proPred>
+      <infQ>
+        <cUnid>01</cUnid>
+        <tpMed>01</tpMed>
+        <qCarga>1.0000</qCarga>
+      </infQ>
+    </infCarga>
+    <det nItem="1">
+      <cMunIni>3550308</cMunIni>
+      <xMunIni>SAO PAULO</xMunIni>
+      <cMunFim>3509502</cMunFim>
+      <xMunFim>CAMPINAS</xMunFim>
+      <vPrest>120.00</vPrest>
+      <vRec>100.00</vRec>
+      <IBSCBS>
+        <CST>000</CST>
+        <cClassTrib>000001</cClassTrib>
+        <gIBSCBS>
+          <vBC>100.00</vBC>
+          <gIBSUF>
+            <pIBSUF>0.10</pIBSUF>
+            <vIBSUF>0.10</vIBSUF>
+          </gIBSUF>
+          <gIBSMun>
+            <pIBSMun>0.00</pIBSMun>
+            <vIBSMun>0.00</vIBSMun>
+          </gIBSMun>
+          <vIBS>0.10</vIBS>
+          <gCBS>
+            <pCBS>0.90</pCBS>
+            <vCBS>0.90</vCBS>
+          </gCBS>
+        </gIBSCBS>
+      </IBSCBS>
+      <infNFe>
+        <chNFe>35261200000000000191550010000000011000000010</chNFe>
+      </infNFe>
+    </det>
+    <det nItem="2">
+      <cMunIni>3550308</cMunIni>
+      <xMunIni>SAO PAULO</xMunIni>
+      <cMunFim>3548500</cMunFim>
+      <xMunFim>SANTOS</xMunFim>
+      <vPrest>230.00</vPrest>
+      <vRec>100.00</vRec>
+      <IBSCBS>
+        <CST>000</CST>
+        <cClassTrib>000001</cClassTrib>
+        <gIBSCBS>
+          <vBC>200.00</vBC>
+          <gIBSUF>
+            <pIBSUF>0.10</pIBSUF>
+            <vIBSUF>0.20</vIBSUF>
+          </gIBSUF>
+          <gIBSMun>
+            <pIBSMun>0.00</pIBSMun>
+            <vIBSMun>0.00</vIBSMun>
+          </gIBSMun>
+          <vIBS>0.20</vIBS>
+          <gCBS>
+            <pCBS>0.90</pCBS>
+            <vCBS>1.80</vCBS>
+          </gCBS>
+        </gIBSCBS>
+      </IBSCBS>
+      <infNFe>
+        <chNFe>35261200000000000191550010000000011000000010</chNFe>
+      </infNFe>
+    </det>
+    <infModal versaoModal="4.00">
+      <rodo>
+        <RNTRC>12345678</RNTRC>
+      </rodo>
+    </infModal>
+    <imp>
+      <ICMS>
+        <ICMS00>
+          <CST>00</CST>
+          <vBC>350.00</vBC>
+          <pICMS>12.00</pICMS>
+          <vICMS>42.00</vICMS>
+        </ICMS00>
+      </ICMS>
+    </imp>
+    <total>
+      <vTPrest>350.00</vTPrest>
+      <vTRec>200.00</vTRec>
+      <vTotDFe>353.00</vTotDFe>
+    </total>
+  </infCte>
+  <ns1:Signature>
+    <ns1:SignedInfo>
+      <ns1:CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" />
+      <ns1:SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" />
+      <ns1:Reference URI="#NF3e00000000000000000000000000000000000000000000">
+        <ns1:Transforms>
+          <ns1:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" />
+          <ns1:Transform Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" />
+        </ns1:Transforms>
+        <ns1:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1" />
+        <ns1:DigestValue>AA==</ns1:DigestValue>
+      </ns1:Reference>
+    </ns1:SignedInfo>
+    <ns1:SignatureValue>AA==</ns1:SignatureValue>
+    <ns1:KeyInfo>
+      <ns1:X509Data>
+        <ns1:X509Certificate>AA==</ns1:X509Certificate>
+      </ns1:X509Data>
+    </ns1:KeyInfo>
+  </ns1:Signature>
+</CTeSimp>

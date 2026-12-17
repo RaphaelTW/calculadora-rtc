@@ -19,8 +19,16 @@ try{
 
     $csrf=$init['csrf'];
     function uploadBatch(string $path,string $action='batch-import',?string $token=null,string $duplicateAction='repeat',string $replaceId=''):array{global $base,$cookie,$csrf;$ch=curl_init($base.'api/index.php?action='.$action);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEJAR=>$cookie,CURLOPT_COOKIEFILE=>$cookie,CURLOPT_TIMEOUT=>45,CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>['X-CSRF-Token: '.($token??$csrf)],CURLOPT_POSTFIELDS=>['file'=>new CURLFile($path),'duplicateAction'=>$duplicateAction,'replaceId'=>$replaceId]]);$raw=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);return [$code,Json::decode($raw)];}
+    [$status,$singleSimp]=uploadBatch(ROOT.'/samples/exemplo-cte-simplificado.xml','import-xml');checkHistory($status===200&&$singleSimp['document']['operation']['model']==='97'&&count($singleSimp['document']['items'])===2,'Upload individual HTTP aceita CT-e Simplificado');
     [$status,$single]=uploadBatch(ROOT.'/samples/exemplo-nfe.xml','import-xml');checkHistory($status===200,'Importação individual continua disponível');$fingerprint=Rtc\Services\Document::fingerprint($single['document']);
-    $ids=[];foreach(['nfe'=>'55','nfce'=>'65','nfse'=>'91','cte'=>'57','bpe'=>'63','nf3e'=>'66'] as $file=>$model){[$status,$r]=uploadBatch(ROOT.'/samples/exemplo-'.$file.'.xml');checkHistory($status===200&&$r['model']===$model,'Lote aceita modelo '.$model);$ids[$file]=$r['id'];}
+    $ids=[];foreach(['nfe'=>'55','nfce'=>'65','nfse'=>'91','cte'=>'57','cte-simplificado'=>'97','bpe'=>'63','nf3e'=>'66'] as $file=>$model){[$status,$r]=uploadBatch(ROOT.'/samples/exemplo-'.$file.'.xml');checkHistory($status===200&&$r['model']===$model,'Lote aceita modelo '.$model);$ids[$file]=$r['id'];}
+    [$status,$simp]=requestHistory('batch-open',['id'=>$ids['cte-simplificado']],$csrf);checkHistory($status===200&&count($simp['document']['items'])===2,'Lote abre CT-e Simplificado com duas prestações');
+    $sd=$simp['document'];$sd['operation']=array_replace($sd['operation'],['cteContextConfirmed'=>true,'incidenceConfirmed'=>true,'incidenceUf'=>'SP','incidenceMunicipality'=>'3550308']);foreach($sd['items'] as &$si)$si['classificationState']='confirmada';unset($si);
+    [$status]=requestHistory('batch-confirm',['id'=>$ids['cte-simplificado'],'document'=>$sd],$csrf);checkHistory($status===200,'Conferência Simplificado preserva tipo 97');
+    [$status,$scalc]=requestHistory('batch-calculate',['id'=>$ids['cte-simplificado']],$csrf);checkHistory($status===200&&!$scalc['complete'],'Rejeição REAL do motor no Simplificado não vira cálculo completo');
+    [$status]=requestHistory('batch-save',['id'=>$ids['cte-simplificado']],$csrf);checkHistory($status===422,'Simplificado rejeitado não é salvo como calculado');
+    [$status]=requestHistory('batch-item',['id'=>$ids['cte-simplificado'],'item'=>'1','action'=>'duplicate'],$csrf);checkHistory($status===422,'Lote impede duplicação artificial de prestação Simplificado');
+    $ch=curl_init($base.'api/index.php?action=batch-download-xml');curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEFILE=>$cookie,CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>Json::encode(['id'=>$ids['cte-simplificado']]),CURLOPT_HTTPHEADER=>['Content-Type: application/json','X-CSRF-Token: '.$csrf]]);$raw=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);checkHistory($code===200&&$raw===file_get_contents(ROOT.'/samples/exemplo-cte-simplificado.xml'),'Download Simplificado valida XSD e preserva bytes originais');
     [$status,$current]=requestHistory('init');checkHistory(Rtc\Services\Document::fingerprint($current['document'])===$fingerprint,'Lote não substitui simulação individual');
     [$status]=requestHistory('batch-calculate',['id'=>$ids['nfce']],$csrf);checkHistory($status===422,'Documento sem conferência não calcula');
     [$status]=requestHistory('batch-open',['id'=>$ids['nfce']]);checkHistory($status===403,'Ações de lote exigem CSRF');
@@ -31,7 +39,7 @@ try{
     [$status,$calc]=requestHistory('batch-calculate',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$calc['complete']&&empty($calc['historyId'])&&(int)$admin->query('SELECT COUNT(*) FROM calculos')->fetchColumn()===0,'Cálculo REAL do lote não grava histórico automaticamente');
     [$status]=requestHistory('batch-save',['id'=>$ids['bpe']],$csrf);checkHistory($status===422,'Salvar bloqueia documento sem cálculo completo');
     [$status,$saved]=requestHistory('batch-save',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&!empty($saved['id']),'Salvar explícito grava no banco isolado');
-    [$status,$visible]=requestHistory('batch-list');checkHistory($status===200&&!in_array($ids['nfce'],array_column($visible['records'],'id'),true)&&count($visible['records'])===5,'Documento salvo sai da lista e demais documentos permanecem');
+    [$status,$visible]=requestHistory('batch-list');checkHistory($status===200&&!in_array($ids['nfce'],array_column($visible['records'],'id'),true)&&count($visible['records'])===6,'Documento salvo sai da lista e demais documentos permanecem');
     [$status,$again]=requestHistory('batch-save',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$saved['id']===$again['id']&&(int)$admin->query('SELECT COUNT(*) FROM calculos')->fetchColumn()===1,'Salvar novamente não duplica histórico');
 
     [$status]=requestHistory('batch-selected',['ids'=>[$ids['bpe']]],$csrf);checkHistory($status===422,'Conferência selecionada rejeita documento não calculado');
@@ -41,7 +49,7 @@ try{
     [$status]=requestHistory('batch-selected',['ids'=>[$ids['nfce']]]);checkHistory($status===403,'Conferência selecionada exige CSRF');
     [$status,$details]=requestHistory('batch-details',['id'=>$ids['nfce']],$csrf);checkHistory($status===200&&$details['calculation']['totals']['complete'],'Detalhes mantêm resultado individual');
     [$status]=uploadBatch(ROOT.'/samples/exemplo-nfe.json');checkHistory($status===422,'Arquivo não XML não interrompe lote existente');
-    [$status,$list]=requestHistory('batch-list');checkHistory(count($list['records'])===5,'Erro de arquivo preserva documentos não salvos');
+    [$status,$list]=requestHistory('batch-list');checkHistory(count($list['records'])===6,'Erro de arquivo preserva documentos não salvos');
     [$status,$current]=requestHistory('init');checkHistory(Rtc\Services\Document::fingerprint($current['document'])===$fingerprint,'Cálculo em lote preserva simulação individual');
     [$status,$opened]=requestHistory('batch-open',['id'=>$ids['bpe']],$csrf);$doc=$opened['document'];$doc['operation']=array_replace($doc['operation'],['bpeContextConfirmed'=>true,'incidenceUf'=>'SP','incidenceMunicipality'=>'3550308','incidenceConfirmed'=>true]);$doc['items'][0]['classificationState']='confirmada';
     [$status]=requestHistory('batch-confirm',['id'=>$ids['bpe'],'document'=>$doc],$csrf);checkHistory($status===200,'Conferência BP-e mantém contexto separado da NFC-e');

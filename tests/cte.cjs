@@ -13,3 +13,9 @@ console.log('OK CT-e tem sigla do catálogo e histórico próprios');
 vm.runInContext(`state.doc={operation:{model:'55'},sourceTotals:{ICMSTot:{vProd:'200.00',vNF:'215.00'}},items:[{number:'1',ncm:'39269090',productValue:'200.00'}]};rows();summary();`,sandbox);
 assert(fields['#products-head'].innerHTML.includes('>NCM<'));assert(fields['#products-body'].innerHTML.includes('39269090'));assert(fields['#products-body'].innerHTML.includes('data-item-action="duplicate"'));assert(!fields['#add-item'].disabled);assert(fields['#summary-cards'].innerHTML.includes('Valor Total dos produtos'));
 console.log('OK retornar à NF-e mantém NCM, produtos, duplicação e totais originais');
+
+vm.runInContext(`state.doc={operation:{model:'97',regime:'regular'},sourceTotals:{CTeSimplificado:{total:{vTPrest:'350.00',vTRec:'200.00',vTotDFe:'353.00'}}},items:[{number:'1',description:'SAO PAULO → CAMPINAS',base:'100.00',productValue:'120.00'},{number:'2',description:'SAO PAULO → SANTOS',base:'200.00',productValue:'230.00'}]};state.calculation=null;rows();summary();`,sandbox);
+assert.equal(vm.runInContext('documentSigla()',sandbox),'CTESIMPLIFICADO');assert.equal(vm.runInContext('documentTitle()',sandbox),'CT-e Simplificado');
+assert.equal(fields['#item-count'].textContent,'2 prestações na operação');assert(fields['#products-body'].innerHTML.includes('CAMPINAS'));assert(fields['#products-body'].innerHTML.includes('SANTOS'));assert(fields['#products-totals'].innerHTML.includes('353,00'));assert(fields['#summary-cards'].innerHTML.includes('350,00'));assert(!fields['#products-totals'].innerHTML.includes('200,00'));assert(fields['#add-item'].disabled);
+assert(vm.runInContext(`historyMarkup([{id:'fixture',model:'97',number:'123',date:'teste',totals:{items:2,calculated:0}}])`,sandbox).includes('<h3>CT-e Simplificado 123</h3>'));
+console.log('OK CT-e Simplificado: duas prestações, sigla própria, nomes, histórico e total original independente do recebido');

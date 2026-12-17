@@ -1,6 +1,6 @@
 # CT-e modelo 57 — importação e cálculo
 
-Implementação de 14/12/2026, posterior à v0.4.3. Aceita `CTe` ou `cteProc` no namespace `http://www.portalfiscal.inf.br/cte`, com `infCte` versão 4.00 e modelo 57. CT-e OS, Simplificado, outros modelos e versões continuam fora deste importador.
+Implementação de 14/12/2026, posterior à v0.4.3. Aceita `CTe` ou `cteProc` no namespace `http://www.portalfiscal.inf.br/cte`, com `infCte` versão 4.00 e modelo 57. CT-e OS, outros modelos e versões continuam fora deste importador. O Simplificado possui [importador próprio e limitações do motor documentadas](CTE_SIMPLIFICADO.md).
 
 ## Dados preservados
 

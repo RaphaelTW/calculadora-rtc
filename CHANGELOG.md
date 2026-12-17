@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## [0.12.0] — 2026-12-17
+
+- Importador próprio de CT-e Simplificado 4.00, individual e em lote, com uma prestação por detalhamento, tomador, percursos, bases, classificações e totais originais preservados. Modelo fiscal 57 separado do discriminador 97 do motor.
+- Validação pelos XSDs oficiais de CTeSimp e cteSimpProc, adaptador JSON e identificação nas tabelas, histórico e exportações de simulação. XML fiscal gerado continua bloqueado.
+- Impedimento confirmado em chamadas reais: Regular 1.7.3-a286b4b3/V0074 retorna REG-029; Simples 1.0.2-89b6e559 retorna VSN-015. Cálculo do Simplificado ainda não homologado, sem substituição pelo tipo CT-e comum.
+- 37 verificações específicas, 21 suítes JavaScript e regressões PHP/HTTP aprovadas. XML autorizado real e conferência visual/axe pendentes. Pedágio fora do escopo; detalhes em docs/CTE_SIMPLIFICADO.md.
+
 ## [0.11.0] — 2026-12-17
 
 - Apuração oficial da base IBS/CBS da NFS-e Regular integrada ao editor, com componentes conferidos, prévia, aplicação explícita e rastro do servidor. Restrições de transição preservadas; receita do Simples permanece separada.

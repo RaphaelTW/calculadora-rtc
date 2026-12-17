@@ -17,6 +17,8 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\nfse.php
 if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\cte-simplificado.php
+if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\cte.php
 if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\nf3e.php

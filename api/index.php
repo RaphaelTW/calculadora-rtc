@@ -111,7 +111,8 @@ try {
     if($action==='export'){
         $d=documentInput($input);$r=$_SESSION['calculation']??null;
         if($r&&Document::fingerprint($d)!==$r['fingerprint']){$r=null;unset($_SESSION['calculation']);}
-        $format=$input['format']??'json';$name=((string)$d['operation']['model']==='63'?'BPE_':((string)$d['operation']['model']==='65'?'NFCE_':((string)$d['operation']['model']==='66'?'NF3E_':((string)$d['operation']['model']==='57'?'CTE_':((string)$d['operation']['model']==='91'?'NFSE_':'NFE_'))))).preg_replace('/[^0-9A-Za-z_-]/','',substr((string)$d['operation']['number'],0,40)).'_'.date('Ymd_His');$svc=new XmlExportService();
+        $format=$input['format']??'json';$prefix=match((string)$d['operation']['model']){'97'=>'CTE_SIMPLIFICADO_','63'=>'BPE_','65'=>'NFCE_','66'=>'NF3E_','57'=>'CTE_','91'=>'NFSE_',default=>'NFE_'};
+        $name=$prefix.preg_replace('/[^0-9A-Za-z_-]/','',substr((string)$d['operation']['number'],0,40)).'_'.date('Ymd_His');$svc=new XmlExportService();
         if($format==='json')download(Json::encode(Document::export($d)+['calculation'=>$r]),'application/json; charset=utf-8',$name.'_SIMULACAO.json');
         if($format==='xml')download($svc->simulation($d,$r),'application/xml; charset=utf-8',$name.'_SIMULACAO_SEM_VALIDADE.xml');
         if($format==='csv'){

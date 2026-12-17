@@ -22,9 +22,10 @@ final class XmlImportService {
         $dom=self::parse($xml);$root=$dom->documentElement;
         if(in_array($root->localName,['BPe','bpeProc'],true)&&$root->namespaceURI===BpeImportService::NS)return (new BpeImportService())->import($dom);
         if(in_array($root->localName,['NF3e','nf3eProc'],true)&&$root->namespaceURI===Nf3eImportService::NS)return (new Nf3eImportService())->import($dom);
+        if(in_array($root->localName,['CTeSimp','cteSimpProc'],true)&&$root->namespaceURI===CteImportService::NS)return (new CteSimplifiedImportService())->import($dom);
         if(in_array($root->localName,['CTe','cteProc'],true)&&$root->namespaceURI===CteImportService::NS)return (new CteImportService())->import($dom);
         if($root->localName==='NFSe'&&$root->namespaceURI===NfseImportService::NS)return (new NfseImportService())->import($dom);
-        if(!in_array($root->localName,['NFe','nfeProc'],true)||$root->namespaceURI!==self::NS)throw new \InvalidArgumentException('Esperado NFe ou nfeProc (NF-e 55 ou NFC-e 65), BPe ou bpeProc (63), CTe ou cteProc (CT-e 57), NF3e ou nf3eProc (66), ou NFSe nacional, no namespace oficial.');
+        if(!in_array($root->localName,['NFe','nfeProc'],true)||$root->namespaceURI!==self::NS)throw new \InvalidArgumentException('Esperado NFe ou nfeProc (NF-e 55 ou NFC-e 65), BPe ou bpeProc (63), CTe ou cteProc (CT-e 57), CTeSimp ou cteSimpProc (Simplificado), NF3e ou nf3eProc (66), ou NFSe nacional, no namespace oficial.');
         $xp=new \DOMXPath($dom);$xp->registerNamespace('n',self::NS);
         $inf=$xp->query('/n:NFe/n:infNFe|/n:nfeProc/n:NFe/n:infNFe');
         if($inf->length!==1)throw new \InvalidArgumentException('Exatamente uma NF-e é exigida.');$inf=$inf->item(0);
