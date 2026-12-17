@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## [0.12.3] — 2026-12-17
+
+- README atualizado com documentos, histórico e limitações atuais.
+
+## [0.12.2] — 2026-12-17
+
+- Avaliação visual e acessibilidade nos três temas; correções de foco, formulários e layout mobile. Auditoria consolidada e evidências documentadas.
+
+## [0.12.1] — 2026-12-17
+
+- Ocorrências da mesma chave numeradas cronologicamente em todas as páginas e filtros.
+
 ## [0.12.0] — 2026-12-17
 
 - Importador próprio de CT-e Simplificado 4.00, individual e em lote, com uma prestação por detalhamento, tomador, percursos, bases, classificações e totais originais preservados. Modelo fiscal 57 separado do discriminador 97 do motor.

@@ -3,9 +3,9 @@
 [![Sintaxe e interface](https://github.com/RaphaelTW/calculadora-rtc/actions/workflows/checks.yml/badge.svg)](https://github.com/RaphaelTW/calculadora-rtc/actions/workflows/checks.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
 
-**IBS, CBS e IS por item, com importação de NF-e, CT-e, NF3e e NFS-e nacional e integração aos motores oficiais offline.**
+**Simulação de IBS, CBS e IS com XML fiscal e motores oficiais locais, histórico permanente e conferência individual ou em lote.**
 
-Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. A versão **0.4.4 é uma prévia pública**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
+Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. Versão publicada: **0.12.3**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
 
 ## Abrir
 
@@ -20,7 +20,7 @@ cd calculadora-rtc
 Endereço da instalação padrão: **http://localhost/calculadora-rtc/**. Se a pasta tiver outro nome, a URL acompanha esse nome. A instalação original de desenvolvimento usa `calculadora-tributaria`; os recursos da interface são relativos e `iniciar.bat` identifica o nome da pasta.
 
 1. Instale ou utilize XAMPP com PHP 8.2+ e extensões curl, dom, libxml, simplexml, xmlreader, mbstring, openssl e bcmath. Inicie o Apache. Para o histórico permanente, inicie o MySQL do XAMPP e instale o banco conforme docs/HISTORICO.md.
-2. Instale separadamente os motores oficiais e obtenha os XSD conforme as instruções abaixo e o [guia do motor offline](docs/integracao/MOTOR_OFFLINE.md). O helper `scripts/iniciar-motores.ps1` é opcional e específico da distribuição WSL descrita nesse guia; ele não instala WSL ou Java.
+2. Instale separadamente os motores oficiais e obtenha os XSD conforme as instruções abaixo e o [guia do motor offline](docs/integracao/MOTOR_OFFLINE.md). O helper `scripts/iniciar-motores.ps1` utiliza os motores Java na distribuição WSL local descrita nesse guia; ele não instala WSL/Java nem atualiza automaticamente os motores.
 3. Abra `iniciar.bat` ou o endereço acima.
 4. Em Configurações, teste as duas APIs. Defaults: Regular `http://127.0.0.1:8080/api`, Simples `http://127.0.0.1:8082/api`.
 
@@ -43,22 +43,31 @@ O caminho esperado é `schemas/xsd/PL010g/PL_010g_v1.03/NFe/nfe_v4.00.xsd`. Sem 
 
 Para os XSD nacionais de NFS-e, execute `& .\scripts\instalar-xsd-nfse.ps1`. O script confere os hashes do manifesto e preserva arquivos oficiais existentes. Detalhes em [NFS-e nacional](docs/NFSE.md).
 
-Para XSD de CT-e 4.00, execute `& .\scripts\instalar-xsd-cte.ps1`. São instalados uma vez e permanecem no disco. Veja [CT-e: mapeamento, testes e limites](docs/CTE.md).
+Para XSD de CT-e comum e Simplificado 4.00, execute `& .\scripts\instalar-xsd-cte.ps1`. São instalados uma vez e permanecem no disco. Veja [CT-e: mapeamento, testes e limites](docs/CTE.md).
 
 Para NF3e, execute `& .\scripts\instalar-xsd-nf3e.ps1` uma vez. Leitura/cálculo no Regular, limites e avaliação do exemplo em [NF3e](docs/NF3E.md). O motor Simples atual recusa o documento 66.
 
-## Utilizar
+## Documentos e uso
 
-- Importe XML de NF-e modelo 55 (`NFe` ou `nfeProc`), CT-e modelo 57 (`CTe` ou `cteProc`), NF3e normal modelo 66 (`NF3e` ou `nf3eProc`) ou NFS-e nacional (`NFSe`), importe/cole JSON, ou adicione produtos manualmente.
-- **NFS-e nacional** usa documento 91, NBS e indicador da operação, com validação pelo motor oficial antes do cálculo. Confirme regime IBS/CBS, fato gerador, competência, classificação e incidência. A base IBS/CBS não é a base ISS nem a receita do Simples. Leia os [formatos, testes e limites da NFS-e](docs/NFSE.md). Grupos e minuta fiscal de NFS-e permanecem bloqueados; simulação e dados de auditoria podem ser exportados.
-- Ao clicar em Calcular todos com pendências, a tela de revisão permite copiar um endereço do XML para conferência e confirmar as classificações preenchidas em lote, mantendo os códigos de cada item. Também há o botão Revisar antes de calcular.
-- Confira fato gerador, regime, local de incidência e classificação. Informações ausentes continuam ausentes. CRT não escolhe o regime automaticamente.
-- Cada item permite edição, exclusão e cálculo individual. NF-e permite duplicação; CT-e e NFS-e mantêm uma prestação agregada. Para consolidar a operação inteira, use Calcular todos.
-- Informe base manual ou componentes da base. Componentes detalhados se aplicam à NF-e. Na modalidade detalhada, todos os componentes devem ser conferidos explicitamente, inclusive os zeros aplicáveis; o motor determina a base.
-- Parâmetros condicionais do contrato ficam nos campos JSON. A consulta contextual do cClassTrib mostra os indicadores oficiais e habilita grupos exigidos. O NCM não atribui classificação automaticamente.
-- No Simples de NF-e, informe CRT, atividade, IS já apurado e a linha `aliquotasEfetivas` da operação nos termos do contrato. Consulte os schemas em Documentação; o exemplo oficial está no OpenAPI. As alíquotas efetivas do contribuinte não são calculadas com fórmula própria.
-- O detalhe do item mostra retorno integral, memória de cálculo, grupos especiais, classificação original e divergências monetárias/percentuais. Não se presume tolerância fiscal.
-- Exporte XML de simulação, JSON completo reimportável, CSV, payload, resposta ou rastreio. Grupos XML do Regular passam pela validação local de tipos oficiais e pela API oficial.
+| Documento | Importação XML | Cálculo e limites conhecidos |
+| --- | --- | --- |
+| NF-e 55 / NFC-e 65 | `NFe` ou `nfeProc` | Integrações oficiais testadas em cenários identificados; não equivale a homologação de todas as classificações |
+| CT-e 57 | `CTe` ou `cteProc` | Prestação agregada; base e contexto específicos de transporte |
+| BP-e 63 | `BPe` ou `bpeProc` | Prestação agregada; XSD por `scripts/instalar-xsd-bpe.ps1` |
+| NF3e 66 | `NF3e` ou `nf3eProc` | Integração Regular testada com fixture; exemplo autorizado real pendente. Simples instalado recusa 66 |
+| NFS-e nacional | `NFSe` | Tipo 91 no motor, com NBS/indicador/cTribNac validados; não abrange todos os padrões municipais |
+| CT-e Simplificado | `CTeSimp` ou `cteSimpProc` | Importação própria, uma prestação por `det`; cálculo pendente: Regular retorna REG-029 e Simples VSN-015 nos casos documentados |
+
+O CT-e Simplificado mantém modelo fiscal 57 e usa discriminador 97 no motor. Não é enviado como CT-e comum para contornar rejeições. Leia [CTE_SIMPLIFICADO.md](docs/CTE_SIMPLIFICADO.md).
+
+- Na Calculadora, use **Importar XML** ou **Importar em lote por XML**. O lote aceita até 100 arquivos, 10 MB somados e 500 itens; pode misturar os tipos suportados. Cada documento conserva sua conferência, resultado e original. Novos envios acumulam; repetidos exigem escolher adicionar novamente, substituir ou cancelar apenas o arquivo.
+- Importar JSON e Preenchimento manual estão ocultos na interface por escolha do projeto; os adaptadores e fluxos internos foram preservados. Não há consulta/importação somente pela chave de acesso.
+- Confira fato gerador, regime, base, classificação e local de incidência. Copiar endereço do emitente ou tomador apenas ajuda a preencher: não determina a regra fiscal. CRT não escolhe o regime automaticamente e NCM não atribui classificação.
+- Parâmetros condicionais, dados das partes e opções do Simples utilizam **formulários guiados pelos contratos**, com grupos opcionais e obrigatoriedades condicionais. Alíquotas efetivas são informadas pelo contribuinte; não há fórmula própria para apurá-las.
+- Na NFS-e Regular, o editor permite solicitar ao motor a **apuração oficial da base IBS/CBS**, conferir a prévia e aplicar expressamente. Essa base não substitui a base do ISS nem a receita do Simples. [Detalhes e restrições de transição](docs/NFSE_BASE_OFICIAL.md).
+- Calcular item preserva resultados compatíveis dos demais itens. Para consolidar uma operação inteira no mesmo contexto, use Calcular todos. Ausências e rejeições continuam visíveis; não se presume zero.
+- O **Histórico de cálculos** guarda snapshots no MySQL/MariaDB, com pesquisa e 10 registros por página. No lote, o histórico só recebe o resultado após **Salvar no histórico**. Excluir desativa o registro (`ativo=0`). Duplicidade é identificada pela chave de acesso; a ocorrência mais antiga recebe (1), inclusive ao filtrar ou paginar.
+- **Cálculos da sessão** é temporário e separado do histórico permanente. Exporte XML de simulação, JSON, CSV e dados de rastreio pelos recursos disponíveis; o original e seus totais são preservados.
 
 ## Precisão e validade
 
@@ -76,13 +85,17 @@ Originais ficam integralmente na sessão PHP (fora de htdocs, no diretório de s
 
 ## Testes e documentação
 
-Com Apache, motores e schemas oficiais instalados, execute `testar.bat`. Para os testes de interface: `node tests/frontend.cjs` e `node tests/sidebar.cjs`. A URL base dos testes HTTP acompanha a pasta do projeto e pode ser sobrescrita por `RTC_TEST_BASE_URL`.
+Com Apache, motores e schemas oficiais instalados, execute `testar.bat`. Os testes JavaScript em `tests/*.cjs` distinguem DOM simulado de navegador real. Execute HTTP por `php tests/persistent-http.php` e `php tests/batch-http.php`, que criam bancos descartáveis; não rode `tests/http.php` contra o banco de uso. A revisão visual real, seus cenários e limitações estão em [AVALIACAO_VISUAL_ACESSIBILIDADE.md](docs/AVALIACAO_VISUAL_ACESSIBILIDADE.md).
 
 A GitHub Actions executa lint PHP e testes JavaScript. Ela não instala motores oficiais nem declara testes tributários reais como aprovados. Relatórios locais com os cenários efetivamente executados estão em `docs/`.
 
 - [Histórico permanente e MySQL](docs/HISTORICO.md)
 - [Plano e estado de validação](docs/PLANO_IMPLEMENTACAO.md)
-- [Auditoria e limites](docs/AUDITORIA.md)
+- [Auditoria consolidada e limites atuais](docs/AUDITORIA.md)
+- [Avaliação visual e de acessibilidade](docs/AVALIACAO_VISUAL_ACESSIBILIDADE.md)
+- [Formulários guiados](docs/FORMULARIOS_GUIADOS.md)
+- [Base oficial da NFS-e](docs/NFSE_BASE_OFICIAL.md)
+- [CT-e Simplificado e impedimento do motor](docs/CTE_SIMPLIFICADO.md)
 - [NF3e modelo 66: mapeamento e limites](docs/NF3E.md)
 - [CT-e modelo 57: mapeamento e limites](docs/CTE.md)
 - [NFS-e nacional: mapeamento e limites](docs/NFSE.md)
