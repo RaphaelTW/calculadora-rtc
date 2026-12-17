@@ -294,3 +294,12 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
  color:var(--muted);-webkit-text-fill-color:currentColor;background:var(--surface-soft);
  border:1px dashed var(--border);opacity:1;filter:none;box-shadow:none;cursor:not-allowed;
 }
+
+.guided-group{border:1px solid var(--border);border-radius:12px;margin:12px 0;padding:14px;background:var(--surface-soft);min-width:0}
+.guided-group legend{float:none;width:auto;font-size:13px;padding:0 6px;color:var(--ink)}
+.guided-group .form-grid{margin-top:8px}.guided-field{min-width:0}.guided-field>label:first-child{display:block;margin-bottom:6px}
+.guided-field small{display:block;font-size:11px;margin-top:5px;line-height:1.5}.guided-fields>.guided-group{margin-top:12px}
+.guided-field input:not([type=checkbox]),.guided-field select{width:100%}
+
+.guided-fields>.guided-group,.guided-group>.form-grid>.guided-group{grid-column:1/-1}
+.guided-field small{overflow-wrap:anywhere}

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## [0.10.0] — 2026-12-17
+
+- Formulários guiados substituem JSON avançado: alíquotas efetivas/anexos do Simples, compra governamental, grupos condicionais e dados das partes. Preservação de precisão, valores ausentes e dados importados; atividade consultada no catálogo e parâmetros separados por regime.
+- Novos testes de interface simulada e integração real aprovados; inspeção visual/axe dos formulários pendente.
+
 ## [0.9.13] — 2026-12-17
 
 - Corrigido envelope XSD próprio para compras governamentais usando TCompraGov oficial. Exportação validada nos casos compatíveis; divergências restantes do validador/motor mantêm bloqueio seguro.

@@ -1,0 +1,25 @@
+{
+  "notice": "Fixtures fictícias de contrato, sem validade fiscal. Alíquotas do EXEMPLO oficial somente para teste; nunca valores padrão de produção.",
+  "simples": {
+    "aliquotasEfetivas": {
+      "fatorR": true,
+      "impedimentoSublimite": false,
+      "anexoI": {
+        "pCBSSN": "1.1612",
+        "pIBSSN": "0.0129"
+      }
+    }
+  },
+  "regular": {
+    "tributacaoRegular": {
+      "cst": "000",
+      "cClassTrib": "000001"
+    }
+  },
+  "governo": {
+    "gCompraGov": {
+      "tpEnteGov": "1",
+      "tpOperGov": "1"
+    }
+  }
+}

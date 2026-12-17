@@ -23,6 +23,8 @@ jobs:
         run: |
           node --check assets/js/app.js
           node --check assets/js/revisao.js
+          node --check assets/js/guided.js
+          node tests/guided.cjs
           node tests/frontend.cjs
           node tests/sidebar.cjs
           node --check assets/js/ui.js

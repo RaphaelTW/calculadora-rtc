@@ -1,0 +1,13 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../src/bootstrap.php';
+use Rtc\Services\{CalculationService,JsonImportService,XmlExportService,XmlValidationService};use Rtc\Helpers\Json;use Rtc\Api\{RtcRegularClient,RtcSimplesNacionalClient};
+$checks=0;function checkGuided(bool $value,string $message):void{global $checks;if(!$value)throw new RuntimeException($message);$checks++;echo "OK $message\n";}
+// O teste JS constrói estes mesmos objetos usando os controles guiados vazios.
+$fixtures=Json::decode(file_get_contents(ROOT.'/tests/guided-fixtures.json'));
+$spec=Json::decode(file_get_contents(ROOT.'/docs/openapi/local-simples.json'));$example=$spec['paths']['/calculadora/observabilidade/simples-nacional/nao-assistido']['post']['requestBody']['content']['application/json']['examples']['NF-e — CRT 1']['value'];
+$d=(new JsonImportService())->import(Json::encode($example));$d['items'][0]['classificationState']='confirmada';$d['operation']['apiExtra']['aliquotasEfetivas']=$fixtures['simples']['aliquotasEfetivas'];$r=(new CalculationService())->calculate($d);$direct=(new RtcSimplesNacionalClient())->request('POST','/calculadora/observabilidade/simples-nacional/nao-assistido',$r['payload']);
+checkGuided($r['totals']['complete'],'Simples real aceita o objeto produzido pelo formulário (taxas EXEMPLO da fixture)');checkGuided(Json::encode($direct)===Json::encode($r['response']),'Simples: retorno igual à chamada direta');checkGuided($r['payload']['aliquotasEfetivas']['impedimentoSublimite']===false&&$r['payload']['aliquotasEfetivas']['anexoI']['pCBSSN']==='1.1612','Booleano false e alíquota textual preservados até o motor');
+$base=(new JsonImportService())->import(file_get_contents(ROOT.'/samples/exemplo-nfe.json'));$base['items']=[$base['items'][0]];$base['operation']['incidenceConfirmed']=true;$base['items'][0]['classificationState']='confirmada';
+foreach(['regular','governo'] as $kind){$d=$base;if($kind==='regular'){$d['items'][0]['cClassTrib']='200022';$d['items'][0]['cst']='200';unset($d['items'][0]['ncm']);$d['items'][0]['apiExtra']=$fixtures[$kind];}else $d['operation']['apiExtra']=$fixtures[$kind];$r=(new CalculationService())->calculate($d);$direct=(new RtcRegularClient())->request('POST','/calculadora/observabilidade/regime-geral',$r['payload']);checkGuided($r['totals']['complete'],$kind.': grupo guiado aceito pelo motor real');checkGuided(Json::encode($direct)===Json::encode($r['response']),$kind.': resposta igual à chamada direta');checkGuided((new XmlValidationService())->validate((new XmlExportService())->groups($r),true)['valid'],$kind.': grupo XML aprovado no XSD e motor');}
+echo "$checks verificações de formulários com motor real aprovadas; sem gravação no histórico.\n";

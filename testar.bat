@@ -7,6 +7,8 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\calculations.php
 if errorlevel 1 exit /b 1
+"%RTC_PHP%" tests\guided.php
+if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\treatments.php
 if errorlevel 1 exit /b 1
 "%RTC_PHP%" tests\special-treatments.php
