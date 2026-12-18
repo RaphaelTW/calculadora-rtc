@@ -194,6 +194,34 @@ function productsTotal(calculation,itemCount){
  return {value:totals?.ibsCbs??null,complete:!!totals?.complete&&String(totals?.items)===String(itemCount)};
 }
 function partyNameMarkup(value){return '<span class="party-name-text">'+esc(value)+'</span>';}
+const descriptionSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('pt-BR'):null;
+function descriptionCell(value,fallback='—'){
+ const full=String(value??'');
+ if(!full.trim())return `<td class="description">${esc(fallback)}</td>`;
+ const characters=descriptionSegmenter?Array.from(descriptionSegmenter.segment(full),part=>part.segment):Array.from(full);
+ const visible=characters.length>44?characters.slice(0,44).join('')+'…':full;
+ const title=esc(full).replace(/\r/g,'&#13;');
+ return `<td class="description"><button type="button" class="description-copy" title="${title}"><span class="visually-hidden">Copiar descrição: </span>${esc(visible)}</button></td>`;
+}
+async function copyDescription(event){
+ const button=event.target.closest('.description-copy');
+ if(!button)return;
+ try{
+  const full=button.title;
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(full);
+  else{
+   const buffer=document.createElement('textarea');
+   buffer.className='visually-hidden';
+   buffer.value=full;
+   buffer.readOnly=true;
+   (button.closest('dialog')||document.body).appendChild(buffer);
+   try{buffer.select();if(!document.execCommand('copy'))throw Error('Cópia indisponível');}
+   finally{buffer.remove();button.focus({preventScroll:true});}
+  }
+ }
+ catch{await show('A cópia automática ficou indisponível. Selecione e copie a descrição abaixo.\n\n'+button.title,true);return;}
+ RtcUI.success('Descrição copiada.');
+}
 function recipientCnpj(doc){const value=doc.recipient?.CNPJ;return typeof value==='string'&&value.trim()?formatCnpj(value.trim()):'—';}
 function recipientName(doc){return typeof doc.recipient?.xNome==='string'?doc.recipient.xNome:'—';}
 function productsTotalMarkup(calculation,doc){
@@ -218,8 +246,9 @@ function rows(){
  $('#products-body').innerHTML=items.length?items.map(i=>{
   const r=calculatedItem(i.number),v=r?.values||{},status=r?.status||'PENDENTE';
   const cells=columns.map(([k])=>{
+   if(k==='description')return descriptionCell(i.description);
    const value=k==='issuerCnpj'?(issuerCnpj()||'—'):k==='issuerName'?(issuerValue('xNome')||'—'):k==='recipientCnpj'?recipientCnpj(state.doc):k==='recipientName'?recipientName(state.doc):(isTransport()||isNf3e())&&k==='ncm'?(i.nbs||i.ncm||'—'):isNfse()&&k==='ncm'?(i.nbs||'—'):k==='quantity'?formatQuantity(i[k]):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(k)?money(k==='productValue'?i[k]:v[k]):k.endsWith('Rate')?rate(v[k]):i[k]??'—';
-   return `<td class="${k==='ibsCbs'?'fixed-tax-total':k==='description'?'description':['issuerName','recipientName'].includes(k)?'party-name':''}" title="${esc(['ibsCbs','issuerCnpj','issuerName','recipientCnpj','recipientName'].includes(k)?value:i[k]??'')}">${['issuerName','recipientName'].includes(k)?partyNameMarkup(value):esc(value)}</td>`;
+   return `<td class="${k==='ibsCbs'?'fixed-tax-total':['issuerName','recipientName'].includes(k)?'party-name':''}" title="${esc(['ibsCbs','issuerCnpj','issuerName','recipientCnpj','recipientName'].includes(k)?value:i[k]??'')}">${['issuerName','recipientName'].includes(k)?partyNameMarkup(value):esc(value)}</td>`;
   }).join('');
   const actions=[['edit','Editar'],['duplicate','Duplicar'],['calculate','Calcular item'],['xml','Baixar XML original'],['detail','Memória de cálculo'],['delete','Excluir']].filter(([action])=>(ENABLE_TECHNICAL_MEMORY||action!=='detail')).map(([action,label])=>`<button class="icon-button" data-item-action="${action}" data-id="${esc(i.number)}" ${isService()&&action==='duplicate'?'disabled':''} title="${label}" aria-label="${label}"><span class="rtc-icon rtc-icon--${action==='xml'?'file-xml':action}" aria-hidden="true"></span></button>`).join('');
   return `<tr><td><input class="select-item" data-id="${esc(i.number)}" type="checkbox" aria-label="Selecionar item ${esc(i.number)}"></td>${cells}<td class="fixed-status" title="${esc(status)}"><span class="badge ${['CALCULADO','CALCULO_SIMULADO'].includes(status)?'positive':status==='PENDENTE'?'':'negative'}">${esc(status)}</span></td><td class="fixed-actions">${actions}</td></tr>`;
@@ -446,7 +475,7 @@ async function persistentHistory(page=1){
 }
 function calculationTableMarkup(result,actions=''){
  const doc=result.document||{},items=doc.items||[],names=columns;
- const body=items.map(item=>{const values=item.values||{};return '<tr><td></td>'+names.map(([key])=>{let value=key==='issuerCnpj'?(formatCnpj(doc.issuer?.CNPJ)||'—'):key==='issuerName'?(doc.issuer?.xNome||'—'):key==='recipientCnpj'?recipientCnpj(doc):key==='recipientName'?recipientName(doc):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(key)?money(key==='productValue'?item[key]:values[key]):key.endsWith('Rate')?rate(values[key]):key==='quantity'?formatQuantity(item[key]):item[key]??'—';return '<td class="'+(['issuerName','recipientName'].includes(key)?'party-name':'')+'" title="'+esc(value)+'">'+(['issuerName','recipientName'].includes(key)?partyNameMarkup(value):esc(value))+'</td>';}).join('')+'<td>'+esc(item.status||'PENDENTE')+(item.batchIncidence?'<small class="batch-item-incidence">'+esc(item.batchIncidence.uf+' · '+item.batchIncidence.city)+'</small>':'')+'</td><td><div class="batch-row-actions">'+(typeof actions==='function'?actions(item):actions)+'</div></td></tr>';}).join('');
+ const body=items.map(item=>{const values=item.values||{};return '<tr><td></td>'+names.map(([key])=>{if(key==='description')return descriptionCell(item.description);const value=key==='issuerCnpj'?(formatCnpj(doc.issuer?.CNPJ)||'—'):key==='issuerName'?(doc.issuer?.xNome||'—'):key==='recipientCnpj'?recipientCnpj(doc):key==='recipientName'?recipientName(doc):['productValue','base','cbs','ibsState','ibsCity','ibs','is','ibsCbs'].includes(key)?money(key==='productValue'?item[key]:values[key]):key.endsWith('Rate')?rate(values[key]):key==='quantity'?formatQuantity(item[key]):item[key]??'—';return '<td class="'+(['issuerName','recipientName'].includes(key)?'party-name':'')+'" title="'+esc(value)+'">'+(['issuerName','recipientName'].includes(key)?partyNameMarkup(value):esc(value))+'</td>';}).join('')+'<td>'+esc(item.status||'PENDENTE')+(item.batchIncidence?'<small class="batch-item-incidence">'+esc(item.batchIncidence.uf+' · '+item.batchIncidence.city)+'</small>':'')+'</td><td><div class="batch-row-actions">'+(typeof actions==='function'?actions(item):actions)+'</div></td></tr>';}).join('');
  return '<div class="products-panel"><div class="table-wrap" tabindex="0" role="region" aria-label="Produtos e tributos do documento"><table><thead><tr><th></th>'+names.map(([key,label])=>'<th class="'+(['issuerName','recipientName'].includes(key)?'party-name':'')+'">'+esc(label)+'</th>').join('')+'<th>Status</th><th>'+(actions?'Ações':'')+'</th></tr></thead><tbody>'+body+'</tbody><tfoot>'+productsTotalMarkup(result,doc)+'</tfoot></table></div></div>';
 }
 function persistentDetails(result){$('#persistent-history-detail').innerHTML=calculationTableMarkup(result);$('#persistent-history-dialog').showModal();}
@@ -524,6 +553,7 @@ function bindScrollNavigation(){
  updateHeader();updateButton();
 }
 function bind(){if(typeof RtcBatch!=='undefined')RtcBatch.bind();RtcUI.initialize();$$('dialog').forEach(bindDialogBackdrop);bindReview();bindSidebar();bindScrollNavigation();
+ document.addEventListener('click',copyDescription);
  window.addEventListener('hashchange',()=>work(route));
  $$('[data-input]').forEach(b=>b.onclick=()=>{$$('[data-input]').forEach(x=>x.classList.toggle('active',x===b));$$('.input-mode').forEach(x=>x.hidden=x.id!=='input-'+b.dataset.input);});
  $('#xml-file').onchange=e=>e.target.files[0]&&work(()=>importXmlFile(e.target.files[0]));$('#json-file').onchange=e=>{const file=e.target.files[0];$('#remove-json-file').hidden=!file;if(file)work(()=>importContent('json',file));};$('#import-json-text').onclick=()=>work(()=>importContent('json',null,$('#json-text').value));

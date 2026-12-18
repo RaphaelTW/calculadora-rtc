@@ -203,6 +203,10 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 .products-panel th.party-name{width:1%;white-space:nowrap}
 .products-panel td.party-name{max-width:0}
 .party-name-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.description{max-width:none}
+.description-copy{padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;white-space:nowrap;border-radius:3px}
+.description-copy:hover,.description-copy:focus-visible{text-decoration:underline}
+.description-copy:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 
 /* Componentes Puppertino locais, adaptados aos temas da calculadora. */
 #page-calculator,#page-batch{--p-control-accent:var(--teal);--p-text-primary:var(--ink);--p-text-secondary:var(--muted);--p-fill-secondary:var(--surface-soft);--p-control-background:var(--surface)}

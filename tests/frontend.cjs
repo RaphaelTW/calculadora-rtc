@@ -3,6 +3,19 @@ const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/st
 const code=fs.readFileSync('assets/js/app.js','utf8').split('work(async()=>{const init=await api')[0];
 const sandbox={document:{querySelector(){},querySelectorAll(){}},console};vm.createContext(sandbox);vm.runInContext(code,sandbox);
 vm.runInContext(fs.readFileSync('assets/js/revisao.js','utf8'),sandbox);
+const longDescription='A'.repeat(43)+'a\u0301'+' <produto> & restante';
+const descriptionMarkup=sandbox.descriptionCell(longDescription);
+assert(descriptionMarkup.includes('A'.repeat(43)+'a\u0301…</button>'));
+assert(descriptionMarkup.includes('title="'+ 'A'.repeat(43)+'a\u0301 &lt;produto&gt; &amp; restante"'));
+assert(!sandbox.descriptionCell('A'.repeat(44)).includes('…'));
+assert(!sandbox.descriptionCell('', 'Sem descrição').includes('button'));
+const descriptionCopies=[];
+sandbox.navigator={clipboard:{writeText:async value=>{descriptionCopies.push(value);}}};
+sandbox.RtcUI={success:()=>{}};
+sandbox.copyDescription({target:{closest:()=>({title:longDescription})}}).then(()=>{
+ assert.deepEqual(descriptionCopies,[longDescription]);
+ console.log('OK descrição mostra 44 caracteres, preserva acento e copia o texto completo');
+}).catch(error=>{console.error(error);process.exitCode=1;});
 for(const [expr,expected] of [
  ['decimal("1.234,567890123456")','1234.567890123456'],
  ['money("12345678901234567890.01")','R$ 12.345.678.901.234.567.890,01'],

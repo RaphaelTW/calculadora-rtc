@@ -185,7 +185,7 @@ const RtcBatch=(()=>{
   $('#batch-select-all').onchange=event=>{for(const r of visibleRecords().filter(r=>r.complete)){if(event.target.checked)selected.add(r.id);else selected.delete(r.id);}renderList();};
   $('#batch-body').onchange=event=>{const id=event.target.dataset.batchSelect;if(!records.some(r=>r.id===id&&r.complete))return;if(event.target.checked)selected.add(id);else selected.delete(id);updateSelection();};
   $('#batch-review-selected').onclick=()=>{if(!busy&&selected.size)location.hash='batchreview';};
-  $('#batch-selected-output').onclick=event=>{const button=event.target.closest('button');if(!button||button.disabled)return;work(async()=>{button.disabled=true;try{
+  $('#batch-selected-output').onclick=event=>{const button=event.target.closest('[data-selected-action], [data-selected-edit], [data-selected-save], [data-selected-calculate]');if(!button||button.disabled)return;work(async()=>{button.disabled=true;try{
    const id=button.dataset.record;
    if(button.dataset.selectedAction){const action=button.dataset.selectedAction;
     if(action==='xml')await downloadOriginalXml(id);

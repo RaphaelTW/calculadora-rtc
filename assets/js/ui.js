@@ -22,6 +22,12 @@ globalThis.RtcUI=(()=>{
   if(field){field.setAttribute('aria-invalid','true');field.focus();}
  }
  async function alert(message,error=false){return popup({icon:error?'error':'success',title:error?'Não foi possível concluir':'Tudo certo',text:String(message)});}
+ function success(message){
+  toastr.options={escapeHtml:true,positionClass:'toast-top-right',timeOut:2500,preventDuplicates:true};
+  toastr.success(String(message));
+  const container=document.getElementById('toast-container');
+  if(container)dialogTarget().appendChild(container);
+ }
  async function confirm(message){return (await popup({icon:'question',title:'Confirmar ação',text:String(message),showCancelButton:true,confirmButtonText:'Sim, continuar',focusCancel:true})).isConfirmed;}
  async function batchDuplicate(name,existing,count){
   const result=await popup({icon:'question',title:'Este XML já está no lote',text:String(name)+' já está aqui. Deseja adicionar novamente, substituir ou cancelar apenas este arquivo? Substituir troca '+String(existing)+(count>1?' (a ocorrência mais recente entre '+count+' iguais)':'')+' e descarta sua conferência e cálculo no lote. O histórico salvo é preservado.',showDenyButton:true,showCancelButton:true,confirmButtonText:'Adicionar novamente',denyButtonText:'Substituir',cancelButtonText:'Cancelar este XML',customClass:{popup:'rtc-alert',confirmButton:'button primary',denyButton:'button secondary',cancelButton:'button secondary'},focusCancel:true,allowOutsideClick:false});
@@ -59,5 +65,5 @@ globalThis.RtcUI=(()=>{
    }catch(e){await alert('Não foi possível verificar a acessibilidade: '+e.message,true);}finally{busy(false);}
   };
  }
- return {busy,validation,alert,confirm,batchDuplicate,prompt,initialize};
+ return {busy,validation,alert,success,confirm,batchDuplicate,prompt,initialize};
 })();
