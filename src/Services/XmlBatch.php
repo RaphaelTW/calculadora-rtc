@@ -30,10 +30,10 @@ final class XmlBatch {
     private static function record(string $id):array {
         if(!preg_match('/^[a-f0-9]{32}$/D',$id)||!isset($_SESSION['xmlBatch'][$id]))throw new \InvalidArgumentException('Documento não encontrado neste lote.');return $_SESSION['xmlBatch'][$id];
     }
-    private static function summary(array $r):array {
-        $d=$r['document'];$key=PersistentHistory::accessKey($d);$duplicates=$r['duplicates'];
-        if($key!==null)foreach($_SESSION['xmlBatch']??[] as $other)if($other['id']!==$r['id']&&strtoupper(PersistentHistory::accessKey($other['document'])??'')===strtoupper($key))$duplicates++;
-        return ['id'=>$r['id'],'name'=>$r['name'],'model'=>$d['operation']['model'],'number'=>$d['operation']['number']??'','issuer'=>$d['issuer']['xNome']??'','recipientName'=>$d['recipient']['xNome']??'','addresses'=>self::addresses($r['source']),'items'=>count($d['items']),'regime'=>$d['operation']['regime'],'ready'=>$r['reviewed']===Document::fingerprint($d),'complete'=>$r['calculation']['totals']['complete']??false,'totals'=>$r['calculation']['totals']??null,'warnings'=>$r['calculation']['warnings']??[],'historyId'=>$r['calculation']['historyId']??null,'duplicates'=>$duplicates,'warning'=>$r['warning']];
+    private static function summary(array $r,?array $historyCounts=null,?string $historyWarning=null):array {
+        $d=$r['document'];$key=PersistentHistory::accessKey($d);$historyDuplicates=$historyCounts===null?($historyWarning!==null?0:($r['duplicates']??0)):($key!==null?($historyCounts[strtoupper($key)]??0):0);$batchDuplicates=0;
+        if($key!==null)foreach($_SESSION['xmlBatch']??[] as $other)if($other['id']!==$r['id']&&strtoupper(PersistentHistory::accessKey($other['document'])??'')===strtoupper($key))$batchDuplicates++;
+        return ['id'=>$r['id'],'name'=>$r['name'],'model'=>$d['operation']['model'],'number'=>$d['operation']['number']??'','issuer'=>$d['issuer']['xNome']??'','recipientName'=>$d['recipient']['xNome']??'','addresses'=>self::addresses($r['source']),'items'=>count($d['items']),'regime'=>$d['operation']['regime'],'ready'=>$r['reviewed']===Document::fingerprint($d),'complete'=>$r['calculation']['totals']['complete']??false,'totals'=>$r['calculation']['totals']??null,'warnings'=>$r['calculation']['warnings']??[],'historyId'=>$r['calculation']['historyId']??null,'duplicates'=>$historyDuplicates+$batchDuplicates,'historyDuplicates'=>$historyDuplicates,'batchDuplicates'=>$batchDuplicates,'warning'=>$historyCounts===null?($historyWarning??$r['warning']):null];
     }
     private static function addresses(array $doc):array {
         $out=[];foreach(['issuer'=>'enderEmit','recipient'=>'enderDest'] as $key=>$tag){$a=$doc[$key][$tag]??[];if(is_array($a)&&preg_match('/^[A-Z]{2}$/D',$a['UF']??'')&&preg_match('/^\d{7}$/D',(string)($a['cMun']??'')))$out[$key]=['uf'=>$a['UF'],'city'=>(string)$a['cMun'],'name'=>$a['xMun']??''];}return $out;
@@ -56,7 +56,7 @@ final class XmlBatch {
         $bytes=strlen(Json::encode($d));$total=$bytes;foreach($_SESSION['xmlBatch'] as $other)if($other['id']!==$id)$total+=$other['documentBytes'];if($total>8388608)throw new \InvalidArgumentException('Os dados do lote excedem o limite de memória.');
         $r['document']=$d;$r['documentBytes']=$bytes;$r['reviewed']=Document::fingerprint($d);$_SESSION['xmlBatch'][$id]=$r;return self::calculate($id);
     }
-    public static function listing():array {return ['records'=>array_values(array_map([self::class,'summary'],array_filter($_SESSION['xmlBatch']??[],fn($r)=>empty($r['calculation']['historyId'])))),'active'=>$_SESSION['xmlBatchActive']??null,'limits'=>['files'=>self::MAX_FILES,'bytes'=>self::MAX_BYTES,'items'=>self::MAX_ITEMS]];}
+    public static function listing():array {$records=array_filter($_SESSION['xmlBatch']??[],fn($r)=>empty($r['calculation']['historyId']));$counts=[];$warning=null;try{$keys=array_map(fn($r)=>PersistentHistory::accessKey($r['document']),$records);$counts=(new PersistentHistory())->duplicateCounts($keys);}catch(\Throwable){$counts=null;$warning='Não foi possível consultar o histórico agora; a informação anterior pode estar desatualizada.';}return ['records'=>array_values(array_map(fn($r)=>self::summary($r,$counts,$warning),$records)),'active'=>$_SESSION['xmlBatchActive']??null,'limits'=>['files'=>self::MAX_FILES,'bytes'=>self::MAX_BYTES,'items'=>self::MAX_ITEMS]];}
     public static function open(string $id):array {
         $r=self::record($id);
         if(!isset($_SESSION['xmlBatchPrevious'])){$_SESSION['xmlBatchPrevious']=[];foreach(self::CONTEXT as $key)if(array_key_exists($key,$_SESSION))$_SESSION['xmlBatchPrevious'][$key]=$_SESSION[$key];}

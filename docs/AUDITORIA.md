@@ -64,3 +64,5 @@ Guias de escopo: [HISTORICO.md](HISTORICO.md), [CTE_SIMPLIFICADO.md](CTE_SIMPLIF
 - 17/12/2026 — Visão geral v0.14.0 compacta: lista Puppertino, resumo lado a lado, fluxo e transparência. Edge real em desktop/mobile nos três temas, axe sem violações detectadas após estabilização, resumo com banco descartável e falha simulada. Sem certificação WCAG ou teste físico iPhone.
 
 - 17/12/2026 — Texto de transparência esclarece cálculo local e consulta online de atualizações. Corrigido DOM simulado de tests/header.cjs, com teste do resumo e falha do banco. Cabeçalho e sintaxe PHP aprovados.
+
+- 18/12/2026 — Lote consulta duplicidades atuais do histórico ao listar, sem depender da contagem guardada na sessão. Avisos distinguem chave no histórico de chave no lote; falha de consulta informa indisponibilidade. Testes HTTP com banco descartável verificam desativação e repetição em sessão preservada; usuário e banco de uso não alterados.

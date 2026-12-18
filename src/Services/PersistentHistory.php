@@ -41,6 +41,14 @@ final class PersistentHistory {
         $query->execute([$start->format('Y-m-d H:i:s.u'),$end->format('Y-m-d H:i:s.u')]);$row=$query->fetch(\PDO::FETCH_ASSOC);
         return ['total'=>(string)$row['total'],'today'=>(string)$row['today']];
     }
+    public function duplicateCounts(array $keys):array {
+        $keys=array_values(array_unique(array_map('strtoupper',array_filter($keys,fn($key)=>is_string($key)&&preg_match('/^[A-Za-z0-9]{44,128}$/D',$key)))));
+        if(!$keys)return [];
+        $placeholders=implode(',',array_fill(0,count($keys),'?'));
+        $key="UPPER(TRIM(JSON_UNQUOTE(JSON_EXTRACT(resultado_json, '$.document.operation.accessKey'))))";
+        $stmt=$this->db->prepare("SELECT $key AS access_key, COUNT(*) AS total FROM calculos WHERE ativo=1 AND $key IN ($placeholders) GROUP BY $key");
+        $stmt->execute($keys);$out=[];foreach($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row)$out[strtoupper($row['access_key'])]=(int)$row['total'];return $out;
+    }
     public function duplicates(array $document):array {
         $key=self::accessKey($document);if($key===null)return [];
         // Existing rows may carry the previous identity hash. Compare their saved keys
