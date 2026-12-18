@@ -103,10 +103,11 @@ function operationField(key,label,options,operation){
 function renderOperation(){
  const op=state.doc.operation;
  $('#document-type').textContent=isBpe()?'BP-e · modelo 63':isNfce()?'NFC-e · modelo 65':isNf3e()?'NF3e · modelo 66':isCteSimplified()?'CT-e Simplificado · modelo 57':isCte()?'CT-e · modelo 57':isNfse()?'NFS-e nacional · 91':'NF-e · modelo 55';
- const showAddressSource=state.batchId&&op.regime==='regular';
- $('#operation-fields').innerHTML=operationFields.map(([k,l,o])=>
-  (showAddressSource&&k==='incidenceUf'?'<label>Usar endereço do<select id="batch-review-address-source"></select></label>':'')+operationField(k,l,o,op)
- ).join('');
+ const showAddressSource=op.regime==='regular';
+ const fields=operationFields.map(([key,label,options])=>operationField(key,label,options,op));
+ $('#operation-fields').innerHTML=showAddressSource
+  ? fields.slice(0,3).join('')+'<div class="form-grid operation-incidence-fields"><label>Usar endereço do<select id="batch-review-address-source"></select></label>'+fields.slice(3).join('')+'</div>'
+  : fields.join('');
  const date=$('#op-factDate');date.step='1';date.dataset.initialValue=date.value;date.dataset.originalFactDate=op.factDate||'';
  date.addEventListener('input',()=>date.dataset.edited='true');
  const hint=document.createElement('small');hint.id='fact-date-hint';

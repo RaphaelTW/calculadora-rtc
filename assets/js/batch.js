@@ -12,7 +12,7 @@ const RtcBatch=(()=>{
  }
  function row(record){
   const label=historyModelLabels[record.model]||'Documento',status=record.complete?'Calculado':record.totals?(record.totals.calculated?'Parcial':'Não calculado'):record.ready?'Conferido':'A conferir';
-  return `<tr><td><input type="checkbox" data-batch-select="${esc(record.id)}" aria-label="Selecionar ${esc(label)} ${esc(record.number||'sem número')}" ${!record.complete||busy?'disabled':''} ${record.complete&&selected.has(record.id)?'checked':''}></td><td><strong>${esc(label)} ${esc(record.number||'sem número')}</strong><small>${esc(record.items)} item(ns) · ${record.regime==='simples'?'Simples Nacional':'Regular'}</small></td><td><strong>${esc(record.issuer||'Emitente não informado')}</strong><small>${esc(record.name)}</small>${record.historyDuplicates?'<small class="error-text">Chave presente no histórico de cálculos. Confira antes de repetir.</small>':''}${record.batchDuplicates?'<small class="error-text">Chave também presente no lote atual.</small>':''}${record.warning?'<small>'+esc(record.warning)+'</small>':''}</td><td title="${esc(record.recipientName||'')}"><span class="batch-party-name">${esc(record.recipientName||'—')}</span></td><td><span class="badge ${record.complete?'positive':record.totals?'negative':''}">${esc(status)}</span>${record.historyId?'<small>Histórico #'+esc(record.historyId)+'</small>':record.complete?'<small>Aguardando Salvar</small>':''}${(record.warnings||[]).map(w=>'<small class="error-text">'+esc(w)+'</small>').join('')}</td><td>${esc(money(record.totals?.cbs))}</td><td>${esc(money(record.totals?.ibs))}</td><td>${esc(money(record.totals?.ibsCbs))}</td><td><div class="batch-row-actions"><button type="button" class="button secondary" data-batch-open="${esc(record.id)}">Conferir</button><button type="button" class="button secondary" data-batch-details="${esc(record.id)}" data-blocked="${!record.totals}" ${!record.totals?'disabled':''}>Detalhes</button><button type="button" class="button secondary" data-batch-xml="${esc(record.id)}">Baixar XML</button><button type="button" class="button secondary p-button-destructive" data-batch-remove="${esc(record.id)}">Remover</button></div></td></tr>`;
+  return `<tr><td><strong>${esc(label)} ${esc(record.number||'sem número')}</strong><small>${esc(record.items)} item(ns) · ${record.regime==='simples'?'Simples Nacional':'Regular'}</small></td><td><strong>${esc(record.issuer||'Emitente não informado')}</strong><small>${esc(record.name)}</small>${record.historyDuplicates?'<small class="error-text">Chave presente no histórico de cálculos. Confira antes de repetir.</small>':''}${record.batchDuplicates?'<small class="error-text">Chave também presente no lote atual.</small>':''}${record.warning?'<small>'+esc(record.warning)+'</small>':''}</td><td title="${esc(record.recipientName||'')}"><span class="batch-party-name">${esc(record.recipientName||'—')}</span></td><td><span class="badge ${record.complete?'positive':record.totals?'negative':''}">${esc(status)}</span>${record.historyId?'<small>Histórico #'+esc(record.historyId)+'</small>':record.complete?'<small>Aguardando Salvar</small>':''}${(record.warnings||[]).map(w=>'<small class="error-text">'+esc(w)+'</small>').join('')}</td><td>${esc(money(record.totals?.cbs))}</td><td>${esc(money(record.totals?.ibs))}</td><td>${esc(money(record.totals?.ibsCbs))}</td><td><div class="batch-row-actions"><button type="button" class="button secondary" data-batch-open="${esc(record.id)}">Conferir</button><button type="button" class="button secondary" data-batch-details="${esc(record.id)}">Detalhes</button><button type="button" class="button secondary" data-batch-xml="${esc(record.id)}">Baixar XML</button><button type="button" class="button secondary p-button-destructive" data-batch-remove="${esc(record.id)}">Remover</button></div></td></tr>`;
  }
  function groupFilter(){return {model:$('#batch-group-model').value,source:$('#batch-group-source').value,uf:$('#batch-group-uf').value,city:$('#batch-group-city').value};}
  function matchesGroupFilter(record,filter){
@@ -66,16 +66,16 @@ const RtcBatch=(()=>{
  function visibleRecords(){const q=$('#batch-search').value.trim().toLocaleLowerCase('pt-BR'),status=$('#batch-filter-status').value;const filter=groupFilter();const visible=records.filter(r=>matchesGroupFilter(r,filter)&&(!status||(status==='done'?r.complete:!r.complete))&&[historyModelLabels[r.model],r.number,r.issuer,r.recipientName,r.name].join(' ').toLocaleLowerCase('pt-BR').includes(q));if(sortKey)visible.sort((a,b)=>{const av=sortValue(a,sortKey),bv=sortValue(b,sortKey);if(av===null||bv===null)return av===bv?0:av===null?1:-1;return (['cbs','ibs','ibsCbs'].includes(sortKey)?compareDecimals(av,bv):String(av).localeCompare(String(bv),'pt-BR',{numeric:true}))*sortDirection;});return visible;}
  function renderSort(){for(const button of $$('#batch-head [data-batch-sort]')){const active=button.dataset.batchSort===sortKey;button.closest('th').setAttribute('aria-sort',active?(sortDirection===1?'ascending':'descending'):'none');const icon=button.querySelector('.rtc-icon');if(icon)icon.className='rtc-icon rtc-icon--sort-'+(active&&sortDirection===-1?'desc':'asc');}}
 
- function updateSelection(){const eligible=visibleRecords().filter(r=>r.complete),count=eligible.filter(r=>selected.has(r.id)).length;const all=$('#batch-select-all');all.disabled=busy||!eligible.length;all.checked=!!eligible.length&&count===eligible.length;all.indeterminate=count>0&&count<eligible.length;$('#batch-selection-count').textContent=selected.size+' documento(s) calculado(s) selecionado(s)';$('#batch-review-selected').disabled=busy||!selected.size;}
+ function updateSelection(){const count=visibleRecords().filter(r=>r.complete).length;$('#batch-selection-count').textContent=count+' documento(s) calculado(s) visível(is)';$('#batch-review-selected').disabled=busy||!count;}
  function renderList(){
   renderGroups();
   const visible=visibleRecords();
   for(const id of selected)if(!visible.some(r=>r.id===id&&r.complete))selected.delete(id);
-  $('#batch-body').innerHTML=visible.length?visible.map(row).join(''):`<tr><td colspan="9" class="empty">${records.length?'Nenhum documento corresponde aos filtros.':'Selecione os XML para começar. Os documentos aparecerão aqui.'}</td></tr>`;
+  $('#batch-body').innerHTML=visible.length?visible.map(row).join(''):`<tr><td colspan="8" class="empty">${records.length?'Nenhum documento corresponde aos filtros.':'Selecione os XML para começar. Os documentos aparecerão aqui.'}</td></tr>`;
   $('#batch-failures').innerHTML=failures.length?'<div class="notice"><strong>Arquivos não processados</strong><ul>'+failures.map(f=>'<li>'+esc(f.name)+': '+esc(f.error)+'</li>').join('')+'</ul></div>':'';
   $('#batch-calculate').disabled=busy||!visible.some(r=>r.ready&&!r.complete);
   $('#batch-clear').disabled=busy;$('#batch-files').disabled=busy;
-  for(const el of $$('#batch-body button'))el.disabled=busy||el.dataset.blocked==='true';for(const el of $$('#batch-body input'))el.disabled=busy||!records.some(r=>r.id===el.dataset.batchSelect&&r.complete);
+  for(const el of $$('#batch-body button'))el.disabled=busy;
   updateSelection();
   renderSort();decorate();
  }
@@ -182,9 +182,12 @@ const RtcBatch=(()=>{
   $('#batch-head').onclick=event=>{const button=event.target.closest('[data-batch-sort]');if(!button||busy)return;const key=button.dataset.batchSort;sortDirection=sortKey===key?-sortDirection:1;sortKey=key;renderList();};
 
   $('#batch-search').oninput=renderList;$('#batch-filter-status').onchange=renderList;
-  $('#batch-select-all').onchange=event=>{for(const r of visibleRecords().filter(r=>r.complete)){if(event.target.checked)selected.add(r.id);else selected.delete(r.id);}renderList();};
-  $('#batch-body').onchange=event=>{const id=event.target.dataset.batchSelect;if(!records.some(r=>r.id===id&&r.complete))return;if(event.target.checked)selected.add(id);else selected.delete(id);updateSelection();};
-  $('#batch-review-selected').onclick=()=>{if(!busy&&selected.size)location.hash='batchreview';};
+  $('#batch-review-selected').onclick=()=>{
+   if(busy)return;
+   selected.clear();
+   visibleRecords().filter(r=>r.complete).forEach(r=>selected.add(r.id));
+   if(selected.size)location.hash='batchreview';
+  };
   $('#batch-selected-output').onclick=event=>{const button=event.target.closest('[data-selected-action], [data-selected-edit], [data-selected-save], [data-selected-calculate]');if(!button||button.disabled)return;work(async()=>{button.disabled=true;try{
    const id=button.dataset.record;
    if(button.dataset.selectedAction){const action=button.dataset.selectedAction;

@@ -183,3 +183,5 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - 18/12/2026 — O rodapé da barra lateral adota texto e divisor brancos e o indicador de ambiente amarelo no modo Contraste.
 
 - 18/12/2026 — A importação individual de XML mostra apenas **Calcular todos** como ação geral em Produtos e tributos.
+
+- 18/12/2026 — Documentos do lote podem ser conferidos pelos filtros, sem caixas de seleção. Detalhes também abre documentos pendentes. A conferência individual mostra apenas Calcular todos como ação geral e agrupa os campos de incidência no desktop.

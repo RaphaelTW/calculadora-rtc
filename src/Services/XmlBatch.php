@@ -101,7 +101,10 @@ final class XmlBatch {
         if(!empty($result['totals']['complete']))unset($r['generalEdited']);
         $r['calculation']=$result;$r['resultBytes']=strlen(Json::encode($result));$_SESSION['xmlBatch'][$id]=$r;return self::summary($r);
     }
-    public static function details(string $id):array {return self::record($id)['calculation']??throw new \InvalidArgumentException('Documento ainda não calculado.');}
+    public static function details(string $id):array {
+        $record=self::record($id);
+        return $record['calculation']??['document'=>$record['document'],'totals'=>['complete'=>false,'items'=>count($record['document']['items']),'calculated'=>0]];
+    }
     public static function selected(array $ids):array {
         if(!array_is_list($ids)||!$ids||count($ids)>self::MAX_FILES)throw new \InvalidArgumentException('Selecione de 1 a 100 documentos calculados.');
         $out=[];foreach(array_unique($ids,SORT_REGULAR) as $id){if(!is_string($id))throw new \InvalidArgumentException('Identificador inválido.');$r=self::record($id);if(empty($r['calculation']['totals']['complete'])&&empty($r['everCalculated']))throw new \InvalidArgumentException('A conferência conjunta aceita somente documentos já calculados.');$out[]=['id'=>$id,'name'=>$r['name'],'addresses'=>self::addresses($r['source']),'generalEdited'=>$r['generalEdited']??false,'calculation'=>$r['calculation']??['document'=>$r['document'],'totals'=>['complete'=>false,'items'=>count($r['document']['items']),'calculated'=>0]]];}return $out;

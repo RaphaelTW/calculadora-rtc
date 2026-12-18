@@ -84,3 +84,5 @@ Guias de escopo: [HISTORICO.md](HISTORICO.md), [CTE_SIMPLIFICADO.md](CTE_SIMPLIF
 - 18/12/2026 — O Edge verificou as cores do rodapé da barra lateral no modo Contraste em desktop e mobile, incluindo rótulos, versões, divisor e indicador. Axe sem violações detectadas na barra lateral.
 
 - 18/12/2026 — Simplificação das ações gerais na importação individual de XML. As suítes JavaScript de frontend, revisão e lote passaram, e o CSS atualizado foi servido pelo XAMPP.
+
+- 18/12/2026 — Testes JavaScript cobrem a conferência dos calculados visíveis sem seleção manual e a abertura da revisão no cálculo. O teste HTTP do lote verifica que Detalhes pode abrir um documento pendente sem apresentar tributos calculados.
