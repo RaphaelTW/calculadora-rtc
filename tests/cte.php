@@ -10,6 +10,8 @@ $xml=file_get_contents(ROOT.'/samples/exemplo-cte.xml');$service=new XmlImportSe
 ok($d['operation']['model']==='57'&&count($d['items'])===1,'CT-e 4.00 reconhecido como prestação agregada');
 ok($d['items'][0]['base']==='94.68'&&$d['items'][0]['productValue']==='107.59'&&!isset($d['items'][0]['quantity'],$d['items'][0]['ncm']),'Carga, ICMS e valor recebido não substituem base/valor da prestação');
 ok($d['recipient']['xNome']==='TOMADOR FICTICIO'&&$d['recipient']['enderDest']['cMun']==='3550308','Tomador 1 é expedidor, sem confundir com destinatário');
+ok(Document::destinationAddress($d)['cMun']==='3548500','Origem Destinatário usa o grupo dest do CT-e sem copiar o endereço do tomador');
+$legacy=$d;unset($legacy['operation']['destinationAddress']);ok(Document::destinationAddress($legacy)===[],'CT-e importado antes da mudança nunca oferece tomador diferente como destinatário');
 ok(!$d['operation']['cteContextConfirmed']&&!$d['operation']['incidenceConfirmed']&&$d['operation']['incidenceMunicipality']==='','Percurso e endereço não presumem incidência');
 ok($d['sourceTotals']['CTe']['vTotDFe']==='107.59'&&$d['sourceTotals']['CTe']['vPrest']['vRec']==='100.00','Totais nativos e valor recebido preservados separadamente');
 $proc='<cteProc xmlns="http://www.portalfiscal.inf.br/cte" versao="4.00">'.preg_replace('/<\?xml.*?\?>|<!--.*?-->/s','',$xml).'</cteProc>';

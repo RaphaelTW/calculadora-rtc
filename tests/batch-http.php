@@ -18,7 +18,7 @@ try{
     $started=false;for($i=0;$i<40;$i++){if(!proc_get_status($process)['running'])throw new RuntimeException('Servidor de teste não iniciou na porta reservada.');try{[$status,$init]=requestHistory('init');if($status===200){$started=true;break;}}catch(Throwable){}usleep(100000);}if(!$started)throw new RuntimeException('Servidor HTTP de teste indisponível.');
 
     $csrf=$init['csrf'];
-    function uploadBatch(string $path,string $action='batch-import',?string $token=null,string $duplicateAction='repeat',string $replaceId=''):array{global $base,$cookie,$csrf;$ch=curl_init($base.'api/index.php?action='.$action);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEJAR=>$cookie,CURLOPT_COOKIEFILE=>$cookie,CURLOPT_TIMEOUT=>45,CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>['X-CSRF-Token: '.($token??$csrf)],CURLOPT_POSTFIELDS=>['file'=>new CURLFile($path),'duplicateAction'=>$duplicateAction,'replaceId'=>$replaceId]]);$raw=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);return [$code,Json::decode($raw)];}
+    function uploadBatch(string|CURLStringFile $path,string $action='batch-import',?string $token=null,string $duplicateAction='repeat',string $replaceId=''):array{global $base,$cookie,$csrf;$ch=curl_init($base.'api/index.php?action='.$action);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEJAR=>$cookie,CURLOPT_COOKIEFILE=>$cookie,CURLOPT_TIMEOUT=>45,CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>['X-CSRF-Token: '.($token??$csrf)],CURLOPT_POSTFIELDS=>['file'=>is_string($path)?new CURLFile($path):$path,'duplicateAction'=>$duplicateAction,'replaceId'=>$replaceId]]);$raw=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);return [$code,Json::decode($raw)];}
     [$status,$singleSimp]=uploadBatch(ROOT.'/samples/exemplo-cte-simplificado.xml','import-xml');checkHistory($status===200&&$singleSimp['document']['operation']['model']==='97'&&count($singleSimp['document']['items'])===2,'Upload individual HTTP aceita CT-e Simplificado');
     // O banco de teste é descartável; conferir reconsulta após limpar/desativar histórico sem alterar a sessão.
     $example=(new Rtc\Services\XmlImportService())->import(file_get_contents(ROOT.'/samples/exemplo-nfe.xml'));$fixture=['document'=>$example,'processedAt'=>date(DATE_ATOM),'totals'=>['calculated'=>1,'complete'=>true]];$hist=new Rtc\Services\PersistentHistory($admin);$old=$hist->save($fixture)['id'];
@@ -28,6 +28,19 @@ try{
     requestHistory('batch-clear',[],$csrf);$admin->exec('DELETE FROM calculos');
     [$status,$single]=uploadBatch(ROOT.'/samples/exemplo-nfe.xml','import-xml');checkHistory($status===200,'Importação individual continua disponível');$fingerprint=Rtc\Services\Document::fingerprint($single['document']);
     $ids=[];foreach(['nfe'=>'55','nfce'=>'65','nfse'=>'91','cte'=>'57','cte-simplificado'=>'97','bpe'=>'63','nf3e'=>'66'] as $file=>$model){[$status,$r]=uploadBatch(ROOT.'/samples/exemplo-'.$file.'.xml');checkHistory($status===200&&$r['model']===$model,'Lote aceita modelo '.$model);$ids[$file]=$r['id'];}
+    [$status,$list]=requestHistory('batch-list');$byId=array_column($list['records'],null,'id');
+    checkHistory(!isset($byId[$ids['nfse']]['addresses']['recipient'])&&!isset($byId[$ids['nfce']]['addresses']['recipient']),'XML sem endereço do tomador ou destinatário não oferece essa origem');
+    checkHistory(($byId[$ids['cte']]['addresses']['recipient']['city']??null)==='3548500'&&!isset($byId[$ids['cte-simplificado']]['addresses']['recipient']),'Grupo oferece o destinatário do CT-e e mantém seleção manual para Simplificado sem destinatário');
+    $nfse=file_get_contents(ROOT.'/samples/exemplo-nfse.xml');
+    $withTaker=str_replace('</prest>','</prest><toma><CNPJ>00000000000000</CNPJ><xNome>TOMADOR FICTICIO</xNome><end><endNac><cMun>4314902</cMun><CEP>00000000</CEP></endNac></end></toma>',$nfse);
+    $withTaker=str_replace('<IBSCBS><cIndOp>','<IBSCBS><indDest>0</indDest><cIndOp>',$withTaker);
+    [$status,$taker]=uploadBatch(new CURLStringFile($withTaker,'com-tomador.xml','application/xml'));
+    checkHistory($status===200&&($taker['addresses']['recipient']??null)===['uf'=>'RS','city'=>'4314902','name'=>''],'Endereço nacional do tomador da NFS-e usa a UF do código IBGE');
+    requestHistory('batch-remove',['id'=>$taker['id']],$csrf);
+    $distinct=str_replace('</toma>','</toma><dest><end><endNac><cMun>3548500</cMun></endNac></end></dest>',str_replace('<indDest>0</indDest>','<indDest>1</indDest>',$withTaker));
+    [$status,$nfseDestination]=uploadBatch(new CURLStringFile($distinct,'destinatario-distinto.xml','application/xml'));
+    checkHistory($status===200&&($nfseDestination['addresses']['recipient']['city']??null)==='3548500','NFS-e com destinatário distinto usa o endereço do destinatário');
+    requestHistory('batch-remove',['id'=>$nfseDestination['id']],$csrf);
     [$status,$simp]=requestHistory('batch-open',['id'=>$ids['cte-simplificado']],$csrf);checkHistory($status===200&&count($simp['document']['items'])===2,'Lote abre CT-e Simplificado com duas prestações');
     $sd=$simp['document'];$sd['operation']=array_replace($sd['operation'],['cteContextConfirmed'=>true,'incidenceConfirmed'=>true,'incidenceUf'=>'SP','incidenceMunicipality'=>'3550308']);foreach($sd['items'] as &$si)$si['classificationState']='confirmada';unset($si);
     [$status]=requestHistory('batch-confirm',['id'=>$ids['cte-simplificado'],'document'=>$sd],$csrf);checkHistory($status===200,'Conferência Simplificado preserva tipo 97');
@@ -60,9 +73,37 @@ try{
     [$status,$opened]=requestHistory('batch-open',['id'=>$ids['bpe']],$csrf);$doc=$opened['document'];$doc['operation']=array_replace($doc['operation'],['bpeContextConfirmed'=>true,'incidenceUf'=>'SP','incidenceMunicipality'=>'3550308','incidenceConfirmed'=>true]);$doc['items'][0]['classificationState']='confirmada';
     [$status]=requestHistory('batch-confirm',['id'=>$ids['bpe'],'document'=>$doc],$csrf);checkHistory($status===200,'Conferência BP-e mantém contexto separado da NFC-e');
     $admin->exec('RENAME TABLE calculos TO calculos_indisponivel');try{[$status,$r]=requestHistory('batch-calculate',['id'=>$ids['bpe']],$csrf);checkHistory($status===200&&$r['complete']&&empty($r['historyId']),'Cálculo independe de gravação no banco');[$status]=requestHistory('batch-save',['id'=>$ids['bpe']],$csrf);checkHistory($status!==200,'Falha do banco não confirma salvamento');}finally{$admin->exec('RENAME TABLE calculos_indisponivel TO calculos');}
-    [$status]=requestHistory('batch-item',['id'=>$ids['nfce'],'item'=>'1','action'=>'duplicate'],$csrf);checkHistory($status===200,'Duplicar item invalida o cálculo');
+    [$status]=requestHistory('batch-item',['id'=>$ids['nfce'],'item'=>'1','action'=>'duplicate'],$csrf);checkHistory($status===200,'Duplicar item abre pendência de cálculo');
     [$status]=requestHistory('batch-save',['id'=>$ids['nfce']],$csrf);checkHistory($status===422,'Alteração exige recalcular antes de salvar');
     [$status,$selected]=requestHistory('batch-selected',['ids'=>[$ids['nfce']]],$csrf);checkHistory($status===200&&count($selected['records'][0]['calculation']['document']['items'])===3,'Documento editado permanece acessível na conferência');
+    $copied=$selected['records'][0]['calculation'];
+    checkHistory(array_column($copied['document']['items'],'number')===['1','3','2']&&(int)$copied['totals']['calculated']===2,'Cópia fica após a origem, sem valores herdados e com demais resultados preservados');
+    $local=['source'=>'manual','uf'=>'RS','city'=>'4314902','confirmed'=>false];
+    $edit=['id'=>$ids['nfce'],'item'=>'3','incidence'=>$local,'confirmClassification'=>true];
+    [$status]=requestHistory('batch-item-incidence',$edit,$csrf);checkHistory($status===422,'Edição do item exige confirmação do local');
+    $edit['incidence']['confirmed']=true;
+    [$status]=requestHistory('batch-item-incidence',$edit);checkHistory($status===403,'Edição de incidência exige CSRF');
+    [$status,$edited]=requestHistory('batch-item-incidence',$edit,$csrf);checkHistory($status===200&&(int)$edited['totals']['calculated']===2,'Editar cópia preserva os cálculos anteriores');
+    [$status,$calculatedCopy]=requestHistory('batch-item',['id'=>$ids['nfce'],'item'=>'3','action'=>'calculate'],$csrf);
+    [$detailStatus,$details]=requestHistory('batch-details',['id'=>$ids['nfce']],$csrf);$calc=$details['calculation'];
+    checkHistory($status===200&&$calculatedCopy['complete']&&$detailStatus===200&&(string)$calc['payload']['municipio']==='4314902'&&$calc['document']['operation']['incidenceMunicipality']==='3550308','Motor usa o município confirmado da cópia por item');
+    [$status]=requestHistory('batch-item-incidence',array_replace($edit,['item'=>'1','incidence'=>['source'=>'manual','uf'=>'SP','city'=>'3509502','confirmed'=>true]]),$csrf);checkHistory($status===200,'Incidência de outro item pode ser conferida separadamente');
+    [$status,$all]=requestHistory('batch-calculate',['id'=>$ids['nfce']],$csrf);
+    [$detailStatus,$details]=requestHistory('batch-details',['id'=>$ids['nfce']],$csrf);
+    $cities=array_map(fn($execution)=>(string)$execution['payload']['municipio'],array_values($details['calculation']['executions']));sort($cities);
+    checkHistory($status===200&&$all['complete']&&$detailStatus===200&&$cities===['3509502','3550308','4314902'],'Calcular todos reúne respostas oficiais de localidades distintas');
+    $general=['id'=>$ids['nfce'],'incidence'=>['source'=>'manual','uf'=>'SP','city'=>'3509502','confirmed'=>true],'confirmClassification'=>true];
+    [$status]=requestHistory('batch-document-incidence',$general);checkHistory($status===403,'Edição geral exige CSRF');
+    [$status]=requestHistory('batch-document-incidence',array_replace($general,['id'=>$ids['bpe']]),$csrf);checkHistory($status===422,'Edição geral exige vários itens');
+    [$status]=requestHistory('batch-document-incidence',array_replace_recursive($general,['incidence'=>['source'=>'recipient']]),$csrf);checkHistory($status===422,'Edição rejeita endereço ausente no XML');
+    [$status]=requestHistory('batch-document-incidence',array_replace_recursive($general,['incidence'=>['uf'=>'RS']]),$csrf);checkHistory($status===422,'Edição rejeita UF incompatível com o município');
+    [$status,$changed]=requestHistory('batch-document-incidence',$general,$csrf);
+    [$selectionStatus,$selection]=requestHistory('batch-selected',['ids'=>[$ids['nfce']]],$csrf);
+    $editedRecord=$selection['records'][0];$editedDoc=$editedRecord['calculation']['document'];
+    checkHistory($status===200&&!$changed['complete']&&$selectionStatus===200&&$editedRecord['generalEdited']&&$editedDoc['operation']['incidenceMunicipality']==='3509502'&&!array_column($editedDoc['items'],'batchIncidence'),'Edição geral define um local comum, substitui exceções e exige novo cálculo');
+    [$status]=requestHistory('batch-save',['id'=>$ids['nfce']],$csrf);checkHistory($status===422,'Edição geral bloqueia salvamento antes do novo cálculo');
+    [$status,$all]=requestHistory('batch-calculate',['id'=>$ids['nfce']],$csrf);[$detailStatus,$details]=requestHistory('batch-details',['id'=>$ids['nfce']],$csrf);
+    checkHistory($status===200&&$all['complete']&&$detailStatus===200&&(string)$details['calculation']['payload']['municipio']==='3509502'&&count($details['calculation']['payload']['itens']??[])===3,'Motor real recalcula todos os itens no local comum em uma chamada');
     [$status]=requestHistory('batch-item',['id'=>$ids['nfce'],'item'=>'3','action'=>'delete'],$csrf);checkHistory($status===200,'Excluir item preserva XML original');
     [$status,$r]=requestHistory('batch-item',['id'=>$ids['nfce'],'item'=>'1','action'=>'calculate'],$csrf);checkHistory($status===200&&!$r['complete'],'Primeiro cálculo individual mantém demais itens pendentes');
     [$status,$r]=requestHistory('batch-item',['id'=>$ids['nfce'],'item'=>'2','action'=>'calculate'],$csrf);checkHistory($status===200&&$r['complete']&&empty($r['historyId']),'Segundo cálculo individual REAL preserva resultado do primeiro');

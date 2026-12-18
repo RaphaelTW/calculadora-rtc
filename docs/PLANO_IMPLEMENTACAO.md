@@ -165,3 +165,7 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - 17/12/2026 — Texto de transparência esclarece cálculo local e consulta online de atualizações. Corrigido DOM simulado de tests/header.cjs, com teste do resumo e falha do banco. Cabeçalho e sintaxe PHP aprovados.
 
 - 18/12/2026 — Lote consulta duplicidades atuais do histórico ao listar, sem depender da contagem guardada na sessão. Avisos distinguem chave no histórico de chave no lote; falha de consulta informa indisponibilidade. Testes HTTP com banco descartável verificam desativação e repetição em sessão preservada; usuário e banco de uso não alterados.
+
+- 18/12/2026 — Importação em lote filtra a tabela por tipo, UF e município do endereço escolhido. Ao concluir cálculos de grupo, abre a conferência com os documentos calculados. A cópia entra após a origem, exige nova conferência e preserva resultados dos demais itens. O Regime Regular envia a incidência por item em chamadas oficiais quando há locais editados. O histórico recebe somente resultados completos após salvar. Fluxo real no Edge com banco descartável e regressão HTTP com motor local validados.
+
+- 18/12/2026 — A conferência oferece o endereço do destinatário ou tomador quando o XML traz um município nacional aproveitável. Em documentos com dois ou mais itens, **Editar geral** aplica a incidência comum do Regime Regular e substitui as escolhas individuais. Uma edição efetiva exige recalcular para salvar no histórico. O fluxo e o alinhamento dos campos obrigatórios foram verificados no Edge em desktop e mobile.

@@ -18,6 +18,7 @@ final class CteImportService {
             'cte'=>['ide'=>$tree('c:ide'),'cargo'=>$tree('c:infCTeNorm/c:infCarga')]
         ]);
         $doc['issuer']=$tree('c:emit');$doc['issuer']['enderEmit']=$doc['issuer']['enderEmit']??[];
+        $doc['operation']['destinationAddress']=$tree('c:dest/c:enderDest');
         if($xp->query('c:ide/c:toma3|c:ide/c:toma4',$inf)->length>1)throw new \InvalidArgumentException('CT-e com tomadores ambíguos ou duplicados.');
         $payer=$get('c:ide/c:toma3/c:toma')??$get('c:ide/c:toma4/c:toma');
         $parties=['0'=>['rem','enderReme'],'1'=>['exped','enderExped'],'2'=>['receb','enderReceb'],'3'=>['dest','enderDest'],'4'=>['ide/c:toma4','enderToma']];

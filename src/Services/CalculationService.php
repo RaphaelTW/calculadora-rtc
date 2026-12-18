@@ -55,8 +55,27 @@ final class CalculationService {
         return $errors;
     }
     public function calculate(array $doc,?string $only=null): array {
-        $d=Document::normalize($doc);$reg=$d['operation']['regime'];$op=$d['operation'];
+        $d=Document::normalize($doc);
+        $originalOperation=$d['operation'];
         if($only!==null)$d['items']=array_values(array_filter($d['items'],fn($i)=>(string)$i['number']===$only));
+        $hasItemIncidence=$d['operation']['regime']==='regular'&&array_filter($d['items'],fn($i)=>isset($i['batchIncidence']));
+        if($hasItemIncidence){
+            if($only===null&&count($d['items'])>1){
+                // The official contract has one incidence location per request.
+                foreach($d['items'] as $item){
+                    $issues=self::issues(self::withItemIncidence($d,$item));
+                    if($issues)throw new \InvalidArgumentException(implode("\n",$issues));
+                }
+                $combined=null;
+                foreach($d['items'] as $item){
+                    $latest=$this->calculate($doc,(string)$item['number']);
+                    $combined=self::retainIndividualResults($doc,$latest,$combined);
+                }
+                return $combined;
+            }
+            $d=self::withItemIncidence($d,$d['items'][0]);
+        }
+        $reg=$d['operation']['regime'];$op=$d['operation'];
         $issues=self::issues($d);
         if($issues)throw new \InvalidArgumentException(implode("\n",$issues));
         $client=$this->client??($reg==='regular'?new RtcRegularClient():new RtcSimplesNacionalClient());
@@ -82,7 +101,9 @@ final class CalculationService {
             $it['values']=self::values($obj,$reg);
             $it['comparison']=self::compare($it,$reg,(string)$op['model']);
         }unset($it);
-        $result=['document'=>$d,'payload'=>$payload,'response'=>$response,'trace'=>$trace,'engine'=>$version,'processedAt'=>date(DATE_ATOM),'fingerprint'=>Document::fingerprint($doc),'partialSelection'=>$only!==null,'totals'=>self::totals($d,$reg),'officialTotals'=>$response['total']??null];
+        $d['operation']=$originalOperation;
+        $result=['document'=>$d,'payload'=>$payload,'response'=>$response,'trace'=>$trace,'engine'=>$version,'processedAt'=>date(DATE_ATOM),'fingerprint'=>Document::fingerprint($doc),'partialSelection'=>$only!==null||(bool)$hasItemIncidence,'totals'=>self::totals($d,$reg),'officialTotals'=>$response['total']??null];
+        if($hasItemIncidence)$result['combinedIndividualResults']=true;
         $result['warnings']=[];
         if((string)$op['model']==='97'){
             foreach($d['items'] as $item)foreach($item['result']['erros']??[] as $error)if(($error['code']??'')==='REG-029'){$result['warnings'][]='CT-e Simplificado: o catálogo do motor não vincula esta classificação ao tipo 97. O documento foi importado, mas o cálculo não foi confirmado. Não substitua o tipo por CT-e comum.';break 2;}
@@ -96,6 +117,16 @@ final class CalculationService {
         foreach($d['items'] as $it)if(isset($it['result']['tribCalc']['IS']['pISEspec']))$result['warnings'][]='Item '.$it['number'].': resposta contém pISEspec legado. A exportação usa adRemIS, conforme o contrato e o XSD, somente se os dois valores forem equivalentes. A resposta original é preservada.';
         if($only!==null)$result['warnings'][]='Cálculo individual: o consolidado corresponde somente ao item selecionado.';
         return $result;
+    }
+    private static function withItemIncidence(array $document,array $item):array {
+        $document['items']=[$item];
+        if(isset($item['batchIncidence'])){
+            $local=$item['batchIncidence'];
+            $document['operation']['incidenceUf']=$local['uf'];
+            $document['operation']['incidenceMunicipality']=$local['city'];
+            $document['operation']['incidenceConfirmed']=$local['confirmed'];
+        }
+        return $document;
     }
     public static function retainIndividualResults(array $document,array $latest,?array $previous): array {
         $fingerprint=Document::fingerprint($document);
@@ -127,7 +158,9 @@ final class CalculationService {
         $latest['combinedIndividualResults']=true;
         // Raw payload/response and officialTotals still describe the most recent request only.
         // Each retained item points to its original execution, without synthesizing an official response.
-        $latest['warnings']=['Cálculos individuais preservados para os dados atuais. O total soma os itens calculados; para grupos XML e minuta, use Calcular todos.'];
+        $latest['warnings']=array_filter($merged['items'],fn($item)=>isset($item['batchIncidence']))
+            ?['Os totais somam apenas os itens calculados. A incidência por item está registrada nas execuções oficiais. Use uma exportação de simulação.']
+            :['Cálculos individuais preservados para os dados atuais. O total soma os itens calculados; para grupos XML e minuta, use Calcular todos.'];
         foreach($latest['executions'] as $execution)foreach($execution['nfseValidation']['items']??[] as $validation)if(isset($validation['warning']))$latest['warnings'][]=$validation['warning'];
         foreach($latest['executions'] as $execution)if(isset($execution['trace']['headers']['x-warning-dados-simulados']))$latest['warnings'][]='Uma execução preservada contém aviso de dados simulados do motor oficial.';
         foreach($merged['items'] as $item){

@@ -25,6 +25,13 @@ final class NfseImportService {
         $doc['issuer']=$tree('s:emit',$inf)?:$tree('s:prest',$dps);$doc['recipient']=$tree('s:toma',$dps);
         if(isset($doc['issuer']['enderNac']))$doc['issuer']['enderEmit']=$doc['issuer']['enderNac'];
         if(isset($doc['recipient']['end']['endNac']))$doc['recipient']['enderDest']=$doc['recipient']['end']['endNac'];
+        $destination=$tree('s:dest',$dps)?:$tree('s:IBSCBS/s:dest',$dps);
+        $sameRecipient=($get('s:indDest',$dps)??$get('s:IBSCBS/s:indDest',$dps))==='0';
+        $doc['operation']['destinationAddress']=$destination?($destination['end']['endNac']??[]):($sameRecipient?($doc['recipient']['enderDest']??[]):[]);
+        $address=&$doc['operation']['destinationAddress'];
+        if(!isset($address['UF'])&&($uf=Document::ufFromMunicipality($address['cMun']??null))!==null)$address['UF']=$uf;
+        unset($address);
+        if(!isset($doc['issuer']['enderEmit']['UF'])&&($uf=Document::ufFromMunicipality($doc['issuer']['enderEmit']['cMun']??null))!==null)$doc['issuer']['enderEmit']['UF']=$uf;
         $original=$tree('s:IBSCBS',$inf);
         $item=['number'=>'1','code'=>$get('s:serv/s:cServ/s:cTribNac',$dps),'cTribNac'=>$get('s:serv/s:cServ/s:cTribNac',$dps),
             'description'=>$get('s:serv/s:cServ/s:xDescServ',$dps),'nbs'=>$get('s:serv/s:cServ/s:cNBS',$dps),'cIndOp'=>$get('s:IBSCBS/s:cIndOp',$dps),

@@ -49,6 +49,8 @@ try {
     if($action==='batch-confirm'){Rtc\Services\XmlBatch::confirm($input['id']??'',documentInput($input));respond(Rtc\Services\XmlBatch::restore());}
     if($action==='batch-calculate')respond(Rtc\Services\XmlBatch::calculate($input['id']??''));
     if($action==='batch-save')respond(Rtc\Services\XmlBatch::saveHistory($input['id']??''));
+    if($action==='batch-item-incidence')respond(Rtc\Services\XmlBatch::editIncidence($input['id']??'',(string)($input['item']??''),$input));
+    if($action==='batch-document-incidence')respond(Rtc\Services\XmlBatch::editIncidence($input['id']??'',null,$input));
     if($action==='batch-item'){if(($input['action']??'')==='calculate')respond(Rtc\Services\XmlBatch::calculate($input['id']??'',(string)($input['item']??'')));respond(Rtc\Services\XmlBatch::changeItem($input['id']??'',(string)($input['item']??''),$input['action']??''));}
     if($action==='batch-draft'){Rtc\Services\XmlBatch::confirm($input['id']??'',documentInput($input),false);respond(Rtc\Services\XmlBatch::restore());}
     if(in_array($action,['batch-download-xml','download-original-xml'],true)){

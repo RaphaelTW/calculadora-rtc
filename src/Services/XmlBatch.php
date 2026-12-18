@@ -36,13 +36,21 @@ final class XmlBatch {
         return ['id'=>$r['id'],'name'=>$r['name'],'model'=>$d['operation']['model'],'number'=>$d['operation']['number']??'','issuer'=>$d['issuer']['xNome']??'','recipientName'=>$d['recipient']['xNome']??'','addresses'=>self::addresses($r['source']),'items'=>count($d['items']),'regime'=>$d['operation']['regime'],'ready'=>$r['reviewed']===Document::fingerprint($d),'complete'=>$r['calculation']['totals']['complete']??false,'totals'=>$r['calculation']['totals']??null,'warnings'=>$r['calculation']['warnings']??[],'historyId'=>$r['calculation']['historyId']??null,'duplicates'=>$historyDuplicates+$batchDuplicates,'historyDuplicates'=>$historyDuplicates,'batchDuplicates'=>$batchDuplicates,'warning'=>$historyCounts===null?($historyWarning??$r['warning']):null];
     }
     private static function addresses(array $doc):array {
-        $out=[];foreach(['issuer'=>'enderEmit','recipient'=>'enderDest'] as $key=>$tag){$a=$doc[$key][$tag]??[];if(is_array($a)&&preg_match('/^[A-Z]{2}$/D',$a['UF']??'')&&preg_match('/^\d{7}$/D',(string)($a['cMun']??'')))$out[$key]=['uf'=>$a['UF'],'city'=>(string)$a['cMun'],'name'=>$a['xMun']??''];}return $out;
+        $out=[];
+        foreach(['issuer'=>$doc['issuer']['enderEmit']??[],'recipient'=>Document::destinationAddress($doc)] as $key=>$address){
+            $city=$address['cMun']??'';
+            if(!is_string($city)||!preg_match('/^\d{7}$/D',$city))continue;
+            $expectedUf=Document::ufFromMunicipality($city);
+            $uf=$address['UF']??($doc['operation']['model']==='91'?$expectedUf:null);
+            if($expectedUf!==null&&$uf===$expectedUf)$out[$key]=['uf'=>$uf,'city'=>$city,'name'=>$address['xMun']??''];
+        }
+        return $out;
     }
     private static function groupDocument(array $r,array $filter):array {
         if(!in_array($filter['source']??'', ['issuer','recipient'],true))throw new \InvalidArgumentException('Escolha emitente ou destinatário.');
         $a=self::addresses($r['source'])[$filter['source']]??null;
         if(!$a||($filter['model']??'')!==$r['document']['operation']['model']||($filter['uf']??'')!==$a['uf']||($filter['city']??'')!==$a['city']||!empty($r['calculation']['totals']['complete']))throw new \InvalidArgumentException('Documento não corresponde ao grupo pendente selecionado.');
-        $d=$r['document'];$d['operation']['incidenceUf']=$a['uf'];$d['operation']['incidenceMunicipality']=$a['city'];$d['operation']['incidenceConfirmed']=true;
+        $d=$r['document'];$d['operation']['batchIncidenceSource']=$filter['source'];$d['operation']['incidenceUf']=$a['uf'];$d['operation']['incidenceMunicipality']=$a['city'];$d['operation']['incidenceConfirmed']=true;
         foreach(['nfseContextConfirmed','cteContextConfirmed','bpeContextConfirmed','nf3eContextConfirmed'] as $key)$d['operation'][$key]=true;
         foreach($d['items'] as &$item)$item['classificationState']=preg_match('/^\d{6}$/D',$item['cClassTrib']??'')&&($d['operation']['regime']==='simples'||preg_match('/^\d{3}$/D',$item['cst']??''))?'confirmada':'pendente';unset($item);return $d;
     }
@@ -90,20 +98,101 @@ final class XmlBatch {
         if($item!==null)$result=CalculationService::retainIndividualResults($r['document'],$result,$r['calculation']);
         $resultBytes=strlen(Json::encode($result));foreach($_SESSION['xmlBatch'] as $other)if($other['id']!==$id)$resultBytes+=$other['resultBytes']??0;if($resultBytes>16777216)throw new \RuntimeException('O resultado do lote excede o limite de memória. Processe menos documentos.');
         $r['everCalculated']=($r['everCalculated']??false)||!empty($result['totals']['complete']);
+        if(!empty($result['totals']['complete']))unset($r['generalEdited']);
         $r['calculation']=$result;$r['resultBytes']=strlen(Json::encode($result));$_SESSION['xmlBatch'][$id]=$r;return self::summary($r);
     }
     public static function details(string $id):array {return self::record($id)['calculation']??throw new \InvalidArgumentException('Documento ainda não calculado.');}
     public static function selected(array $ids):array {
         if(!array_is_list($ids)||!$ids||count($ids)>self::MAX_FILES)throw new \InvalidArgumentException('Selecione de 1 a 100 documentos calculados.');
-        $out=[];foreach(array_unique($ids,SORT_REGULAR) as $id){if(!is_string($id))throw new \InvalidArgumentException('Identificador inválido.');$r=self::record($id);if(empty($r['calculation']['totals']['complete'])&&empty($r['everCalculated']))throw new \InvalidArgumentException('A conferência conjunta aceita somente documentos já calculados.');$out[]=['id'=>$id,'name'=>$r['name'],'calculation'=>$r['calculation']??['document'=>$r['document'],'totals'=>['complete'=>false,'items'=>count($r['document']['items']),'calculated'=>0]]];}return $out;
+        $out=[];foreach(array_unique($ids,SORT_REGULAR) as $id){if(!is_string($id))throw new \InvalidArgumentException('Identificador inválido.');$r=self::record($id);if(empty($r['calculation']['totals']['complete'])&&empty($r['everCalculated']))throw new \InvalidArgumentException('A conferência conjunta aceita somente documentos já calculados.');$out[]=['id'=>$id,'name'=>$r['name'],'addresses'=>self::addresses($r['source']),'generalEdited'=>$r['generalEdited']??false,'calculation'=>$r['calculation']??['document'=>$r['document'],'totals'=>['complete'=>false,'items'=>count($r['document']['items']),'calculated'=>0]]];}return $out;
     }
     public static function changeItem(string $id,string $number,string $action):array {
         $r=self::record($id);if(empty($r['everCalculated'])&&empty($r['calculation']['totals']['complete']))throw new \InvalidArgumentException('Calcule o documento antes da conferência conjunta.');
         if(!in_array($action,['duplicate','delete'],true))throw new \InvalidArgumentException('Ação inválida.');
         $d=$r['document'];$index=null;foreach($d['items'] as $i=>$it)if((string)$it['number']===$number)$index=$i;if($index===null)throw new \InvalidArgumentException('Item não encontrado.');
-        if($action==='duplicate'){if(in_array($d['operation']['model'],['57','63','91','97'],true))throw new \InvalidArgumentException('Duplicação de prestações importadas indisponível neste documento.');$used=array_map('strval',array_column($d['items'],'number'));$next=1;while(in_array((string)$next,$used,true))$next++;$copy=$d['items'][$index];$copy['number']=(string)$next;$copy['classificationState']='pendente';unset($copy['originalTaxes']);$d['items'][]=$copy;}else array_splice($d['items'],$index,1);
+        if($action==='duplicate'){
+            if(in_array($d['operation']['model'],['57','63','91','97'],true))
+                throw new \InvalidArgumentException('Duplicação de prestações importadas indisponível neste documento.');
+            $used=array_map('strval',array_merge(array_column($d['items'],'number'),array_column($r['source']['items'],'number')));
+            $next=1;
+            while(in_array((string)$next,$used,true))$next++;
+            $copy=$d['items'][$index];
+            $copy['number']=(string)$next;
+            $copy['classificationState']='pendente';
+            $copy['batchCopy']=true;
+            unset($copy['originalTaxes'],$copy['batchIncidence']);
+            array_splice($d['items'],$index+1,0,[$copy]);
+        }else{
+            array_splice($d['items'],$index,1);
+        }
         $d=Document::normalize($d);$count=count($d['items']);$bytes=strlen(Json::encode($d));foreach($_SESSION['xmlBatch'] as $other)if($other['id']!==$id){$count+=count($other['document']['items']);$bytes+=$other['documentBytes'];}if($count>self::MAX_ITEMS||$bytes>8388608)throw new \InvalidArgumentException('Alteração excede os limites do lote.');
-        $r['everCalculated']=true;$r['document']=$d;$r['documentBytes']=strlen(Json::encode($d));$r['reviewed']=CalculationService::issues($d)?null:Document::fingerprint($d);$r['calculation']=null;$r['resultBytes']=0;$_SESSION['xmlBatch'][$id]=$r;return self::summary($r);
+        $r['everCalculated']=true;$r['document']=$d;$r['documentBytes']=strlen(Json::encode($d));$r['reviewed']=CalculationService::issues($d)?null:Document::fingerprint($d);$r['calculation']=$action==='duplicate'?self::preserveUnchangedItems($r['calculation'],$d):null;$r['resultBytes']=$r['calculation']?strlen(Json::encode($r['calculation'])):0;$_SESSION['xmlBatch'][$id]=$r;return self::summary($r);
+    }
+    public static function editIncidence(string $id,?string $number,array $input):array {
+        $r=self::record($id);
+        if(empty($r['everCalculated'])&&empty($r['calculation']['totals']['complete']))throw new \InvalidArgumentException('Calcule o documento antes da conferência conjunta.');
+        $d=$r['document'];
+        if($number===null){
+            if(count($d['items'])<2)throw new \InvalidArgumentException('A edição geral exige dois ou mais itens.');
+            $indices=array_keys($d['items']);
+        }else{
+            $index=array_search($number,array_map('strval',array_column($d['items'],'number')),true);
+            if($index===false)throw new \InvalidArgumentException('Item não encontrado.');
+            $indices=[$index];
+        }
+        $local=null;
+        if($d['operation']['regime']==='regular'){
+            $local=$input['incidence']??null;
+            if(!is_array($local)||($local['confirmed']??false)!==true)throw new \InvalidArgumentException('Confirme o local de incidência.');
+            $source=$local['source']??null;
+            $uf=$local['uf']??null;
+            $city=$local['city']??null;
+            if(!is_string($uf)||$uf!==Document::ufFromMunicipality($city))throw new \InvalidArgumentException('Informe UF e município IBGE compatíveis.');
+            if($source!=='manual'&&(!in_array($source,['issuer','recipient'],true)||!isset(self::addresses($r['source'])[$source])))throw new \InvalidArgumentException('O endereço selecionado não está disponível no XML.');
+            if($number===null){
+                $d['operation']['batchIncidenceSource']=$source;
+                $d['operation']['incidenceUf']=$uf;
+                $d['operation']['incidenceMunicipality']=$city;
+                $d['operation']['incidenceConfirmed']=true;
+            }
+        }
+        foreach($indices as $index){
+            if($local!==null){
+                if($number===null)unset($d['items'][$index]['batchIncidence']);
+                else $d['items'][$index]['batchIncidence']=$local;
+            }
+            if(($input['confirmClassification']??false)===true)$d['items'][$index]['classificationState']='confirmada';
+        }
+        $d=Document::normalize($d);
+        if($d===$r['document'])return self::summary($r);
+        $bytes=strlen(Json::encode($d));
+        $total=$bytes;
+        foreach($_SESSION['xmlBatch'] as $other)if($other['id']!==$id)$total+=$other['documentBytes'];
+        if($total>8388608)throw new \InvalidArgumentException('Alteração excede os limites do lote.');
+        $r['document']=$d;
+        $r['documentBytes']=$bytes;
+        $r['everCalculated']=true;
+        $r['reviewed']=CalculationService::issues($d)?null:Document::fingerprint($d);
+        if($number===null)$r['generalEdited']=true;
+        $r['calculation']=$number===null?null:self::preserveUnchangedItems($r['calculation'],$d);
+        $r['resultBytes']=$r['calculation']?strlen(Json::encode($r['calculation'])):0;
+        if($r['resultBytes']>16777216)throw new \RuntimeException('O resultado do lote excede o limite de memória.');
+        $_SESSION['xmlBatch'][$id]=$r;
+        return self::summary($r);
+    }
+    private static function preserveUnchangedItems(?array $previous,array $document):?array {
+        if(!$previous)return null;
+        $unchanged=array_column($document['items'],null,'number');
+        $original=array_column(Document::normalize($previous['document'])['items'],null,'number');
+        $previous['document']['items']=array_values(array_filter($previous['document']['items'],fn($item)=>
+            isset($unchanged[$item['number']],$original[$item['number']])&&$unchanged[$item['number']]===$original[$item['number']]));
+        if(!$previous['document']['items'])return null;
+        $previous['fingerprint']=Document::fingerprint($document);
+        $latest=$previous;
+        unset($latest['historyId']);
+        $latest['document']['items']=[];
+        $latest['partialSelection']=true;
+        return CalculationService::retainIndividualResults($document,$latest,$previous);
     }
     public static function saveHistory(string $id):array {
         $r=self::record($id);$result=$r['calculation'];if(empty($result['totals']['complete']))throw new \InvalidArgumentException('Calcule todos os itens antes de salvar no histórico.');

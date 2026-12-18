@@ -1,3 +1,3 @@
 <?php
 declare(strict_types=1);
-return '0.14.2';
+return '0.15.0';

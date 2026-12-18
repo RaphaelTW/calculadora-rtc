@@ -253,7 +253,7 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 :root[data-appearance=contrast] #batch-processing-dialog{border:2px solid var(--border)}
 
 .batch-group-fields{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
-.batch-group-fields .field-label .required-mark{display:inline}
+.batch-group-fields .field-label .required-mark,#batch-incidence-fields .field-label .required-mark{display:inline;white-space:nowrap}
 @media(max-width:1100px){.batch-group-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.batch-group-fields{grid-template-columns:minmax(0,1fr)}}
 
@@ -339,3 +339,5 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 @media(max-width:760px){.dashboard-hero{padding:18px}.dashboard-hero h2{font-size:21px}.dashboard-hero-icon{width:42px;height:42px}.dashboard-overview{padding:15px}.dashboard-layout{grid-template-columns:1fr;gap:14px}.dashboard-workflow{padding:15px}.dashboard-stat{padding:0 10px}.dashboard-stat strong{font-size:22px}}
 :root[data-appearance=dark] .dashboard-hero .p-button{color:#fff}
 .dashboard-row-icon{background:currentColor;padding:0;width:24px;height:24px;margin:5px;color:var(--teal)}
+
+.batch-item-incidence{display:block;color:var(--muted);font-size:inherit}
