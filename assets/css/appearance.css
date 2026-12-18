@@ -34,7 +34,7 @@ header{min-height:76px;height:auto;padding-block:10px}
 .light{background:var(--surface);color:var(--ink)}.dropzone.drag{background:var(--surface-accent)}
 #message{background:var(--positive-bg);color:var(--positive-text);border-color:var(--border)}#message.error{background:var(--negative-bg);color:var(--negative-text);border-color:var(--negative-text)}
 :root[data-appearance=contrast] .paper{background:#000;color:#fff;border:2px solid #fff}:root[data-appearance=contrast] .paper strong{background:#ffe600;color:#000;border-color:#fff}
-:root[data-appearance=contrast] nav a.active{box-shadow:inset 3px 0 #ffe600}:root[data-appearance=contrast] .sidebar-bottom small{color:#fff}
+:root[data-appearance=contrast] nav a.active{box-shadow:inset 3px 0 #ffe600}
 .required-mark{color:#b42318;font-weight:700}:root[data-appearance=dark] .required-mark{color:#ff9b91}:root[data-appearance=contrast] .required-mark{color:#ffe600}
 .app-header{position:sticky;top:0;z-index:10;justify-content:space-between;gap:16px;flex-wrap:wrap}.header-location{display:flex;align-items:center;gap:12px;flex:1 1 180px;min-width:0}.header-page-title{font-size:13px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
 .header-tools{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap;min-width:0}.header-tools .connections{margin-left:0;flex:0 1 auto;justify-content:flex-end}
@@ -160,6 +160,9 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 .brand-logo{display:block;width:100%;max-width:190px;height:auto}
 .brand-logo{max-width:150px}
 .sidebar-bottom{padding-top:16px}.sidebar-environment{display:flex;align-items:center;gap:7px;font-size:11px}.sidebar-environment .local-dot{margin:0}.sidebar-bottom small{margin:5px 0 12px}.sidebar-versions{margin:0;display:grid;gap:5px;font-size:10px}.sidebar-versions>div{display:flex;justify-content:space-between;gap:8px}.sidebar-versions dt{font-weight:400;color:#a8c2cc}.sidebar-versions dd{margin:0;text-align:right;color:#e5f1f3;overflow-wrap:anywhere}.sidebar-versions dd span{color:#a8c2cc}
+:root[data-appearance=contrast] .sidebar-bottom{color:var(--ink);border-top-color:var(--border)}
+:root[data-appearance=contrast] .sidebar-versions :is(dt,dd,dd span){color:inherit}
+:root[data-appearance=contrast] .sidebar-environment .local-dot{background:var(--teal)}
 /* Aproxima a marca e a navegação do topo da barra lateral. */
 #sidebar{padding-top:20px}
 #sidebar nav{margin-top:18px}
