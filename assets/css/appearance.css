@@ -239,7 +239,7 @@ td.description{max-width:none}
 
 /* Componentes Puppertino locais, adaptados aos temas da calculadora. */
 #page-calculator,#page-batch{--p-control-accent:var(--teal);--p-text-primary:var(--ink);--p-text-secondary:var(--muted);--p-fill-secondary:var(--surface-soft);--p-control-background:var(--surface)}
-#page-calculator:is(:has(#batch-review-banner:not([hidden])),:has(#input-xml:not([hidden])))
+#page-calculator:is(:has(#batch-review-actions:not([hidden])),:has(#input-xml:not([hidden])))
  :is(#add-item,#bulk-classification,#validate-document,#review-before-calculation,#recalculate){display:none}
 .operation-incidence-fields{grid-column:1/-1;align-items:start}
 @media(min-width:761px){
@@ -255,14 +255,15 @@ td.description{max-width:none}
 .rtc-import-switch a{display:inline-flex;align-items:center;padding:10px 0;border-bottom:2px solid transparent;color:var(--muted);font-size:12px;text-decoration:none}.rtc-import-switch a[aria-current=page]{border-color:var(--teal);color:var(--teal);font-weight:600}.rtc-import-switch a:hover{color:var(--teal)}
 .batch-dropzone{position:relative;max-width:650px;margin:auto;min-height:160px;border:2px dashed var(--teal);background:var(--surface-accent);transition:background .15s}
 .batch-dropzone.drag,.batch-dropzone:focus-within,.batch-dropzone:hover{background:var(--surface-soft);outline:3px solid var(--teal);outline-offset:3px}
-.batch-review-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px}.batch-review-banner>div{display:flex;flex-wrap:wrap;gap:8px}
+.products-panel .panel-title:has(.batch-review-actions:not([hidden])){flex-wrap:wrap}
+.batch-review-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
 .batch-progress-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0;font-size:12px;color:var(--muted)}
 #batch-progress{width:100%;height:8px;accent-color:var(--teal);margin-bottom:14px}
 .batch-table{min-width:850px}.batch-table small{display:block;white-space:normal;overflow-wrap:anywhere;font-size:10px;color:var(--muted);margin-top:4px;max-width:260px}.batch-table strong{white-space:normal;overflow-wrap:anywhere}.batch-table td{padding:13px 10px;color:var(--ink);background:var(--surface)}.batch-table th{color:var(--muted);background:var(--surface-soft);cursor:default}
 .batch-row-actions{display:flex;flex-wrap:wrap;gap:5px}.batch-session-note{font-size:11px;margin-top:18px;margin-bottom:0}
 #page-batch .p-button-destructive{color:var(--negative-text);background:var(--negative-bg);border:1px solid var(--negative-text)}
 :root[data-appearance=contrast] #page-batch .p-button-destructive{border-style:dashed}
-@media(max-width:760px){.rtc-import-switch{width:100%}.rtc-import-switch>*{flex:0 1 auto}.rtc-import-switch{gap:18px}.rtc-import-switch a{font-size:11px}.batch-review-banner .p-button,#page-batch .p-button,#page-calculator .p-button{min-height:44px}.batch-dropzone{padding:18px 12px}.batch-progress-row{flex-wrap:wrap}}
+@media(max-width:760px){.rtc-import-switch{width:100%}.rtc-import-switch>*{flex:0 1 auto}.rtc-import-switch{gap:18px}.rtc-import-switch a{font-size:11px}.batch-review-actions .p-button,#page-batch .p-button,#page-calculator .p-button{min-height:44px}.batch-dropzone{padding:18px 12px}.batch-progress-row{flex-wrap:wrap}}
 #page-calculator .panel.p-card,#page-batch .panel.p-card{margin:0 0 22px;padding:25px}
 @media(max-width:760px){#page-calculator .panel.p-card,#page-batch .panel.p-card{padding:18px}}
 

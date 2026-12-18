@@ -8,7 +8,7 @@ const RtcBatch=(()=>{
   for(const el of $$('#page-calculator .button, #page-batch .button')){el.classList.add('p-button','p-button-touch');if(el.classList.contains('primary'))el.classList.add('p-button-primary');else if(!el.classList.contains('p-button-destructive'))el.classList.add('p-button-default');}
  }
  function syncReview(){
-  $('#batch-review-banner').hidden=!state.batchId;$('#single-import-panel').hidden=!!state.batchId;decorate();
+  $('#batch-review-actions').hidden=!state.batchId;$('#single-import-panel').hidden=!!state.batchId;decorate();
  }
  function row(record){
   const label=historyModelLabels[record.model]||'Documento',status=record.complete?'Calculado':record.totals?(record.totals.calculated?'Parcial':'Não calculado'):record.ready?'Conferido':'A conferir';
