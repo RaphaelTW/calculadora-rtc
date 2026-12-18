@@ -173,3 +173,5 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - 18/12/2026 — Manual de incidência acessível na Visão geral e na barra lateral. O seletor **Usar endereço do** na conferência individual permite copiar **Emitente**, copiar **Destinatário** quando disponível ou selecionar **Manual**. O CT-e usa o grupo do destinatário nessa opção e mantém o tomador no contexto do cálculo. Importações antigas sem o endereço separado podem ser conferidas manualmente ou reimportadas.
 
 - 18/12/2026 — Colunas de descrição exibem até 44 caracteres, com reticências e texto completo ao passar o mouse. As tabelas da calculadora, revisão, lote e histórico compartilham a cópia da descrição inteira por clique ou teclado.
+
+- 18/12/2026 — Removida da barra lateral a frase sobre armazenamento na máquina.
