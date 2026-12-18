@@ -82,3 +82,5 @@ Guias de escopo: [HISTORICO.md](HISTORICO.md), [CTE_SIMPLIFICADO.md](CTE_SIMPLIF
 - 18/12/2026 — O Edge confirmou o brilho da seleção nos temas claro e escuro, o contorno no modo Contraste, as cores distintas de hover e seleção e a rolagem do menu mobile. Axe sem violações detectadas na barra lateral. O teste da barra lateral verifica que os ícones das opções são distintos.
 
 - 18/12/2026 — O Edge verificou as cores do rodapé da barra lateral no modo Contraste em desktop e mobile, incluindo rótulos, versões, divisor e indicador. Axe sem violações detectadas na barra lateral.
+
+- 18/12/2026 — Simplificação das ações gerais na importação individual de XML. As suítes JavaScript de frontend, revisão e lote passaram, e o CSS atualizado foi servido pelo XAMPP.
