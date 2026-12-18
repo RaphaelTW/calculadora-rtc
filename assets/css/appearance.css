@@ -71,14 +71,44 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 @media(forced-colors:active){html,*{scrollbar-color:auto}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:Canvas}*::-webkit-scrollbar-thumb{background-color:ButtonText;border-color:Canvas}.back-to-top{background:ButtonFace;color:ButtonText!important;border-color:ButtonText}}
 
 /* Puppertino touch sidebar, com as cores dos temas da aplicação. */
-#sidebar .p-sidebar-touch{width:100%;min-height:0;height:auto;padding:0;background:transparent;flex:0 1 auto}
-#sidebar .p-sidebar-row{min-height:44px;width:100%;margin:4px 0;padding:10px 14px;border-radius:22px;color:#d4e6e9;gap:13px;font-size:12px;box-shadow:none}
-#sidebar .p-sidebar-row:hover,#sidebar .p-sidebar-row[aria-current="page"]{background:var(--nav-soft);color:#fff}
-#sidebar .p-sidebar-icon{position:static;width:20px;height:20px;margin:0;flex:0 0 20px;color:#8cd5c8}
-#sidebar .p-sidebar-row:focus-visible{outline:3px solid #65c7b9;outline-offset:-3px}
-:root[data-appearance="contrast"] #sidebar .p-sidebar-row{color:#fff}
-:root[data-appearance="contrast"] #sidebar .p-sidebar-row[aria-current="page"]{outline:2px solid #ffe600}
-:root[data-appearance="contrast"] #sidebar .p-sidebar-icon{color:#ffe600}
+#sidebar{
+ --menu-group:#163744;--menu-line:#ffffff22;--menu-text:#edf8fb;--menu-hover:#285061;
+ --menu-selected:#ace5db;--menu-selected-text:#102d31;--menu-icon-bg:#2a655e;--menu-icon:#fff;
+}
+:root[data-appearance=dark] #sidebar{--menu-group:#172631;--menu-hover:#30475a;--menu-selected:#78d8ca;--menu-icon-bg:#24524f}
+:root[data-appearance=contrast] #sidebar{
+ --menu-group:#000;--menu-line:#fff;--menu-text:#fff;--menu-hover:#333;
+ --menu-selected:#ffe600;--menu-selected-text:#000;--menu-icon-bg:#000;--menu-icon:#fff;
+}
+#sidebar .p-sidebar-touch{
+ width:100%;min-height:0;height:auto;padding:5px;flex:0 1 auto;overflow:auto;
+ border:1px solid var(--menu-line);border-radius:16px;background:var(--menu-group);
+}
+#sidebar .p-sidebar-row{
+ min-height:44px;width:100%;margin:2px 0;padding:6px 9px;gap:9px;border-radius:11px;
+ color:var(--menu-text);font-size:12px;line-height:1.25;box-shadow:none;background:transparent;
+}
+#sidebar .p-sidebar-row .p-sidebar-icon{
+ position:static;display:grid;place-items:center;width:28px;height:28px;margin:0;flex:0 0 28px;
+ border-radius:8px;color:var(--menu-icon);background:var(--menu-icon-bg);
+ -webkit-mask:none;mask:none;
+}
+#sidebar .p-sidebar-icon::before{
+ content:'';width:17px;height:17px;background:currentColor;
+ -webkit-mask:var(--rtc-icon) center/contain no-repeat;mask:var(--rtc-icon) center/contain no-repeat;
+}
+#sidebar .p-sidebar-row:is([data-page=dashboard],[data-page=calculator]){--menu-icon-bg:#28669b}
+#sidebar .p-sidebar-row:is([data-page=calchistory],[data-page=history]){--menu-icon-bg:#85612b}
+#sidebar .p-sidebar-row:is([data-page=manual],[data-page=catalog]){--menu-icon-bg:#695286}
+#sidebar .p-sidebar-row[data-page=settings]{--menu-icon-bg:#506678}
+:root[data-appearance=contrast] #sidebar .p-sidebar-icon{background:#000;border:1px solid currentColor}
+@media(hover:hover){#sidebar .p-sidebar-row:not([aria-current=page]):hover{background:var(--menu-hover)}}
+#sidebar .p-sidebar-row[aria-current=page]{background:var(--menu-selected);color:var(--menu-selected-text);font-weight:700}
+#sidebar .p-sidebar-row[aria-current=page]::after{
+ content:'';width:13px;height:13px;flex:0 0 13px;margin-left:auto;background:currentColor;
+ -webkit-mask:url('../vendor/icons/check.svg') center/contain no-repeat;mask:url('../vendor/icons/check.svg') center/contain no-repeat;
+}
+#sidebar .p-sidebar-row:focus-visible{outline-offset:-3px}
 
 /* Histórico: cartões inspirados em listas agrupadas do iOS. */
 #page-calchistory #persistent-history-output{background:transparent;border:0;box-shadow:none;padding:0}

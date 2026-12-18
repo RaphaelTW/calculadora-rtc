@@ -76,3 +76,5 @@ Guias de escopo: [HISTORICO.md](HISTORICO.md), [CTE_SIMPLIFICADO.md](CTE_SIMPLIF
 - 18/12/2026 — O limite de 44 caracteres afeta só a exibição das descrições. O texto completo foi conferido nos botões da calculadora, da revisão e dos detalhes do histórico no Edge, com área de transferência simulada. As suítes JavaScript cobriram a tabela compartilhada com a conferência do lote, a descrição com acento combinado e o escape de HTML.
 
 - 18/12/2026 — Rodapé da barra lateral renderizado sem a frase sobre armazenamento. Verificações de sintaxe PHP e navegação da barra lateral aprovadas.
+
+- 18/12/2026 — Menu lateral usa marca de seleção e `aria-current` para identificar a página aberta. O Edge confirmou cores distintas de hover e seleção nos três temas, rolagem e navegação em uma tela mobile de 360 px. O menu mobile usa um elemento que admite o papel de diálogo. Axe sem violações detectadas na barra lateral. [Componentes Puppertino](https://puppertino.com/docs/).

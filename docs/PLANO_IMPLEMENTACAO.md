@@ -175,3 +175,5 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - 18/12/2026 — Colunas de descrição exibem até 44 caracteres, com reticências e texto completo ao passar o mouse. As tabelas da calculadora, revisão, lote e histórico compartilham a cópia da descrição inteira por clique ou teclado.
 
 - 18/12/2026 — Removida da barra lateral a frase sobre armazenamento na máquina.
+
+- 18/12/2026 — Navegação lateral com linhas agrupadas do Puppertino, ícones em blocos arredondados e marca de seleção na página atual. O fundo de seleção se distingue do hover nos três temas.
