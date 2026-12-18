@@ -73,40 +73,36 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 /* Puppertino touch sidebar, com as cores dos temas da aplicação. */
 #sidebar{
  --menu-group:#163744;--menu-line:#ffffff22;--menu-text:#edf8fb;--menu-hover:#285061;
- --menu-selected:#ace5db;--menu-selected-text:#102d31;--menu-icon-bg:#2a655e;--menu-icon:#fff;
+ --menu-selected:#22434b;--menu-selected-line:#9aecdb66;--menu-icon:#a5ccc7;
+ --menu-glow-blue:#61a9f35c;--menu-glow-mint:#75e5c069;
 }
-:root[data-appearance=dark] #sidebar{--menu-group:#172631;--menu-hover:#30475a;--menu-selected:#78d8ca;--menu-icon-bg:#24524f}
+:root[data-appearance=dark] #sidebar{
+ --menu-group:#172631;--menu-hover:#30475a;--menu-selected:#1e3740;--menu-icon:#aabad0;
+ --menu-glow-blue:#6894de66;--menu-glow-mint:#5ed6bf59;
+}
 :root[data-appearance=contrast] #sidebar{
  --menu-group:#000;--menu-line:#fff;--menu-text:#fff;--menu-hover:#333;
- --menu-selected:#ffe600;--menu-selected-text:#000;--menu-icon-bg:#000;--menu-icon:#fff;
+ --menu-selected:#141414;--menu-selected-line:#ffe600;--menu-icon:#fff;
 }
 #sidebar .p-sidebar-touch{
  width:100%;min-height:0;height:auto;padding:5px;flex:0 1 auto;overflow:auto;
  border:1px solid var(--menu-line);border-radius:16px;background:var(--menu-group);
 }
 #sidebar .p-sidebar-row{
- min-height:44px;width:100%;margin:2px 0;padding:6px 9px;gap:9px;border-radius:11px;
+ min-height:44px;width:100%;margin:1px 0;padding:5px 9px;gap:9px;border-radius:11px;
  color:var(--menu-text);font-size:12px;line-height:1.25;box-shadow:none;background:transparent;
 }
 #sidebar .p-sidebar-row .p-sidebar-icon{
- position:static;display:grid;place-items:center;width:28px;height:28px;margin:0;flex:0 0 28px;
- border-radius:8px;color:var(--menu-icon);background:var(--menu-icon-bg);
- -webkit-mask:none;mask:none;
+ position:static;width:18px;height:18px;margin:0;flex:0 0 18px;color:var(--menu-icon);
 }
-#sidebar .p-sidebar-icon::before{
- content:'';width:17px;height:17px;background:currentColor;
- -webkit-mask:var(--rtc-icon) center/contain no-repeat;mask:var(--rtc-icon) center/contain no-repeat;
-}
-#sidebar .p-sidebar-row:is([data-page=dashboard],[data-page=calculator]){--menu-icon-bg:#28669b}
-#sidebar .p-sidebar-row:is([data-page=calchistory],[data-page=history]){--menu-icon-bg:#85612b}
-#sidebar .p-sidebar-row:is([data-page=manual],[data-page=catalog]){--menu-icon-bg:#695286}
-#sidebar .p-sidebar-row[data-page=settings]{--menu-icon-bg:#506678}
-:root[data-appearance=contrast] #sidebar .p-sidebar-icon{background:#000;border:1px solid currentColor}
 @media(hover:hover){#sidebar .p-sidebar-row:not([aria-current=page]):hover{background:var(--menu-hover)}}
-#sidebar .p-sidebar-row[aria-current=page]{background:var(--menu-selected);color:var(--menu-selected-text);font-weight:700}
-#sidebar .p-sidebar-row[aria-current=page]::after{
- content:'';width:13px;height:13px;flex:0 0 13px;margin-left:auto;background:currentColor;
- -webkit-mask:url('../vendor/icons/check.svg') center/contain no-repeat;mask:url('../vendor/icons/check.svg') center/contain no-repeat;
+#sidebar .p-sidebar-row[aria-current=page]{
+ position:relative;isolation:isolate;overflow:hidden;background:var(--menu-selected);
+ box-shadow:inset 0 0 0 1px var(--menu-selected-line);font-weight:700;
+}
+:root:not([data-appearance=contrast]) #sidebar .p-sidebar-row[aria-current=page]::before{
+ content:'';position:absolute;z-index:-1;inset:auto 8% -17px;height:30px;pointer-events:none;
+ background:linear-gradient(100deg,var(--menu-glow-blue),var(--menu-glow-mint));filter:blur(8px);
 }
 #sidebar .p-sidebar-row:focus-visible{outline-offset:-3px}
 

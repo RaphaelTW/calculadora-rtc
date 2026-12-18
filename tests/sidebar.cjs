@@ -17,4 +17,10 @@ media.matches=true;media.change();toggle.onclick();assert(classes.has('mobile-me
 events.hashchange();assert(!classes.has('mobile-menu-open'));
 console.log('OK menu mobile: botão fechar, fundo, navegação, Escape e troca de largura; recolhimento desktop preservado.');
 
+const sidebarMarkup=fs.readFileSync('index.php','utf8');
+const icons=[...sidebarMarkup.matchAll(/p-sidebar-icon rtc-icon (rtc-icon--[\w-]+)/g)].map(match=>match[1]);
+assert(icons.length>1);
+assert.equal(new Set(icons).size,icons.length);
+console.log('OK cada opção da barra lateral tem um ícone distinto.');
+
 const crypto=require("node:crypto"),pManifest=JSON.parse(fs.readFileSync("assets/vendor/puppertino/manifest.json","utf8"));for(const [name,sha] of Object.entries(pManifest.files))assert.equal(crypto.createHash("sha256").update(fs.readFileSync("assets/vendor/puppertino/"+name)).digest("hex"),sha);assert(fs.readFileSync("index.php","utf8").includes("p-sidebar p-sidebar-touch"));console.log("OK Puppertino 2.0.0 local e integridade conferida");

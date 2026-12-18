@@ -78,3 +78,5 @@ Guias de escopo: [HISTORICO.md](HISTORICO.md), [CTE_SIMPLIFICADO.md](CTE_SIMPLIF
 - 18/12/2026 — Rodapé da barra lateral renderizado sem a frase sobre armazenamento. Verificações de sintaxe PHP e navegação da barra lateral aprovadas.
 
 - 18/12/2026 — Menu lateral usa marca de seleção e `aria-current` para identificar a página aberta. O Edge confirmou cores distintas de hover e seleção nos três temas, rolagem e navegação em uma tela mobile de 360 px. O menu mobile usa um elemento que admite o papel de diálogo. Axe sem violações detectadas na barra lateral. [Componentes Puppertino](https://puppertino.com/docs/).
+
+- 18/12/2026 — O Edge confirmou o brilho da seleção nos temas claro e escuro, o contorno no modo Contraste, as cores distintas de hover e seleção e a rolagem do menu mobile. Axe sem violações detectadas na barra lateral. O teste da barra lateral verifica que os ícones das opções são distintos.

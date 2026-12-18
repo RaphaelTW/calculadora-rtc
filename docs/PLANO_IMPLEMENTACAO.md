@@ -177,3 +177,5 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - 18/12/2026 — Removida da barra lateral a frase sobre armazenamento na máquina.
 
 - 18/12/2026 — Navegação lateral com linhas agrupadas do Puppertino, ícones em blocos arredondados e marca de seleção na página atual. O fundo de seleção se distingue do hover nos três temas.
+
+- 18/12/2026 — Ajuste da barra lateral com ícones monocromáticos distintos, espaçamento compacto e borda ao redor do menu. A seleção usa brilho azul e verde nos temas claro e escuro e contorno amarelo no modo Contraste.
