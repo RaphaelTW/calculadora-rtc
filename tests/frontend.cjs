@@ -19,6 +19,22 @@ assert.equal(vm.runInContext('reviewFixture.items.every(i=>i.classificationState
 assert.equal(vm.runInContext('reviewAddresses(reviewFixture).length',sandbox),2);console.log('OK endereços do XML ficam disponíveis para escolha explícita');
 assert.equal(vm.runInContext('reviewFixture.operation.incidenceMunicipality===undefined',sandbox),true);console.log('OK listar endereços não determina incidência');
 assert.equal(vm.runInContext('reviewAddresses({issuer:{enderEmit:{UF:"SP",cMun:"123"}}}).length',sandbox),0);console.log('OK endereço com IBGE incompleto não vira opção');
+vm.runInContext(`{
+ const cte={operation:{model:'57',destinationAddress:{UF:'SP',cMun:'3548500'}},issuer:reviewFixture.issuer,recipient:reviewFixture.recipient};
+ const source={},uf={value:'SP',onchange(){}},city={value:'3509502',onchange(){}},confirmed={checked:true};
+ const originalLoad=loadIncidenceMunicipalities;
+ loadIncidenceMunicipalities=()=>{};
+ bindReviewAddressSource(source,cte,uf,city,confirmed);
+ if(source.value!=='manual'||city.value!=='3509502'||!confirmed.checked)throw Error('Abrir revisão deve preservar os campos');
+ if(!source.innerHTML.includes('Destinatário')||source.innerHTML.includes('tomador'))throw Error('Rótulos do endereço');
+ source.value='recipient';source.onchange();
+ if(city.value!=='3548500'||confirmed.checked)throw Error('Deve copiar o destinatário e pedir confirmação');
+ source.value='issuer';source.onchange();
+ if(city.value!=='3513801')throw Error('Deve copiar o emitente');
+ source.value='manual';source.onchange();city.value='3509502';city.onchange();
+ if(source.value!=='manual'||city.value!=='3509502')throw Error('A seleção manual deve permanecer disponível');
+ loadIncidenceMunicipalities=originalLoad;
+}`,sandbox);console.log('OK conferência alterna Emitente, Destinatário e Manual sem substituir endereço por tomador');
 const reviewFields={'#review-uf':{value:'sp'},'#review-municipality':{value:'3513801'},'#review-incidence-confirmed':{checked:true}};
 const reviewChecks=[{dataset:{id:'1'},checked:true},{dataset:{id:'2'},checked:true}];
 sandbox.document.querySelector=selector=>reviewFields[selector];sandbox.document.querySelectorAll=()=>reviewChecks;

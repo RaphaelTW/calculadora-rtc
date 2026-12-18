@@ -341,3 +341,17 @@ html,*{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}
 .dashboard-row-icon{background:currentColor;padding:0;width:24px;height:24px;margin:5px;color:var(--teal)}
 
 .batch-item-incidence{display:block;color:var(--muted);font-size:inherit}
+.manual-page .manual-card{border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--ink)}
+.manual-list{--p-list-text:var(--ink);--p-list-touch-bg:var(--surface-soft);margin:0;border:1px solid var(--border);border-radius:14px;background:var(--surface-soft)}
+.manual-list .manual-entry{display:block;padding:16px;color:var(--ink);background:transparent}
+.manual-entry+.manual-entry{border-top:1px solid var(--border)}
+.manual-entry:first-child{border-radius:14px 14px 0 0}
+.manual-entry:last-child{border-radius:0 0 14px 14px}
+.manual-entry h3{margin:0 0 8px}
+.manual-entry code{color:var(--ink)}
+.manual-entry p:last-child{margin-bottom:0}
+.manual-sources{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 0}
+.manual-table{width:100%;min-width:0;margin:0;border-collapse:collapse;--p-list-text:var(--ink)}
+.manual-table th,.manual-table td{color:var(--ink);padding:10px 8px;vertical-align:top;white-space:normal;border-bottom:1px solid var(--border)}
+.manual-table th{white-space:nowrap}
+.manual-table thead th{background:var(--surface-soft)}

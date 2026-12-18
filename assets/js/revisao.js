@@ -6,9 +6,28 @@ function reviewItems(document,item=null){
  }));
 }
 function reviewAddresses(document){
- return [['issuer','Emitente',document.issuer?.enderEmit],['recipient','Destinatário',document.recipient?.enderDest]]
-  .filter(([, ,a])=>a&&/^[A-Z]{2}$/.test(a.UF||'')&&/^\d{7}$/.test(String(a.cMun||'')))
-  .map(([key,label,a])=>({key,label,uf:a.UF,municipality:String(a.cMun),name:a.xMun||''}));
+ const op=document.operation??{};
+ const recipientIsDestination=!['63','91','97'].includes(String(op.model))&&(String(op.model)!=='57'||op.cte?.ide?.toma3?.toma==='3');
+ const destination=op.destinationAddress??(recipientIsDestination?document.recipient?.enderDest:null);
+ return [['issuer',document.issuer?.enderEmit],['recipient',destination]]
+  .filter(([,a])=>a&&/^[A-Z]{2}$/.test(a.UF||'')&&/^\d{7}$/.test(String(a.cMun||'')))
+  .map(([key,a])=>({key,uf:a.UF,municipality:String(a.cMun)}));
+}
+function bindReviewAddressSource(source,document,uf,city,confirmed){
+ const addresses=reviewAddresses(document);
+ setSelectOptions(source,[...addresses.map(({key})=>[key,addressSourceLabels[key]]),['manual',addressSourceLabels.manual]],'manual');
+ source.onchange=()=>{
+  const address=addresses.find(a=>a.key===source.value);
+  confirmed.checked=false;
+  if(!address)return;
+  setSelectOptions(uf,ufOptions(address.uf),address.uf);
+  setSelectOptions(city,initialMunicipalities(address.municipality),address.municipality);
+  loadIncidenceMunicipalities(uf,city);
+ };
+ for(const select of [uf,city]){
+  const onChange=select.onchange;
+  select.onchange=event=>{source.value='manual';onChange?.(event);};
+ }
 }
 let reviewScope=null;
 function renderReviewIssues(issues){
@@ -26,7 +45,7 @@ async function requestReview(item=null,force=false){
  setSelectOptions($('#review-municipality'),initialMunicipalities(op.incidenceMunicipality),op.incidenceMunicipality);
  bindIncidenceSelectors($('#review-uf'),$('#review-municipality'),$('#review-incidence-confirmed'));
  $('#review-incidence-confirmed').checked=op.incidenceConfirmed===true;
- $('#review-address-source').innerHTML='<option value="">Preencher ou conferir manualmente</option>'+reviewAddresses(state.doc).map(a=>`<option value="${esc(a.key)}">Copiar do ${esc(a.label.toLocaleLowerCase('pt-BR'))}: ${esc(a.name)} / ${esc(a.uf)} · ${esc(a.municipality)}</option>`).join('');
+ bindReviewAddressSource($('#review-address-source'),state.doc,$('#review-uf'),$('#review-municipality'),$('#review-incidence-confirmed'));
  const items=reviewItems(state.doc,item);
  const preselect=item===null&&!force;
  $('#review-context').textContent=`A importação preservou os dados. Confira ${items.length===1?'o item selecionado':`os ${items.length} itens`} e o contexto da operação antes do envio ao motor local.`;
@@ -65,10 +84,6 @@ function applyReview(){
 }
 function bindReview(){
  $('#review-before-calculation').onclick=()=>work(()=>requestReview(null,true));
- $('#review-address-source').onchange=e=>{
-  const a=reviewAddresses(state.doc).find(a=>a.key===e.target.value);
-  if(a){setSelectOptions($('#review-uf'),ufOptions(a.uf),a.uf);setSelectOptions($('#review-municipality'),initialMunicipalities(a.municipality),a.municipality);loadIncidenceMunicipalities($('#review-uf'),$('#review-municipality'));$('#review-incidence-confirmed').checked=false;}
- };
  for(const id of ['review-uf','review-municipality'])$('#'+id).oninput=()=>$('#review-incidence-confirmed').checked=false;
  $('#review-select-all').onchange=e=>{$$('.review-classification:not(:disabled)').forEach(b=>b.checked=e.target.checked);updateReviewSelection();};
  $('#review-items').onchange=updateReviewSelection;
