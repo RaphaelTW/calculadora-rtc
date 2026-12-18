@@ -12,10 +12,10 @@ const cssNames=new Set([...css.matchAll(/\.rtc-icon--([a-z-]+)/g)].map(m=>m[1]))
 for(const match of css.matchAll(/url\("([^"\n]+)"\)/g))assert(fs.existsSync(path.resolve('assets/css',match[1])));
 for(const match of (html+fs.readFileSync('assets/js/ui.js','utf8')).matchAll(/rtc-icon--([a-z-]+)/g))assert(cssNames.has(match[1]),'Ícone sem CSS: '+match[1]);
 console.log('OK ícones estáticos e caminhos CSS resolvem para arquivos locais');
-const nav=html.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)[1];assert.equal((nav.match(/rtc-icon--/g)||[]).length,7);assert.doesNotMatch(nav,/[▦▤⌕◷⚙≡]/);
+const nav=html.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)[1];assert.equal((nav.match(/rtc-icon--/g)||[]).length,8);assert.doesNotMatch(nav,/[▦▤⌕◷⚙≡]/);
 assert(nav.match(/data-page="calchistory"[^>]*>.*?rtc-icon--detail/) && nav.match(/data-page="history"[^>]*>.*?rtc-icon--history/));
-assert.equal((nav.match(/aria-hidden="true"/g)||[]).length,7);
-console.log('OK sidebar usa sete ícones decorativos, preservando os rótulos dos links');
+assert.equal((nav.match(/aria-hidden="true"/g)||[]).length,8);
+console.log('OK sidebar usa oito ícones decorativos, preservando os rótulos dos links');
 const fields={};for(const id of ['search-items','filter-status','products-head','products-body','products-totals','item-count','table-info','page-number','previous-page','next-page','select-all'])fields['#'+id]={value:'',innerHTML:'',textContent:''};
 const sandbox={document:{querySelector:s=>fields[s],querySelectorAll:()=>[]},console};vm.createContext(sandbox);vm.runInContext(fs.readFileSync('assets/js/app.js','utf8').split('work(async()=>{const init=await api')[0],sandbox);
 vm.runInContext('state.doc={items:[{number:"1",description:"Teste"}]};rows()',sandbox);
