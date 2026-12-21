@@ -5,26 +5,83 @@
 
 **Simulação de IBS, CBS e IS com XML fiscal e motores oficiais locais, histórico permanente e conferência individual ou em lote.**
 
-Aplicação PHP 8.2 para Apache/XAMPP, com HTML, CSS e JavaScript puro. Integra exclusivamente motores oficiais locais. Não emite nem autoriza documentos fiscais. Versão publicada: **0.14.1**, com limites de validação descritos na auditoria; a aplicação é independente e não representa um produto oficial da Receita Federal.
+Aplicação independente em PHP, HTML, CSS e JavaScript para simular tributos da Reforma Tributária do Consumo. Usa os motores oficiais executados localmente e preserva os dados da nota original. A simulação não emite ou autoriza documentos fiscais. [Versão publicada e notas de release](https://github.com/RaphaelTW/calculadora-rtc/releases/latest).
 
-## Abrir
+## Instalar no Windows
 
-Clone dentro do htdocs do XAMPP:
+### 1. Preparar o ambiente
 
-```powershell
-cd C:\xampp\htdocs
-git clone https://github.com/RaphaelTW/calculadora-rtc.git
-cd calculadora-rtc
-```
+- Instale o **Git** e o **XAMPP com PHP 8.2** em C:\xampp. Use o Apache para a aplicação e o serviço MySQL/MariaDB para o histórico. [Download do XAMPP](https://www.apachefriends.org/download.html).
+- Para usar o script de inicialização, prepare a distribuição WSL **calculadora** conforme o guia do motor offline. O script espera Java compatível com os pacotes oficiais (21 ou superior conforme o guia), o executável em /opt/java/openjdk/bin/java, o usuário Linux calculadora, su-exec e a unidade C: montada em /c/. Uma distribuição WSL genérica precisa dessa preparação. [Guia do motor offline](docs/integracao/MOTOR_OFFLINE.md).
+- As bibliotecas da interface já vêm no repositório. Composer e npm não são necessários para rodar o projeto.
 
-Endereço da instalação padrão: **http://localhost/calculadora-rtc/**. Se a pasta tiver outro nome, a URL acompanha esse nome. A instalação original de desenvolvimento usa `calculadora-tributaria`; os recursos da interface são relativos e `iniciar.bat` identifica o nome da pasta.
+Confira a versão e as extensões PHP antes de prosseguir. São necessárias bcmath, curl, dom, libxml, mbstring, openssl, pdo_mysql, simplexml e xmlreader. Se alguma delas estiver desativada, ajuste C:\xampp\php\php.ini e reinicie o Apache.
 
-1. Instale ou utilize XAMPP com PHP 8.2+ e extensões curl, dom, libxml, simplexml, xmlreader, mbstring, openssl e bcmath. Inicie o Apache. Para o histórico permanente, inicie o MySQL do XAMPP e instale o banco conforme docs/HISTORICO.md.
-2. Instale separadamente os motores oficiais e obtenha os XSD conforme as instruções abaixo e o [guia do motor offline](docs/integracao/MOTOR_OFFLINE.md). O helper `scripts/iniciar-motores.ps1` utiliza os motores Java na distribuição WSL local descrita nesse guia; ele não instala WSL/Java nem atualiza automaticamente os motores.
-3. Abra `iniciar.bat` ou o endereço acima.
-4. Em Configurações, teste as duas APIs. Defaults: Regular `http://127.0.0.1:8080/api`, Simples `http://127.0.0.1:8082/api`.
+~~~powershell
+& "C:\xampp\php\php.exe" -v
+& "C:\xampp\php\php.exe" -m
+wsl --list --verbose
+~~~
 
-Não há Composer ou npm obrigatório; o histórico permanente utiliza MySQL/MariaDB local. Node é usado somente em testes de funções JavaScript, se disponível. O SQLite presente nos pacotes oficiais é utilizado internamente pelo motor Java, não pela aplicação PHP.
+### 2. Clonar o projeto e instalar o histórico
+
+~~~powershell
+Set-Location C:\xampp\htdocs
+git clone https://github.com/RaphaelTW/calculadora-rtc.git calculadora-tributaria
+Set-Location .\calculadora-tributaria
+~~~
+
+No painel do XAMPP, inicie **Apache** e **MySQL**. Em seguida execute a migração do histórico na raiz do projeto. Se o MySQL usa credenciais diferentes das padrão, configure-as antes de rodar o instalador. [Configuração do histórico](docs/HISTORICO.md).
+
+~~~powershell
+& "C:\xampp\php\php.exe" .\scripts\instalar-historico.php
+~~~
+
+### 3. Baixar os motores oficiais
+
+Em uma instalação nova, rode o bloco abaixo na raiz do projeto. Ele usa URLs e hashes do manifesto versionado e confere os JARs e seus bancos **antes** de copiá-los para o projeto. Se o fornecedor atualizar um pacote no mesmo endereço, a verificação interrompe a cópia. [Guia de atualização dos motores](docs/integracao/MOTOR_OFFLINE.md).
+
+~~~powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $artifacts = (Get-Content .\docs\artefatos-oficiais.json -Raw | ConvertFrom-Json).artifacts
+    $download = New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) ("rtc-" + [guid]::NewGuid()))
+    foreach ($engine in $artifacts) {
+        $dest = Join-Path .\tools\official $engine.regime
+        if (Test-Path -LiteralPath $dest) { throw "Já existe uma instalação em $dest." }
+    }
+    foreach ($engine in $artifacts) {
+        $zip = Join-Path $download.FullName ($engine.regime + '.zip')
+        $files = Join-Path $download.FullName $engine.regime
+        Invoke-WebRequest $engine.source -OutFile $zip
+        Expand-Archive $zip -DestinationPath $files
+        if ((Get-FileHash (Join-Path $files $engine.jar)).Hash -ne $engine.jarSha256 -or
+            (Get-FileHash (Join-Path $files 'calculadora/db/calculadora-pro.db')).Hash -ne $engine.databaseSha256) {
+            throw "O pacote oficial de $($engine.regime) difere do manifesto."
+        }
+    }
+    New-Item -ItemType Directory .\tools\official -Force | Out-Null
+    foreach ($engine in $artifacts) {
+        Copy-Item -LiteralPath (Join-Path $download.FullName $engine.regime) -Destination .\tools\official -Recurse
+    }
+}
+~~~
+
+### 4. Iniciar e parar os motores
+
+~~~powershell
+& "C:\xampp\htdocs\calculadora-tributaria\scripts\iniciar-motores.ps1"
+~~~
+
+Abra [a calculadora no XAMPP](http://localhost/calculadora-tributaria/) e clique em **Testar conexões**. As URLs padrão são http://127.0.0.1:8080/api para o Regular e http://127.0.0.1:8082/api para o Simples.
+
+Para desligar os motores no fim do uso:
+
+~~~powershell
+wsl --terminate calculadora
+~~~
+
+O comando encerra todos os processos da distribuição calculadora. O Apache e o MySQL do XAMPP continuam em execução.
 
 ## Obter os schemas oficiais
 
@@ -46,6 +103,8 @@ Para os XSD nacionais de NFS-e, execute `& .\scripts\instalar-xsd-nfse.ps1`. O s
 Para XSD de CT-e comum e Simplificado 4.00, execute `& .\scripts\instalar-xsd-cte.ps1`. São instalados uma vez e permanecem no disco. Veja [CT-e: mapeamento, testes e limites](docs/CTE.md).
 
 Para NF3e, execute `& .\scripts\instalar-xsd-nf3e.ps1` uma vez. Leitura/cálculo no Regular, limites e avaliação do exemplo em [NF3e](docs/NF3E.md). O motor Simples atual recusa o documento 66.
+
+Para BP-e, execute `& .\scripts\instalar-xsd-bpe.ps1` uma vez.
 
 ## Documentos e uso
 
