@@ -98,13 +98,27 @@ Expand-Archive schemas/xsd/PL010g.zip -DestinationPath schemas/xsd/PL010g
 
 O caminho esperado é `schemas/xsd/PL010g/PL_010g_v1.03/NFe/nfe_v4.00.xsd`. Sem esse pacote, a interface e as importações continuam disponíveis, mas validações e exportações que dependem de XSD não podem ser concluídas. Não apague uma instalação existente para contornar divergência de hash; revise a atualização.
 
-Para os XSD nacionais de NFS-e, execute `& .\scripts\instalar-xsd-nfse.ps1`. O script confere os hashes do manifesto e preserva arquivos oficiais existentes. Detalhes em [NFS-e nacional](docs/NFSE.md).
+### Scripts PowerShell de instalação
 
-Para XSD de CT-e comum e Simplificado 4.00, execute `& .\scripts\instalar-xsd-cte.ps1`. São instalados uma vez e permanecem no disco. Veja [CT-e: mapeamento, testes e limites](docs/CTE.md).
+Na raiz do projeto, execute os instaladores dos schemas que você precisa. Os arquivos ficam no disco e os comandos não precisam ser repetidos a cada vez que você abre a calculadora.
 
-Para NF3e, execute `& .\scripts\instalar-xsd-nf3e.ps1` uma vez. Leitura/cálculo no Regular, limites e avaliação do exemplo em [NF3e](docs/NF3E.md). O motor Simples atual recusa o documento 66.
+```powershell
+Set-Location C:\xampp\htdocs\calculadora-tributaria
 
-Para BP-e, execute `& .\scripts\instalar-xsd-bpe.ps1` uma vez.
+& .\scripts\instalar-xsd-nfse.ps1
+& .\scripts\instalar-xsd-cte.ps1
+& .\scripts\instalar-xsd-nf3e.ps1
+& .\scripts\instalar-xsd-bpe.ps1
+```
+
+| Script | O que instala |
+| --- | --- |
+| [instalar-xsd-nfse.ps1](scripts/instalar-xsd-nfse.ps1) | Schemas da [NFS-e nacional](docs/NFSE.md). |
+| [instalar-xsd-cte.ps1](scripts/instalar-xsd-cte.ps1) | Schemas do [CT-e comum](docs/CTE.md) e do [CT-e Simplificado](docs/CTE_SIMPLIFICADO.md), versão 4.00. |
+| [instalar-xsd-nf3e.ps1](scripts/instalar-xsd-nf3e.ps1) | Schemas da [NF3e](docs/NF3E.md). O motor Simples instalado recusa o documento 66. |
+| [instalar-xsd-bpe.ps1](scripts/instalar-xsd-bpe.ps1) | Schemas do BP-e. |
+
+O [iniciar-motores.ps1](scripts/iniciar-motores.ps1) inicia os dois motores após a preparação do WSL e o download dos pacotes oficiais, conforme a etapa 4.
 
 ## Documentos e uso
 
