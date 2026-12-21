@@ -88,3 +88,5 @@ Guias de escopo: [HISTORICO.md](HISTORICO.md), [CTE_SIMPLIFICADO.md](CTE_SIMPLIF
 - 18/12/2026 — Testes JavaScript cobrem a conferência dos calculados visíveis sem seleção manual e a abertura da revisão no cálculo. O teste HTTP do lote verifica que Detalhes pode abrir um documento pendente sem apresentar tributos calculados.
 
 - 18/12/2026 — A posição das ações da conferência foi conferida no HTML servido pelo XAMPP. A suíte do lote confirma que as ações aparecem no contexto da conferência individual.
+
+- 21/12/2026 — Suíte do cabeçalho aprovada e requisição real no XAMPP confirmou os dois motores conectados. A verificação de status libera a sessão antes das chamadas locais. A sequência de desligar e religar os motores não foi reproduzida.

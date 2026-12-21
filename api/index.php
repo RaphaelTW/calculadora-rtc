@@ -29,6 +29,7 @@ try {
     if($action==='settings')respond(Settings::get());
     if($action==='save-settings')respond(Settings::save($input));
     if($action==='status'){
+        session_write_close();
         $out=[];foreach(['regular','simples'] as $reg){try{$c=new RtcClient($reg);$out[$reg]=['connected'=>true,'version'=>$c->version()];}catch(Throwable $e){$out[$reg]=['connected'=>false,'error'=>$e->getMessage()];}}respond($out);
     }
     if($action==='engine-updates'){session_write_close();respond((new Rtc\Services\EngineUpdates())->check());}

@@ -187,3 +187,5 @@ Tabela: colunas IBS + CBS, Status e Ações fixas à direita; total IBS + CBS no
 - 18/12/2026 — Documentos do lote podem ser conferidos pelos filtros, sem caixas de seleção. Detalhes também abre documentos pendentes. A conferência individual mostra apenas Calcular todos como ação geral e agrupa os campos de incidência no desktop.
 
 - 18/12/2026 — Na conferência individual do lote, as ações de salvar e cancelar ficam no cabeçalho de Produtos e tributos. O aviso acima do painel foi removido.
+
+- 21/12/2026 — Testar conexões consulta o estado dos motores sem cache e atualiza os indicadores na página.

@@ -16,7 +16,7 @@ function formatQuantity(value){
 }
 function rate(v){return v==null?'—':String(v).replace('.',',')+'%';}
 function show(message,error=false){return RtcUI.alert(message,error);}
-async function api(action,data=null,form=null){const opts={headers:{}};if(data!==null||form){opts.method='POST';opts.headers['X-CSRF-Token']=state.csrf;if(form)opts.body=form;else{opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(data);}}const r=await fetch('api/index.php?action='+action,opts);const json=await r.json();if(!r.ok){const error=Error(json.error||'Falha HTTP '+r.status);error.validation=r.status===422;throw error;}return json;}
+async function api(action,data=null,form=null){const opts={headers:{}};if(action==='status')opts.cache='no-store';if(data!==null||form){opts.method='POST';opts.headers['X-CSRF-Token']=state.csrf;if(form)opts.body=form;else{opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(data);}}const r=await fetch('api/index.php?action='+action,opts);const json=await r.json();if(!r.ok){const error=Error(json.error||'Falha HTTP '+r.status);error.validation=r.status===422;throw error;}return json;}
 async function work(fn){RtcUI.busy(true);try{return await fn();}catch(e){if(e.validation||/obrigat|pendente|inválid|selecione|informe|confirme|preench/i.test(e.message))RtcUI.validation(e.message);else await show(e.message,true);}finally{RtcUI.busy(false);}}
 function isNf3e(doc=state.doc){return String(doc?.operation?.model)==='66';}
 function isCteSimplified(doc=state.doc){return String(doc?.operation?.model)==='97';}
@@ -356,8 +356,11 @@ async function checkEngineUpdates(local){
  else{notice.textContent='';notice.hidden=true;}
  }catch{notice.textContent='';notice.hidden=true;}
 }
+let connectionCheckSequence=0;
 async function status(){
+ const check=++connectionCheckSequence;
  const result=await api('status');
+ if(check!==connectionCheckSequence)return;
  for(const regime of ['regular','simples']){
   const element=$('#status-'+regime),connection=result[regime];
   const name=regime==='regular'?'Regular':'Simples',connectionState=connection.connected?'conectado':'indisponível',label=name+' · '+connectionState;
@@ -375,6 +378,12 @@ async function status(){
    if(uf&&city?.isConnected&&brazilUfs.includes(uf.value))await loadIncidenceMunicipalities(uf,city);
   }));
  }
+}
+async function testConnections(){
+ const buttons=[$('#refresh-status'),$('#test-connections')];
+ for(const button of buttons){button.disabled=true;button.setAttribute('aria-busy','true');}
+ try{await status();}
+ finally{for(const button of buttons){button.disabled=false;button.removeAttribute('aria-busy');}}
 }
 async function settings(){const s=await api('settings');$('#settings-fields').innerHTML=field('set-regular_url','URL do Regime Regular',s.regular_url)+field('set-simples_url','URL do Simples Nacional',s.simples_url)+field('set-timeout','Timeout · segundos (2–120)',s.timeout,null,'number')+field('set-max_upload_mb','Upload · MB (1–20)',s.max_upload_mb,null,'number')+field('set-max_items','Limite técnico de itens (1–10000)',s.max_items,null,'number');$('#swagger-regular').href=s.regular_url+'/swagger-ui/index.html';$('#swagger-simples').href=s.simples_url+'/swagger-ui/index.html';}
 function catalogDateToInput(value){const parts=String(value||'').slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);return parts?`${parts[3]}-${parts[2]}-${parts[1]}`:'';}
@@ -570,7 +579,7 @@ function bind(){if(typeof RtcBatch!=='undefined')RtcBatch.bind();RtcUI.initializ
  $('#validate-document').onclick=()=>work(async()=>{sync();const r=await api('validate',{document:state.doc});$('#detail-title').textContent='Validação da simulação e do XML original';$('#detail-content').innerHTML='<pre>'+esc(pretty(r))+'</pre><p class="muted">Sem autorização SEFAZ ou verificação criptográfica da assinatura.</p>';$('#detail-dialog').showModal();});
  $('#bulk-classification').onclick=()=>work(async()=>{sync();const ids=$$('.select-item:checked').map(c=>c.dataset.id);if(!ids.length)throw Error('Selecione os produtos na tabela.');const cst=await RtcUI.prompt('CST IBS/CBS (3 dígitos)',/^\d{3}$/);if(cst===null)return;const cc=await RtcUI.prompt('cClassTrib (6 dígitos)',/^\d{6}$/);if(cc===null)return;if(!/^\d{3}$/.test(cst)||!/^\d{6}$/.test(cc))throw Error('CST ou cClassTrib inválido.');if(await RtcUI.confirm(`Aplicar CST ${cst} e cClassTrib ${cc} aos ${ids.length} itens selecionados? Confirme a adequação fiscal de cada produto.`)){state.doc.items.forEach(i=>{if(ids.includes(i.number)){i.cst=cst;i.cClassTrib=cc;i.classificationState='confirmada';}});state.calculation=null;await api('save',{document:state.doc});render();}});
  $$('[data-export]').forEach(b=>b.onclick=()=>work(()=>exportFile(b.dataset.export)));
- $('#refresh-status').onclick=$('#test-connections').onclick=()=>work(status);
+ $('#refresh-status').onclick=$('#test-connections').onclick=()=>testConnections().catch(error=>show(error.message,true));
  $('#settings-form').onsubmit=e=>{e.preventDefault();work(async()=>{const data={};$$('[id^=set-]').forEach(el=>data[el.id.slice(4)]=el.value);await api('save-settings',data);show('Configurações salvas.');await settings();await status();});};$('#clear-cache').onclick=()=>work(async()=>{await api('clear-cache',{});show('Cache tributário limpo.');});
  $('#catalog-regime').onchange=()=>work(catalogSetup);$('#catalog-path').onchange=catalogParams;$('#query-catalog').onclick=()=>work(()=>catalogQuery());$('#refresh-catalog').onclick=()=>work(()=>catalogQuery(true));$('#catalog-search').oninput=catalogRender;
  bindHistory();bindPersistentHistory();
